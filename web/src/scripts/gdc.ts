@@ -828,14 +828,56 @@ function stop(message = "Stopped") {
   element("pulses").querySelector(".lit")?.classList.remove("lit");
 }
 let welcomeShownAt = 0;
-function showPracticeWelcome() {
+let welcomeOwner: string | undefined;
+async function showPracticeWelcome() {
   const key = "gdm.welcome.shownAt";
   const now = Date.now();
   try {
     welcomeShownAt = Math.max(welcomeShownAt, Number(localStorage.getItem(key)) || 0);
   } catch {}
   if (now - welcomeShownAt < 24 * 60 * 60 * 1000) return;
-  element<HTMLDialogElement>("practice-welcome").showModal();
+  const epoch = generation;
+  const owner = welcomeOwner;
+  if (owner === undefined && accountPanel) return;
+  const tip = element<HTMLButtonElement>("gdm-tip");
+  const status = element("tip-status");
+  tip.disabled = true;
+  tip.onclick = null;
+  status.textContent = "Tips open when checkout is connected.";
+  try {
+    let identity = owner;
+    if (!identity) {
+      identity = localStorage.getItem("gdm.tip.guest") || crypto.randomUUID();
+      localStorage.setItem("gdm.tip.guest", identity);
+    }
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("gdm-tip:" + identity));
+    const ref = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+    const cacheKey = "gdm.supported." + ref;
+    if (localStorage.getItem(cacheKey)) return;
+    if (import.meta.env.PUBLIC_GDM_TIP_LINK) {
+      const response = await fetch("/api/gdm-support.php", {
+        method: "POST", body: ref, cache: "no-store", signal: AbortSignal.timeout(4000),
+      });
+      if (!response.ok) return;
+      const result = await response.json();
+      if (result.supported === true) {
+        localStorage.setItem(cacheKey, "1");
+        return;
+      }
+      if (result.supported !== false) return;
+      const link = new URL(import.meta.env.PUBLIC_GDM_TIP_LINK);
+      if (link.origin !== "https://buy.stripe.com") return;
+      link.searchParams.set("client_reference_id", ref);
+      tip.onclick = () => location.assign(link.href);
+      tip.disabled = false;
+      status.textContent = "";
+    }
+  } catch {
+    if (import.meta.env.PUBLIC_GDM_TIP_LINK) return;
+  }
+  const dialog = element<HTMLDialogElement>("practice-welcome");
+  if (generation !== epoch || welcomeOwner !== owner || running || starting || document.hidden || dialog.open) return;
+  dialog.showModal();
   welcomeShownAt = now;
   try {
     localStorage.setItem(key, String(now));
@@ -845,7 +887,7 @@ async function toggle() {
   if (running) {
     const practiced = Boolean(session?.segments?.length);
     stop();
-    if (practiced) showPracticeWelcome();
+    if (practiced) void showPracticeWelcome();
     return;
   }
   if (starting) return;
@@ -1054,6 +1096,7 @@ if (accountPanel) {
       connectAccount(
         JSON.parse(accountPanel.dataset.accountConfig!),
         (uid) => {
+          welcomeOwner = uid;
           const prefix = uid ? "gdm." + uid + ".session." : "gdc.session.";
           if (prefix !== sessionPrefix) stop();
           sessionPrefix = prefix;

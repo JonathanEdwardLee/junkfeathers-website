@@ -66,7 +66,10 @@ const degrees = ['I','II','III','IV','V','VI','VII'];
 <dialog id="practice-welcome" aria-labelledby="welcome-heading">
 <h2 id="welcome-heading">Built by a musician for musicians.</h2>
 <p>I built this machine for my own guitar practice. Thanks for making it part of yours.</p>
-<p>Find a riff you want to keep? My Android recording app, <a href={ORPHEUS_PLAY_STORE_URL}>Orpheus Deck on Google Play</a>, can help you capture it.</p>
+<p>Find a melody you want to keep? My Android recording app, <a href={ORPHEUS_PLAY_STORE_URL}>Orpheus Deck on Google Play</a>, can help you capture it.</p>
+<p>If GDM helped you practice today, a tip helps me keep building it.</p>
+<button type="button" id="gdm-tip" disabled>Support GDM</button>
+<small id="tip-status" role="status">Tips open when checkout is connected.</small>
 <form method="dialog"><button autofocus>Back to the machine</button></form>
 </dialog></article>
 <PracticeGuide />
