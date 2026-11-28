@@ -1,5 +1,6 @@
 ---
 import {regions,patterns} from '../scripts/gdc-exercises';
+import { ORPHEUS_PLAY_STORE_URL } from '../data/appShowcase';
 import PracticeGuide from '../components/PracticeGuide.astro';
 import Layout from '../layouts/Layout.astro';
 import '../styles/gdc.css';
@@ -61,6 +62,12 @@ const degrees = ['I','II','III','IV','V','VI','VII'];
 </div>
 <p id="neck-range" aria-live="polite"></p>
 <label>Last fret on guitar<select id="last-fret">{[20,21,22,24].map(f=><option selected={f===24}>{f}</option>)}</select></label>
+</dialog>
+<dialog id="practice-welcome" aria-labelledby="welcome-heading">
+<h2 id="welcome-heading">Built by a musician for musicians.</h2>
+<p>I built this machine for my own guitar practice. Thanks for making it part of yours.</p>
+<p>Find a riff you want to keep? My Android recording app, <a href={ORPHEUS_PLAY_STORE_URL}>Orpheus Deck on Google Play</a>, can help you capture it.</p>
+<form method="dialog"><button autofocus>Back to the machine</button></form>
 </dialog></article>
 <PracticeGuide />
 <script>import '../scripts/gdc';</script>

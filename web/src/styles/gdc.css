@@ -1687,3 +1687,14 @@ body:has(.gdc) .site-header {
     margin: 4px 0;
   }
 }
+
+.gdc #practice-welcome {
+  width: min(26rem, 90vw);
+  padding: 1rem;
+  border: 3px double #ccc;
+  background: #101010;
+  color: #eee;
+}
+.gdc #practice-welcome::backdrop { background: #0009; }
+.gdc #practice-welcome p { line-height: 1.5; }
+.gdc #practice-welcome a { color: inherit; text-decoration: underline; }

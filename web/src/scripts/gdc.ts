@@ -827,9 +827,25 @@ function stop(message = "Stopped") {
   showChords();
   element("pulses").querySelector(".lit")?.classList.remove("lit");
 }
+let welcomeShownAt = 0;
+function showPracticeWelcome() {
+  const key = "gdm.welcome.shownAt";
+  const now = Date.now();
+  try {
+    welcomeShownAt = Math.max(welcomeShownAt, Number(localStorage.getItem(key)) || 0);
+  } catch {}
+  if (now - welcomeShownAt < 24 * 60 * 60 * 1000) return;
+  element<HTMLDialogElement>("practice-welcome").showModal();
+  welcomeShownAt = now;
+  try {
+    localStorage.setItem(key, String(now));
+  } catch {}
+}
 async function toggle() {
   if (running) {
+    const practiced = Boolean(session?.segments?.length);
     stop();
+    if (practiced) showPracticeWelcome();
     return;
   }
   if (starting) return;
