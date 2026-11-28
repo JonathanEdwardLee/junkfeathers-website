@@ -379,7 +379,7 @@ body:has(.gdc) .site-header {
   background: white;
   box-shadow: 0 0 5px #ccc;
 }
-.gdc section:not(.compact) > header button[popovertarget],
+.gdc section:not(.compact) > header button[popovertarget^="controls-"],
 .gdc .tray:not([popover]) > header {
   display: none;
 }
@@ -1183,7 +1183,7 @@ body:has(.gdc) .site-header {
   .gdc #rack section.compact h3 {
     font-size: 14px;
   }
-  .gdc #rack section > header button[popovertarget] {
+  .gdc #rack section > header button[popovertarget^="controls-"] {
     display: inline-grid;
   }
   .gdc #rack section > header .panel-icon,
@@ -1378,7 +1378,7 @@ body:has(.gdc) .site-header {
   #rack
   section:is([data-panel="Technique"], [data-panel="Theory"]):not(.compact)
   > header
-  button[popovertarget],
+  button[popovertarget^="controls-"],
 .gdc .compact > table {
   display: none;
 }
@@ -1435,7 +1435,7 @@ body:has(.gdc) .site-header {
   background: #000b;
 }
 
-.gdc #rack [data-panel="EXP"] > header button[popovertarget] {
+.gdc #rack [data-panel="EXP"] > header button[popovertarget^="controls-"] {
   display: inline-grid;
 }
 .gdc #rack #controls-EXP {
@@ -1617,4 +1617,73 @@ body:has(.gdc) .site-header {
   background: #111;
   width: fit-content;
   pointer-events: none;
+}
+
+.gdc .account-bay {
+  display: flex;
+  justify-content: flex-end;
+  height: auto;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.gdc #gdm-login {
+  white-space: nowrap;
+  min-height: 32px;
+}
+@media (max-width: 800px) {
+  .gdc-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .gdc-head .account-bay {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .gdc-head .transport {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+}
+.gdc #rack section > header .sound-control {
+  display: inline-flex;
+}
+.gdc .sound-button svg {
+  width: 19px;
+  height: 19px;
+}
+.gdc .sound-control:has(input[type="checkbox"]:checked) .sound-off,
+.gdc .sound-control:not(:has(input[type="checkbox"]:checked)) .sound-on {
+  display: none;
+}
+.gdc .sound-pop {
+  color: white;
+  background: #101010;
+  border: 3px double #aaa;
+  padding: 12px;
+  width: min(230px, 90vw);
+  margin: auto;
+  box-shadow: 0 4px 24px #000;
+}
+.gdc .sound-pop:popover-open {
+  display: grid;
+  gap: 10px;
+}
+.gdc .sound-pop label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.gdc .sound-pop input[type="range"] {
+  min-width: 0;
+  width: 100%;
+}
+@supports (position-area: bottom) {
+  .gdc .sound-pop {
+    position: fixed;
+    position-area: bottom;
+    position-try-fallbacks: flip-block, flip-inline;
+    inset: auto;
+    margin: 4px 0;
+  }
 }

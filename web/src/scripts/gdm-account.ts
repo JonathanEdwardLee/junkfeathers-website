@@ -80,7 +80,9 @@ export function connectAccount(
       if (auth.currentUser) await signOut(auth);
       else await signInWithPopup(auth, new GoogleAuthProvider());
     } catch {
+      status.closest("details")?.setAttribute("open", "");
       status.textContent = "Sign-in did not finish. Try again.";
+      login.title = status.textContent;
     } finally {
       login.disabled = false;
     }
@@ -97,8 +99,17 @@ export function connectAccount(
     remote = new Map();
     refresh(remote);
     login.disabled = false;
-    login.textContent = user ? "Sign out" : "Sign in with Google";
-    importGuest.hidden = retry.hidden = !user;
+    login.textContent = user ? "Sign out" : "Sign in";
+    login.title = user
+      ? "Sign out of your practice account"
+      : "Sign in with Google to save practice history. Optional for practice.";
+    importGuest.hidden = true;
+    try {
+      if (user) importGuest.hidden = localRows("gdc.session.").size === 0;
+    } catch {
+      /* Guest history is unavailable when browser storage is blocked. */
+    }
+    retry.hidden = !user;
     status.textContent = user
       ? "Loading private practice history…"
       : "Guest · saved in this browser";

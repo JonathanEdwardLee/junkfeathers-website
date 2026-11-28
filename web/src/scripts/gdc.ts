@@ -630,17 +630,18 @@ function updateTime(force = false) {
 let context: AudioContext | null = null;
 let master: GainNode | null = null;
 const channelGains = new Map<string, GainNode>();
+function channelLevel(id: string) {
+  return input(id).checked ? number(id + "-level") / 100 : 0;
+}
 for (const id of ["click-audio", "guide", "chords"]) {
-  input(id).addEventListener("change", () => {
+  const applyLevel = () => {
     if (context)
       channelGains
         .get(id)
-        ?.gain.setTargetAtTime(
-          input(id).checked ? 1 : 0,
-          context.currentTime,
-          0.004,
-        );
-  });
+        ?.gain.setTargetAtTime(channelLevel(id), context.currentTime, 0.004);
+  };
+  input(id).addEventListener("change", applyLevel);
+  input(id + "-level").addEventListener("input", applyLevel);
 }
 let running = false;
 let starting = false;
@@ -843,7 +844,7 @@ async function toggle() {
     master.connect(context.destination);
     for (const id of ["click-audio", "guide", "chords"]) {
       const bus = context.createGain();
-      bus.gain.value = input(id).checked ? 1 : 0;
+      bus.gain.value = channelLevel(id);
       bus.connect(master);
       channelGains.set(id, bus);
     }
@@ -1037,8 +1038,9 @@ if (accountPanel) {
       connectAccount(
         JSON.parse(accountPanel.dataset.accountConfig!),
         (uid) => {
-          stop();
-          sessionPrefix = uid ? "gdm." + uid + ".session." : "gdc.session.";
+          const prefix = uid ? "gdm." + uid + ".session." : "gdc.session.";
+          if (prefix !== sessionPrefix) stop();
+          sessionPrefix = prefix;
         },
         (rows) => {
           cloudRows = rows;
