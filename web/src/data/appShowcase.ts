@@ -92,7 +92,7 @@ export const ORPHEUS_PLAY_STORE_URL =
 export const orpheusDeckShowcase: AppShowcaseConfig = {
   id: 'orpheus-deck',
   name: 'ORPHEUS DECK',
-  statusStrip: 'ANDROID // 1.3.0 // RELEASE 55',
+  statusStrip: 'ANDROID // 1.5.0 // BUILD 68',
   descriptor: 'A retro four-track Android recorder for musicians, songwriters, and audio creatives.',
   platform: 'Android',
   freeLabel: 'FREE',
@@ -101,7 +101,9 @@ export const orpheusDeckShowcase: AppShowcaseConfig = {
     'Import WAV',
     'One-tap all-track WAV export',
     'Track name templates',
-    'Non-destructive EDIT/CUT',
+    'Non-destructive EDIT with CUT and SPLICER',
+    'Free TONE, Auto EQ, and SPACE reverb',
+    'Pro PAN, ECHO, PITCH voices, and LOFI BLOOM',
     'Additional Advanced Metronome time signatures',
     'Groove controls',
   ],
@@ -125,7 +127,7 @@ export const orpheusDeckShowcase: AppShowcaseConfig = {
       'No ads',
       'Recordings and projects stay local unless you choose to export or share them',
     ],
-    proLead: 'The core four-track recorder and LEVEL remain available without Pro. Orpheus Pro adds:',
+    proLead: 'The core four-track recorder, LEVEL, TONE, Auto EQ, and SPACE remain available without Pro. Orpheus Pro adds:',
     detailSections: [
       {
         heading: 'EDIT WITHOUT DESTROYING THE TAPE',
