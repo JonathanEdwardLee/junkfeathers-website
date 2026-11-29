@@ -4,10 +4,10 @@ import { ORPHEUS_PLAY_STORE_URL } from './appShowcase';
 export const orpheusDeckGuide: AppGuideConfig = {
   appId: 'orpheus-deck',
   appName: 'ORPHEUS DECK',
-  statusStrip: 'ORPHEUS DECK 1.3 // GUIDE',
+  statusStrip: 'ORPHEUS DECK 1.5 // GUIDE',
   pageTitle: 'Orpheus Deck Guide — Recording, O-FX, Projects & Troubleshooting',
   metaDescription:
-    'Learn Orpheus Deck 1.3 recording, Advanced Metronome, LEVEL, EDIT, project, export, privacy, and troubleshooting basics.',
+    'Learn Orpheus Deck 1.5 recording, Advanced Metronome, LEVEL, EDIT, project, export, privacy, and troubleshooting basics.',
   heading: 'ORPHEUS DECK GUIDE',
   lead:
     'How to use the four-track deck, what each shipped control does, and what to check when something sounds wrong.',
@@ -19,6 +19,85 @@ export const orpheusDeckGuide: AppGuideConfig = {
     analyticsEvent: 'orpheus_get_click',
   },
   sections: [
+    {
+      "id": "build-68-ofx",
+      "navLabel": "O-FX TOOLS",
+      "heading": "O-FX TOOLS",
+      "state": "active",
+      "lead": "Choose a track, open a tool, and use POWER to hear it. Free players can move the Pro preview controls before activating a tool.",
+      "entries": [
+        {
+          "id": "tone-auto-eq",
+          "question": "How do TONE and Auto EQ work?",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "TONE is free. Use low cut, scoop and high cut to shape the selected track. Auto EQ analyzes the sound on your phone and cuts harshness. Tap Auto EQ again to restore the previous TONE settings."
+            }
+          ]
+        },
+        {
+          "id": "pan-auto-pan",
+          "question": "How do I place or move a track in stereo?",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "PAN is Pro. Move the track left or right, or enable Auto Pan to sweep in time with the tape. Set SPEED and DEPTH to control the sweep. With depth at zero, the manual position holds."
+            }
+          ]
+        },
+        {
+          "id": "space-echo",
+          "question": "When should I use SPACE or ECHO?",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Free SPACE offers Room, Plate and Hall. Use PRE-DELAY, DECAY and MIX to place the track in the space. Pro ECHO adds delay and alternating stereo ping-pong repeats. Use TIME or note sync for quarter, eighth or sixteenth notes. ECHO feeds SPACE when both are active."
+            }
+          ]
+        },
+        {
+          "id": "pitch-voices",
+          "question": "How can I shift a track or add voices?",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Pro PITCH shifts up or down one octave. MIX blends the shifted and original sound. Enable up to three independent voices, each with its own MIX, PITCH and SPREAD. New voices start off and do not follow the main pitch setting."
+            }
+          ]
+        },
+        {
+          "id": "lofi-bloom",
+          "question": "What does LOFI do?",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Pro LOFI colors one track. BLOOM adds a rising pitch trail, WOBBLE adds tape movement, BITCRUSH reduces resolution and DUST adds a texture that fades with the take. An older project can retain its saved BASS sound until you move BLOOM."
+            }
+          ]
+        },
+        {
+          "id": "edit-splicer",
+          "question": "How do I use SPLICER?",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "In Pro EDIT, select the SPLICER start and end. Pick a rate of one bar, half a bar or a quarter bar. Set LENGTH for each dip and DEPTH for how far the volume drops. EDIT POWER bypasses CUT and SPLICER and keeps their settings. The recording stays intact."
+            }
+          ]
+        },
+        {
+          "id": "export-share",
+          "question": "How do I share an export?",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Check the exported WAV filename, then use the Android share sheet to send a copy to another app. Listen to the export before sharing when stereo effects or edits are active."
+            }
+          ]
+        }
+      ]
+    },
     {
       id: 'start-here',
       navLabel: 'START HERE',
@@ -33,7 +112,7 @@ export const orpheusDeckGuide: AppGuideConfig = {
             {
               kind: 'paragraph',
               text:
-                'Orpheus Deck 1.3 is a retro four-track Android recorder for musicians, songwriters, and audio creatives. It is built for getting an idea down quickly without turning recording into a complicated studio session.',
+                'Orpheus Deck is a retro four-track Android recorder for musicians, songwriters, and audio creatives. It is built for getting an idea down quickly without turning recording into a complicated studio session.',
             },
           ],
         },
@@ -180,7 +259,7 @@ export const orpheusDeckGuide: AppGuideConfig = {
           id: 'chronos-o-fx',
           heading: 'ADVANCED METRONOME',
           state: 'active',
-          lead: 'Timing choices in Orpheus Deck 1.3, split clearly between Free and Pro.',
+          lead: 'Timing choices in Orpheus Deck 1.5, split clearly between Free and Pro.',
           entries: [
             {
               id: 'advanced-metronome-free',
@@ -426,7 +505,7 @@ export const orpheusDeckGuide: AppGuideConfig = {
       navLabel: 'FREE + PRO',
       heading: 'FREE + PRO',
       state: 'active',
-      lead: 'The free four-track deck and the optional Pro additions in release 1.3.',
+      lead: 'The free four-track deck and the optional Pro additions in release 1.5.',
       entries: [
         {
           id: 'do-i-need-pro-to-record',
@@ -443,7 +522,7 @@ export const orpheusDeckGuide: AppGuideConfig = {
               kind: 'list',
               items: [
                 'Four-track mono recording and playback',
-                'LEVEL',
+                'LEVEL, TONE, Auto EQ, and SPACE reverb',
                 'Raw Mix export',
                 'Master Mix export',
                 'EDIT waveform browsing with ZOOM and SCROLL',
@@ -466,7 +545,8 @@ export const orpheusDeckGuide: AppGuideConfig = {
                 'Import WAV',
                 'Export All Tracks',
                 'Track-name templates',
-                'Non-destructive EDIT CUT',
+                'Non-destructive EDIT CUT and SPLICER',
+                'PAN and Auto Pan, ECHO, PITCH voices, and LOFI with BLOOM',
                 'Advanced Metronome meters 3/4, 6/8, 5/4, and 7/8',
                 'Groove',
               ],
