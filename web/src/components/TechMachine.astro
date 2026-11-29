@@ -96,6 +96,13 @@ const inventoryRows = ['MERCH', 'TOOLS', 'GEAR', 'CREW'];
                   </div>
                 )}
 
+                {project.id === 'gdm' && (
+                  <div class="gdm-instrument">
+                    <span>TIMING</span><span>TECHNIQUE</span>
+                    <span>THEORY</span><span>EXP</span>
+                  </div>
+                )}
+
                 {project.id === 'agora' && (
                   <div class="agora-system">
                     <svg viewBox="0 0 520 260" role="presentation">
@@ -262,6 +269,22 @@ const inventoryRows = ['MERCH', 'TOOLS', 'GEAR', 'CREW'];
 </script>
 
 <style>
+  .gdm-instrument {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .45rem;
+    width: 85%;
+    margin: auto;
+  }
+  .gdm-instrument span {
+    padding: .8rem .25rem;
+    border: 1px solid #aaa;
+    background: #161616;
+    color: #fff;
+    text-align: center;
+    font-size: clamp(.62rem, 1.3vw, .9rem);
+  }
+
   .tech-experience {
     --tech-white: #fff;
     --tech-mid: #8a8a8a;

@@ -1470,7 +1470,7 @@ body:has(.gdc) .site-header {
 }
 .gdc #history .bar {
   min-height: 0;
-  background: #222;
+  background: #f5f5f5;
 }
 .gdc #history.scale-bars {
   display: flex;
@@ -1699,4 +1699,20 @@ body:has(.gdc) .site-header {
   box-sizing: border-box;
   height: 32px;
   min-height: 32px;
+}
+
+@media (min-width: 1050px) {
+  .gdc #rack .compact[data-panel="Timing"] .display {
+    flex: 1;
+  }
+  .gdc #rack .compact #tab {
+    flex: 1;
+    grid-auto-rows: minmax(64px, 1fr);
+    max-height: none;
+  }
+  .gdc #rack .compact[data-panel="Theory"] #keyboard {
+    display: flex;
+    flex: 1;
+    min-height: 24px;
+  }
 }

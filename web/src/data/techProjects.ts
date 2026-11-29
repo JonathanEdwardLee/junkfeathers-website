@@ -1,6 +1,7 @@
 export type TechProjectId =
   | 'orpheus'
   | 'ofx'
+  | 'gdm'
   | 'chronos'
   | 'agora'
   | 'ichor'
@@ -81,6 +82,18 @@ export const techProjects: TechProject[] = [
     actions: [
       { label: 'VIEW PROTOTYPE', disabled: true, style: 'primary' },
       { label: 'MORE INFO', disabled: true, style: 'secondary' },
+    ],
+  },
+  {
+    id: 'gdm',
+    name: 'Guitar Discipline Machine',
+    selector: 'GDM',
+    type: 'FREE GUITAR PRACTICE TOOL',
+    description: 'Practice guitar scales with playable tabs, a metronome, chord backing, and a journal that tracks your practice time.',
+    status: 'PLAY IN YOUR BROWSER',
+    actions: [
+      { label: 'OPEN GDM', href: '/guitar-practice/', style: 'primary' },
+      { label: 'PRACTICE GUIDE', href: '/guitar-practice/#guide-heading', style: 'secondary' },
     ],
   },
   {
