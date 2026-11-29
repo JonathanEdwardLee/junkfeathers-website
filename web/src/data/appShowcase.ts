@@ -92,7 +92,7 @@ export const ORPHEUS_PLAY_STORE_URL =
 export const orpheusDeckShowcase: AppShowcaseConfig = {
   id: 'orpheus-deck',
   name: 'ORPHEUS DECK',
-  statusStrip: 'ANDROID // 1.3.0 // RELEASE 55',
+  statusStrip: 'ANDROID // 1.5.0 // BUILD 69',
   descriptor: 'A retro four-track Android recorder for musicians, songwriters, and audio creatives.',
   platform: 'Android',
   freeLabel: 'FREE',
@@ -101,7 +101,8 @@ export const orpheusDeckShowcase: AppShowcaseConfig = {
     'Import WAV',
     'One-tap all-track WAV export',
     'Track name templates',
-    'Non-destructive EDIT/CUT',
+    'Non-destructive EDIT with CUT and AUTO CUT',
+    'PAN and Auto Pan, ECHO, PITCH voices, and LOFI with BLOOM and MIX',
     'Additional Advanced Metronome time signatures',
     'Groove controls',
   ],
@@ -117,7 +118,7 @@ export const orpheusDeckShowcase: AppShowcaseConfig = {
       'Retro cassette-inspired interface',
       'Track arm, mute, solo, and volume controls',
       'Waveform display and precision positioning',
-      'LEVEL for shaping and boosting track volume',
+      'Free LEVEL, TONE with Auto EQ, and SPACE reverb',
       'Advanced Metronome with BPM, accent sound, and visual beat guidance',
       'Project save and load',
       'Raw Mix and Master Mix WAV export',
@@ -125,12 +126,12 @@ export const orpheusDeckShowcase: AppShowcaseConfig = {
       'No ads',
       'Recordings and projects stay local unless you choose to export or share them',
     ],
-    proLead: 'The core four-track recorder and LEVEL remain available without Pro. Orpheus Pro adds:',
+    proLead: 'The core four-track recorder, LEVEL, TONE, Auto EQ, and SPACE remain available without Pro. Orpheus Pro adds:',
     detailSections: [
       {
         heading: 'EDIT WITHOUT DESTROYING THE TAPE',
         paragraphs: [
-          "Orpheus Deck's EDIT machine lets you make multiple non-destructive cuts while keeping the rest of the recording aligned. Bypass your edits, undo cuts, or clear them without altering the original recording.",
+          "Orpheus Deck's EDIT machine lets you make multiple non-destructive cuts while keeping the rest of the recording aligned. Use AUTO CUT to duck a selected range in time with the project. Bypass, undo, or clear cuts while preserving the original recording.",
         ],
       },
       {
@@ -205,6 +206,16 @@ export const orpheusDeckShowcase: AppShowcaseConfig = {
     { id: 'history', label: 'HISTORY', enabled: false },
   ],
   screenshots: [
+    {"src": "/media/orpheus/build69/orpheus-deck-v1.5-build69-fx-level-gain-ceiling.webp", "alt": "Orpheus Deck 1.5 LEVEL gain and peak ceiling", "title": "LEVEL gain and peak ceiling", "width": 788, "height": 1536},
+    {"src": "/media/orpheus/build69/orpheus-deck-v1.5-build69-fx-tone-eq.webp", "alt": "Orpheus Deck 1.5 TONE equalizer and Auto EQ", "title": "TONE equalizer and Auto EQ", "width": 788, "height": 1536},
+    {"src": "/media/orpheus/build69/orpheus-deck-v1.5-build69-fx-pan-auto-pan.webp", "alt": "Orpheus Deck 1.5 PAN and Auto Pan", "title": "PAN and Auto Pan", "width": 788, "height": 1536},
+    {"src": "/media/orpheus/build69/orpheus-deck-v1.5-build69-fx-space-hall-reverb.webp", "alt": "Orpheus Deck 1.5 SPACE Hall reverb", "title": "SPACE Hall reverb", "width": 788, "height": 1536},
+    {"src": "/media/orpheus/build69/orpheus-deck-v1.5-build69-fx-echo-ping-pong.webp", "alt": "Orpheus Deck 1.5 ECHO ping-pong delay", "title": "ECHO ping-pong delay", "width": 788, "height": 1536},
+    {"src": "/media/orpheus/build69/orpheus-deck-v1.5-build69-fx-pitch-voices.webp", "alt": "Orpheus Deck 1.5 PITCH and its three additional voices", "title": "PITCH and its three additional voices", "width": 788, "height": 1536},
+    {"src": "/media/orpheus/build69/orpheus-deck-v1.5-build69-fx-lofi-texture.webp", "alt": "Orpheus Deck 1.5 LOFI texture controls", "title": "LOFI texture controls", "width": 788, "height": 1536},
+    {"src": "/media/orpheus/build69/orpheus-deck-v1.5-build69-fx-lofi-mix.webp", "alt": "Orpheus Deck 1.5 LOFI wet and dry MIX fader", "title": "LOFI wet and dry MIX fader", "width": 788, "height": 1536},
+    {"src": "/media/orpheus/build69/orpheus-deck-v1.5-build69-fx-edit-cut-auto-cut.webp", "alt": "Orpheus Deck 1.5 EDIT with CUT and AUTO CUT", "title": "EDIT with CUT and AUTO CUT", "width": 788, "height": 1536},
+
     {
       src: '/media/orpheus/screens/OrpheusDeck_1_3_02_MainDeck.jpg',
       alt: 'Orpheus Deck 1.3 main four-track deck with recorded waveforms',
