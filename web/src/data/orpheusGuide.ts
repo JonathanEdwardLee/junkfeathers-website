@@ -20,93 +20,6 @@ export const orpheusDeckGuide: AppGuideConfig = {
   },
   sections: [
     {
-      "id": "build-69-ofx",
-      "navLabel": "O-FX TOOLS",
-      "heading": "O-FX TOOLS",
-      "state": "active",
-      "lead": "Choose a track, open a tool, and use POWER to hear it. Free players can move the Pro preview controls before activating a tool.",
-      "entries": [
-        {
-          "id": "tone-auto-eq",
-          "question": "How do TONE and Auto EQ work?",
-          "blocks": [
-            {
-              "kind": "paragraph",
-              "text": "TONE is free. Use low cut, scoop and high cut to shape the selected track. Auto EQ analyzes the sound on your phone and cuts harshness. Tap Auto EQ again to restore the previous TONE settings."
-            },
-            {"kind": "image", "src": "/media/orpheus/build69/orpheus-deck-v1.5-build69-fx-tone-eq.webp", "alt": "Orpheus Deck 1.5 TONE equalizer and Auto EQ", "width": 788, "height": 1536, "caption": "TONE equalizer and Auto EQ"}
-          ]
-        },
-        {
-          "id": "pan-auto-pan",
-          "question": "How do I place or move a track in stereo?",
-          "blocks": [
-            {
-              "kind": "paragraph",
-              "text": "PAN is Pro. Move the track left or right, or enable Auto Pan to sweep in time with the tape. Set SPEED and DEPTH to control the sweep. With depth at zero, the manual position holds."
-            },
-            {"kind": "image", "src": "/media/orpheus/build69/orpheus-deck-v1.5-build69-fx-pan-auto-pan.webp", "alt": "Orpheus Deck 1.5 PAN and Auto Pan", "width": 788, "height": 1536, "caption": "PAN and Auto Pan"}
-          ]
-        },
-        {
-          "id": "space-echo",
-          "question": "When should I use SPACE or ECHO?",
-          "blocks": [
-            {
-              "kind": "paragraph",
-              "text": "Free SPACE offers Room, Plate and Hall. Use PRE-DELAY, DECAY and MIX to place the track in the space. Pro ECHO adds delay and alternating stereo ping-pong repeats. Use TIME or note sync for quarter, eighth or sixteenth notes. ECHO feeds SPACE when both are active."
-            },
-            {"kind": "image", "src": "/media/orpheus/build69/orpheus-deck-v1.5-build69-fx-space-hall-reverb.webp", "alt": "Orpheus Deck 1.5 SPACE Hall reverb", "width": 788, "height": 1536, "caption": "SPACE Hall reverb"},
-            {"kind": "image", "src": "/media/orpheus/build69/orpheus-deck-v1.5-build69-fx-echo-ping-pong.webp", "alt": "Orpheus Deck 1.5 ECHO ping-pong delay", "width": 788, "height": 1536, "caption": "ECHO ping-pong delay"}
-          ]
-        },
-        {
-          "id": "pitch-voices",
-          "question": "How can I shift a track or add voices?",
-          "blocks": [
-            {
-              "kind": "paragraph",
-              "text": "Pro PITCH shifts up or down one octave. MIX blends the shifted and original sound. Enable up to three independent voices, each with its own MIX, PITCH and SPREAD. New voices start off and do not follow the main pitch setting."
-            },
-            {"kind": "image", "src": "/media/orpheus/build69/orpheus-deck-v1.5-build69-fx-pitch-voices.webp", "alt": "Orpheus Deck 1.5 PITCH and its three additional voices", "width": 788, "height": 1536, "caption": "PITCH and its three additional voices"}
-          ]
-        },
-        {
-          "id": "lofi-bloom",
-          "question": "What does LOFI do?",
-          "blocks": [
-            {
-              "kind": "paragraph",
-              "text": "Pro LOFI colors one track. BLOOM adds a rising pitch trail, WOBBLE adds tape movement, BITCRUSH reduces resolution and DUST adds a texture that fades with the take. MIX blends from the original at 0% to the processed sound at 100%. A dash shows the older blend is still active. Older projects can retain their saved BASS sound until you move BLOOM."
-            },
-            {"kind": "image", "src": "/media/orpheus/build69/orpheus-deck-v1.5-build69-fx-lofi-texture.webp", "alt": "Orpheus Deck 1.5 LOFI texture controls", "width": 788, "height": 1536, "caption": "LOFI texture controls"},
-            {"kind": "image", "src": "/media/orpheus/build69/orpheus-deck-v1.5-build69-fx-lofi-mix.webp", "alt": "Orpheus Deck 1.5 LOFI wet and dry MIX fader", "width": 788, "height": 1536, "caption": "LOFI wet and dry MIX fader"}
-          ]
-        },
-        {
-          "id": "edit-auto-cut",
-          "question": "How do I use AUTO CUT?",
-          "blocks": [
-            {
-              "kind": "paragraph",
-              "text": "In Pro EDIT, set START and END, then tap APPLY. RATE controls how often the track ducks (half, quarter, or eighth notes). WIDTH controls the length of each dip, and DEPTH ranges from no reduction to silence. Older projects keep their saved timing until you change RATE or WIDTH. EDIT POWER bypasses CUT and AUTO CUT while preserving the source audio."
-            },
-            {"kind": "image", "src": "/media/orpheus/build69/orpheus-deck-v1.5-build69-fx-edit-cut-auto-cut.webp", "alt": "Orpheus Deck 1.5 EDIT with CUT and AUTO CUT", "width": 788, "height": 1536, "caption": "EDIT with CUT and AUTO CUT"}
-          ]
-        },
-        {
-          "id": "export-share",
-          "question": "How do I share an export?",
-          "blocks": [
-            {
-              "kind": "paragraph",
-              "text": "Check the exported WAV filename, then use the Android share sheet to send a copy to another app. Listen to the export before sharing when stereo effects or edits are active."
-            }
-          ]
-        }
-      ]
-    },
-    {
       id: 'start-here',
       navLabel: 'START HERE',
       heading: 'START HERE',
@@ -142,10 +55,10 @@ export const orpheusDeckGuide: AppGuideConfig = {
             {
               kind: 'steps',
               items: [
-                'Open a project.',
+                'Open PROJECT MGMT and choose NEW PROJECT, or open an existing project.',
                 'Choose the track you want to record.',
                 'Turn ARM on for that track.',
-                'Press RECORD and play.',
+                'Press RECORD and play. If Count In is enabled, wait for the count to finish before you begin.',
                 'Press STOP when you are finished.',
                 'Play it back and adjust the track volume.',
               ],
@@ -252,13 +165,54 @@ export const orpheusDeckGuide: AppGuideConfig = {
       entries: [
         {
           id: 'what-is-o-fx',
-          question: 'What is O-FX?',
+          question: 'Find an O-FX tool',
           blocks: [
+            { kind: 'paragraph', text: 'Choose a track, open O-FX, and pick a tool. Press PLAY and turn the tool’s POWER on to hear your changes. Start with one effect so you can hear what it does. Pro controls can be previewed without changing the sound.' },
             {
-              kind: 'paragraph',
-              text:
-                'O-FX is the deck family that contains shipped tools including the Advanced Metronome and LEVEL. The visible metronome machine may say CHRONOS O-FX inside the app.',
-            },
+              "kind": "links",
+              "items": [
+                {
+                  "label": "CHRONOS / METRONOME",
+                  "href": "#chronos-o-fx"
+                },
+                {
+                  "label": "LEVEL",
+                  "href": "#level-limit"
+                },
+                {
+                  "label": "TONE & AUTO EQ",
+                  "href": "#tone-auto-eq-tool"
+                },
+                {
+                  "label": "PAN & AUTO PAN",
+                  "href": "#pan-auto-pan-tool"
+                },
+                {
+                  "label": "SPACE",
+                  "href": "#space-echo-tool"
+                },
+                {
+                  "label": "ECHO",
+                  "href": "#echo-delay-tool"
+                },
+                {
+                  "label": "PITCH & VOICES",
+                  "href": "#pitch-voices-tool"
+                },
+                {
+                  "label": "LOFI",
+                  "href": "#lofi-bloom-tool"
+                },
+                {
+                  "label": "EDIT / CUT",
+                  "href": "#edit"
+                },
+                {
+                  "label": "AUTO CUT",
+                  "href": "#edit-auto-cut"
+                }
+              ]
+            }
           ],
         },
       ],
@@ -351,6 +305,164 @@ export const orpheusDeckGuide: AppGuideConfig = {
             },
           ],
         },
+        {
+          "id": "tone-auto-eq-tool",
+          "heading": "TONE & AUTO EQ",
+          "state": "active",
+          "entries": [
+            {
+              "id": "tone-auto-eq",
+              "question": "How do TONE and Auto EQ work?",
+              "blocks": [
+                {
+                  "kind": "paragraph",
+                  "text": "TONE is free. Use low cut, scoop and high cut to shape the selected track. Auto EQ analyzes the sound on your phone and cuts harshness. Tap Auto EQ again to restore the previous TONE settings."
+                },
+                {
+                  "kind": "image",
+                  "src": "/media/orpheus/build69/orpheus-deck-v1.5-build69-fx-tone-eq.webp",
+                  "alt": "Orpheus Deck 1.5 TONE equalizer and Auto EQ",
+                  "width": 788,
+                  "height": 1536,
+                  "caption": "TONE equalizer and Auto EQ"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pan-auto-pan-tool",
+          "heading": "PAN & AUTO PAN",
+          "state": "active",
+          "entries": [
+            {
+              "id": "pan-auto-pan",
+              "question": "How do I place or move a track in stereo?",
+              "blocks": [
+                {
+                  "kind": "paragraph",
+                  "text": "PAN is Pro. Move the track left or right, or enable Auto Pan to sweep in time with the tape. Set SPEED and DEPTH to control the sweep. With depth at zero, the manual position holds."
+                },
+                {
+                  "kind": "image",
+                  "src": "/media/orpheus/build69/orpheus-deck-v1.5-build69-fx-pan-auto-pan.webp",
+                  "alt": "Orpheus Deck 1.5 PAN and Auto Pan",
+                  "width": 788,
+                  "height": 1536,
+                  "caption": "PAN and Auto Pan"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "space-echo-tool",
+          "heading": "SPACE",
+          "state": "active",
+          "entries": [
+            {
+              "id": "space-echo",
+              "question": "How do I add reverb with SPACE?",
+              "blocks": [
+                {
+                  "kind": "paragraph",
+                  "text": "SPACE is free. Try Room for a close sound, Plate for a brighter sound, or Hall for a deeper space. PRE-DELAY sets the wait before reverb starts, DECAY sets how long it rings, and MIX sets how much you hear. Start with a low MIX and raise it while the track plays."
+                },
+                {
+                  "kind": "image",
+                  "src": "/media/orpheus/build69/orpheus-deck-v1.5-build69-fx-space-hall-reverb.webp",
+                  "alt": "Orpheus Deck 1.5 SPACE Hall reverb",
+                  "width": 788,
+                  "height": 1536,
+                  "caption": "SPACE Hall reverb"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "echo-delay-tool",
+          "heading": "ECHO",
+          "state": "active",
+          "entries": [
+            {
+              "id": "echo-delay",
+              "question": "How do I add repeats with ECHO?",
+              "blocks": [
+                {
+                  "kind": "paragraph",
+                  "text": "ECHO is a Pro delay. Set TIME for the gap between repeats, or use SYNC to follow quarter, eighth, or sixteenth notes. Ping Pong alternates the repeats between left and right. When SPACE is on, the repeats also pass through its reverb."
+                },
+                {
+                  "kind": "image",
+                  "src": "/media/orpheus/build69/orpheus-deck-v1.5-build69-fx-echo-ping-pong.webp",
+                  "alt": "Orpheus Deck 1.5 ECHO ping-pong delay",
+                  "width": 788,
+                  "height": 1536,
+                  "caption": "ECHO ping-pong delay"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pitch-voices-tool",
+          "heading": "PITCH & VOICES",
+          "state": "active",
+          "entries": [
+            {
+              "id": "pitch-voices",
+              "question": "How can I shift a track or add voices?",
+              "blocks": [
+                {
+                  "kind": "paragraph",
+                  "text": "Pro PITCH shifts up or down one octave. MIX blends the shifted and original sound. Enable up to three independent voices, each with its own MIX, PITCH and SPREAD. New voices start off and do not follow the main pitch setting."
+                },
+                {
+                  "kind": "image",
+                  "src": "/media/orpheus/build69/orpheus-deck-v1.5-build69-fx-pitch-voices.webp",
+                  "alt": "Orpheus Deck 1.5 PITCH and its three additional voices",
+                  "width": 788,
+                  "height": 1536,
+                  "caption": "PITCH and its three additional voices"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "lofi-bloom-tool",
+          "heading": "LOFI",
+          "state": "active",
+          "entries": [
+            {
+              "id": "lofi-bloom",
+              "question": "What does LOFI do?",
+              "blocks": [
+                {
+                  "kind": "paragraph",
+                  "text": "Pro LOFI colors one track. BLOOM adds a rising pitch trail, WOBBLE adds tape movement, BITCRUSH reduces resolution and DUST adds a texture that fades with the take. MIX blends from the original at 0% to the processed sound at 100%. A dash shows the older blend is still active. Older projects can retain their saved BASS sound until you move BLOOM."
+                },
+                {
+                  "kind": "image",
+                  "src": "/media/orpheus/build69/orpheus-deck-v1.5-build69-fx-lofi-texture.webp",
+                  "alt": "Orpheus Deck 1.5 LOFI texture controls",
+                  "width": 788,
+                  "height": 1536,
+                  "caption": "LOFI texture controls"
+                },
+                {
+                  "kind": "image",
+                  "src": "/media/orpheus/build69/orpheus-deck-v1.5-build69-fx-lofi-mix.webp",
+                  "alt": "Orpheus Deck 1.5 LOFI wet and dry MIX fader",
+                  "width": 788,
+                  "height": 1536,
+                  "caption": "LOFI wet and dry MIX fader"
+                }
+              ]
+            }
+          ]
+        },
       ],
     },
     {
@@ -380,6 +492,24 @@ export const orpheusDeckGuide: AppGuideConfig = {
           ],
         },
         {
+          "id": "edit-auto-cut",
+          "question": "How do I use AUTO CUT?",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "In Pro EDIT, set START and END, then tap APPLY. RATE controls how often the track ducks (half, quarter, or eighth notes). WIDTH controls the length of each dip, and DEPTH ranges from no reduction to silence. Older projects keep their saved timing until you change RATE or WIDTH. EDIT POWER bypasses CUT and AUTO CUT while preserving the source audio."
+            },
+            {
+              "kind": "image",
+              "src": "/media/orpheus/build69/orpheus-deck-v1.5-build69-fx-edit-cut-auto-cut.webp",
+              "alt": "Orpheus Deck 1.5 EDIT with CUT and AUTO CUT",
+              "width": 788,
+              "height": 1536,
+              "caption": "EDIT with CUT and AUTO CUT"
+            }
+          ]
+        },
+        {
           id: 'how-do-i-make-a-cut',
           question: 'How does CUT work?',
           blocks: [
@@ -397,7 +527,7 @@ export const orpheusDeckGuide: AppGuideConfig = {
             {
               kind: 'paragraph',
               text:
-                'No. CUT is non-destructive and metadata-based. EDIT POWER bypasses the current cuts so you can compare the uncut playback, then reapplies them when turned back on.',
+                'EDIT keeps the original recording. Turn EDIT POWER off to compare playback without CUT or AUTO CUT. Turn it on again to hear the saved edits.',
             },
           ],
         },
@@ -433,7 +563,7 @@ export const orpheusDeckGuide: AppGuideConfig = {
             {
               kind: 'paragraph',
               text:
-                'CUT placement in the extreme end or final second can be awkward. Orpheus Deck does not claim perfect sample-end trimming.',
+                'You can set the end marker at the end of the recording. Play through the boundary to check where the silence begins.',
             },
           ],
         },
@@ -480,6 +610,16 @@ export const orpheusDeckGuide: AppGuideConfig = {
           blocks: [{ kind: 'paragraph', text: 'Yes. Import WAV is a Pro feature.' }],
         },
         {
+          "id": "export-share",
+          "question": "How do I share an export?",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Check the exported WAV filename, then use the Android share sheet to send a copy to another app. Listen to the export before sharing when stereo effects or edits are active."
+            }
+          ]
+        },
+        {
           id: 'what-can-i-export',
           question: 'What can I export?',
           blocks: [
@@ -494,7 +634,7 @@ export const orpheusDeckGuide: AppGuideConfig = {
             {
               kind: 'paragraph',
               text:
-                'Master Mix applies a peak ceiling during the export render. It is not a permanent mastered playback mode.',
+                'Raw Mix renders the track balance and active effects. Master Mix also applies the selected peak ceiling during export. Listen back to the WAV before sharing, especially when stereo effects or edits are active.',
             },
             {
               kind: 'image',
@@ -519,7 +659,7 @@ export const orpheusDeckGuide: AppGuideConfig = {
           id: 'do-i-need-pro-to-record',
           question: 'Do I need Pro to record?',
           blocks: [
-            { kind: 'paragraph', text: 'No. The core four-track mono recorder and LEVEL are free.' },
+            { kind: 'paragraph', text: 'You can record and overdub four tracks, use LEVEL, TONE, Auto EQ and SPACE, and export a mix for free.' },
           ],
         },
         {
