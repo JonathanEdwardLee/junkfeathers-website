@@ -1365,7 +1365,7 @@ body:has(.gdc) .site-header {
 }
 
 .gdc .transport {
-  grid-template-columns: 8ch minmax(0, 24ch) 32px;
+  grid-template-columns: 8ch minmax(0, 24ch) 32px 32px;
 }
 .gdc #status {
   white-space: normal;
@@ -1698,3 +1698,29 @@ body:has(.gdc) .site-header {
 .gdc #practice-welcome::backdrop { background: #0009; }
 .gdc #practice-welcome p { line-height: 1.5; }
 .gdc #practice-welcome a { color: inherit; text-decoration: underline; }
+
+.gdc #gdm-menu { position: relative; }
+.gdc #gdm-menu summary {
+  display: grid;
+  place-items: center;
+  list-style: none;
+  cursor: pointer;
+  border: 1px solid #aaa;
+}
+.gdc #gdm-menu summary::-webkit-details-marker { display: none; }
+.gdc #gdm-menu nav {
+  position: absolute;
+  z-index: 20;
+  inset: calc(100% + .4rem) 0 auto auto;
+  display: grid;
+  min-width: max-content;
+  background: #101010;
+  border: 1px solid #aaa;
+}
+.gdc #gdm-menu nav > * {
+  padding: .65rem .85rem;
+  color: inherit;
+  text-align: left;
+}
+.gdc #practice-welcome { max-height: 85dvh; overflow: auto; }
+.gdc #practice-welcome #tip-status { display: block; }

@@ -829,13 +829,13 @@ function stop(message = "Stopped") {
 }
 let welcomeShownAt = 0;
 let welcomeOwner: string | undefined;
-async function showPracticeWelcome() {
+async function showPracticeWelcome(requested = false) {
   const key = "gdm.welcome.shownAt";
   const now = Date.now();
   try {
     welcomeShownAt = Math.max(welcomeShownAt, Number(localStorage.getItem(key)) || 0);
   } catch {}
-  if (now - welcomeShownAt < 24 * 60 * 60 * 1000) return;
+  if (!requested && now - welcomeShownAt < 24 * 60 * 60 * 1000) return;
   const epoch = generation;
   const owner = welcomeOwner;
   if (owner === undefined && accountPanel) return;
@@ -853,18 +853,18 @@ async function showPracticeWelcome() {
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("gdm-tip:" + identity));
     const ref = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
     const cacheKey = "gdm.supported." + ref;
-    if (localStorage.getItem(cacheKey)) return;
+    if (!requested && localStorage.getItem(cacheKey)) return;
     if (import.meta.env.PUBLIC_GDM_TIP_LINK) {
       const response = await fetch("/api/gdm-support.php", {
         method: "POST", body: ref, cache: "no-store", signal: AbortSignal.timeout(4000),
       });
       if (!response.ok) return;
       const result = await response.json();
-      if (result.supported === true) {
+      if (!requested && result.supported === true) {
         localStorage.setItem(cacheKey, "1");
         return;
       }
-      if (result.supported !== false) return;
+      if (typeof result.supported !== "boolean") return;
       const link = new URL(import.meta.env.PUBLIC_GDM_TIP_LINK);
       if (link.origin !== "https://buy.stripe.com") return;
       link.searchParams.set("client_reference_id", ref);
@@ -876,13 +876,28 @@ async function showPracticeWelcome() {
     if (import.meta.env.PUBLIC_GDM_TIP_LINK) return;
   }
   const dialog = element<HTMLDialogElement>("practice-welcome");
-  if (generation !== epoch || welcomeOwner !== owner || running || starting || document.hidden || dialog.open) return;
+  if (generation !== epoch || welcomeOwner !== owner || (!requested && (running || starting)) || document.hidden || dialog.open) return;
   dialog.showModal();
+  if (requested) return;
   welcomeShownAt = now;
   try {
     localStorage.setItem(key, String(now));
   } catch {}
 }
+const shortcutMenu = element<HTMLDetailsElement>("gdm-menu");
+shortcutMenu.querySelector("nav")?.addEventListener("click", () => {
+  shortcutMenu.open = false;
+});
+document.addEventListener("click", (event) => {
+  if (event.target instanceof Node && !shortcutMenu.contains(event.target)) shortcutMenu.open = false;
+});
+shortcutMenu.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || !shortcutMenu.open) return;
+  shortcutMenu.open = false;
+  shortcutMenu.querySelector("summary")?.focus();
+});
+element("menu-support").addEventListener("click", () => void showPracticeWelcome(true));
+
 async function toggle() {
   if (running) {
     const practiced = Boolean(session?.segments?.length);
