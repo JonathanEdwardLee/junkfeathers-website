@@ -827,6 +827,8 @@ function stop(message = "Stopped") {
   showChords();
   element("pulses").querySelector(".lit")?.classList.remove("lit");
 }
+const tipLink = import.meta.env.PUBLIC_GDM_TIP_LINK ??
+  (import.meta.env.PROD ? "https://buy.stripe.com/9B6aEY3CFapD96B2iE0oM00" : "");
 let welcomeShownAt = 0;
 let welcomeOwner: string | undefined;
 async function showPracticeWelcome(requested = false) {
@@ -854,7 +856,7 @@ async function showPracticeWelcome(requested = false) {
     const ref = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
     const cacheKey = "gdm.supported." + ref;
     if (!requested && localStorage.getItem(cacheKey)) return;
-    if (import.meta.env.PUBLIC_GDM_TIP_LINK) {
+    if (tipLink) {
       const response = await fetch("/api/gdm-support.php", {
         method: "POST", body: ref, cache: "no-store", signal: AbortSignal.timeout(4000),
       });
@@ -865,7 +867,7 @@ async function showPracticeWelcome(requested = false) {
         return;
       }
       if (typeof result.supported !== "boolean") return;
-      const link = new URL(import.meta.env.PUBLIC_GDM_TIP_LINK);
+      const link = new URL(tipLink);
       if (link.origin !== "https://buy.stripe.com") return;
       link.searchParams.set("client_reference_id", ref);
       tip.onclick = () => location.assign(link.href);
@@ -873,7 +875,7 @@ async function showPracticeWelcome(requested = false) {
       status.textContent = "";
     }
   } catch {
-    if (import.meta.env.PUBLIC_GDM_TIP_LINK) return;
+    if (tipLink) return;
   }
   const dialog = element<HTMLDialogElement>("practice-welcome");
   if (generation !== epoch || welcomeOwner !== owner || (!requested && (running || starting)) || document.hidden || dialog.open) return;
