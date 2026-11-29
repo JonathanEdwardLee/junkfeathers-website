@@ -8,7 +8,7 @@ body:has(.gdc) .site-header {
   --line: #515151;
   --lit: #fafafa;
   color: #ececec;
-  background: linear-gradient(145deg, #303030, #141414 35%, #222);
+  background: #181818;
   border: 1px solid #777;
   border-radius: 9px;
   padding: clamp(6px, 1vw, 14px);
@@ -111,9 +111,7 @@ body:has(.gdc) .site-header {
   border: 1px solid var(--line);
   border-radius: 5px;
   padding: clamp(7px, 1vw, 16px);
-  background:
-    radial-gradient(circle at 98% 7px, #999 1px, #333 2px, transparent 3px),
-    linear-gradient(165deg, #111, #020202 60%);
+  background: #080808;
   box-shadow: inset 0 1px #474747;
   scrollbar-width: thin;
   display: flex;
@@ -147,7 +145,7 @@ body:has(.gdc) .site-header {
   margin-left: auto;
   width: 44%;
   height: 18px;
-  background: repeating-linear-gradient(90deg, #aaa 0 1px, transparent 1px 7px);
+  background: #777;
   border-bottom: 1px solid #aaa;
   clip-path: polygon(0 70%, 100% 0, 100% 100%, 0 100%);
 }
@@ -213,7 +211,7 @@ body:has(.gdc) .site-header {
   height: 100%;
 }
 .gdc .bar {
-  background: linear-gradient(#fff, #696969);
+  background: #aaa;
   display: block;
   min-height: 1px;
 }
@@ -325,7 +323,7 @@ body:has(.gdc) .site-header {
 .gdc {
   font-family: monospace;
   border-radius: 3px;
-  background: repeating-linear-gradient(0deg, #262626 0 1px, #202020 1px 3px);
+  background: #202020;
 }
 .gdc-head {
   display: grid;
@@ -341,7 +339,7 @@ body:has(.gdc) .site-header {
 .gdc .account-bay {
   height: 23px;
   border: 1px solid #444;
-  background: repeating-linear-gradient(90deg, #141414 0 2px, #373737 2px 4px);
+  background: #282828;
   border-radius: 2px;
   box-shadow: inset 0 1px 4px #000;
 }
@@ -355,7 +353,7 @@ body:has(.gdc) .site-header {
 .gdc section {
   gap: 4px;
   padding: 8px 10px;
-  background: linear-gradient(110deg, #151515, #050505 45%, #111);
+  background: #101010;
   border-radius: 3px;
   box-shadow:
     inset 0 0 0 2px #171717,
@@ -363,7 +361,7 @@ body:has(.gdc) .site-header {
 }
 .gdc section > header {
   padding: 0 0 4px;
-  background: linear-gradient(90deg, #282828, transparent);
+  background: #202020;
   border-bottom: 1px solid #666;
 }
 .gdc h2 {
@@ -390,7 +388,7 @@ body:has(.gdc) .site-header {
   overflow: visible;
   box-shadow: inset 0 1px #444;
   padding: 5px 7px;
-  background: linear-gradient(#1b1b1b, #101010);
+  background: #151515;
   border: 1px solid #444;
   margin: 0;
 }
@@ -437,11 +435,7 @@ body:has(.gdc) .site-header {
   height: 32px;
   border: 1px solid #474747;
   border-radius: 40px 40px 3px 3px;
-  background: repeating-conic-gradient(
-    from -70deg at 50% 95%,
-    #777 0 1deg,
-    transparent 1deg 12deg
-  );
+  background: #242424;
   overflow: hidden;
 }
 .gdc .escapement i {
@@ -462,7 +456,7 @@ body:has(.gdc) .site-header {
   gap: 4px;
   border: 1px solid #686868;
   padding: 3px;
-  background: linear-gradient(#121212, #020202);
+  background: #080808;
   min-height: 80px;
 }
 .gdc .measure {
@@ -490,11 +484,7 @@ body:has(.gdc) .site-header {
   min-height: 1em;
   text-align: center;
   position: relative;
-  background: linear-gradient(
-    transparent 47%,
-    #454545 48% 54%,
-    transparent 55%
-  );
+  background: #202020;
 }
 .gdc .tab-line span:not(:empty) {
   background: #191919;
@@ -556,7 +546,7 @@ body:has(.gdc) .site-header {
 .gdc #changes span {
   flex: 1;
   text-align: center;
-  background: linear-gradient(#333, #151515);
+  background: #242424;
   border-bottom: 3px solid #555;
 }
 .gdc #changes .current {
@@ -587,14 +577,12 @@ body:has(.gdc) .site-header {
 .gdc #history {
   flex: 1;
   min-height: 32px;
-  background:
-    repeating-linear-gradient(0deg, #303030 0 1px, transparent 1px 16px),
-    #090909;
+  background: #181818;
   border: 1px solid #555;
   padding: 5px;
 }
 .gdc .day .bar {
-  background: repeating-linear-gradient(0deg, #bbb 0 4px, #292929 4px 5px);
+  background: #111;
 }
 .gdc section.large {
   gap: clamp(4px, 1vh, 10px);
@@ -682,7 +670,7 @@ body:has(.gdc) .site-header {
   width: 48%;
   min-height: 46px;
   position: relative;
-  background: repeating-linear-gradient(0deg, #131313 0 1px, #080808 1px 4px);
+  background: #444;
   border-inline: 1px solid #383838;
 }
 .gdc .movement::before {
@@ -698,17 +686,7 @@ body:has(.gdc) .site-header {
   width: 32px;
   aspect-ratio: 1;
   border-radius: 50%;
-  background:
-    radial-gradient(
-      circle,
-      #dedede 0 6%,
-      #171717 7% 21%,
-      transparent 22% 55%,
-      #828282 56% 62%,
-      #111 63% 70%,
-      #888 71%
-    ),
-    repeating-conic-gradient(#777 0 9deg, #0a0a0a 10deg 45deg);
+  background: #171717;
   position: relative;
   transform: rotate(var(--swing, 0deg));
   transition: transform 0.18s ease;
@@ -777,7 +755,7 @@ body:has(.gdc) .site-header {
   font-variant-numeric: tabular-nums;
   border-inline: 1px solid #555;
   padding: 0 0.22em;
-  background: linear-gradient(#1c1c1c 48%, #555 50%, #101010 52%);
+  background: #555;
 }
 .gdc .large [data-panel="Timing"] {
   min-height: 0;
@@ -867,15 +845,7 @@ body:has(.gdc) .site-header {
   width: 78%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background:
-    radial-gradient(
-      circle,
-      #050505 0 15%,
-      #aaa 16% 24%,
-      #383838 25% 54%,
-      transparent 55%
-    ),
-    repeating-conic-gradient(#bbb 0 18deg, transparent 18deg 30deg);
+  background: #aaa;
   transform: rotate(var(--swing, 0deg));
   transition: transform 0.16s linear;
 }
@@ -1225,7 +1195,7 @@ body:has(.gdc) .site-header {
   height: 14px;
   margin-right: 6px;
   border: 1px solid #aaa;
-  background: repeating-linear-gradient(0deg, transparent 0 3px, #bbb 3px 4px);
+  background: #141414;
 }
 .gdc #neck-dialog {
   inset: 0;
@@ -1263,7 +1233,7 @@ body:has(.gdc) .site-header {
   height: clamp(216px, 43dvh, 308px);
   margin: 7px 0;
   border: 1px solid #444;
-  background: linear-gradient(125deg, #141414, #030303);
+  background: #aaa;
 }
 .gdc .neck-map svg {
   position: absolute;
@@ -1365,7 +1335,7 @@ body:has(.gdc) .site-header {
 }
 
 .gdc .transport {
-  grid-template-columns: 8ch minmax(0, 24ch) 32px;
+  grid-template-columns: 8ch minmax(0, 24ch) 32px 32px;
 }
 .gdc #status {
   white-space: normal;
@@ -1500,7 +1470,7 @@ body:has(.gdc) .site-header {
 }
 .gdc #history .bar {
   min-height: 0;
-  background: repeating-linear-gradient(to top, #ccc 0 3px, #444 3px 4px);
+  background: #222;
 }
 .gdc #history.scale-bars {
   display: flex;
@@ -1686,4 +1656,47 @@ body:has(.gdc) .site-header {
     inset: auto;
     margin: 4px 0;
   }
+}
+
+.gdc #practice-welcome {
+  width: min(26rem, 90vw);
+  padding: 1rem;
+  border: 3px double #ccc;
+  background: #101010;
+  color: #eee;
+}
+.gdc #practice-welcome::backdrop { background: #0009; }
+.gdc #practice-welcome p { line-height: 1.5; }
+.gdc #practice-welcome a { color: inherit; text-decoration: underline; }
+
+.gdc #gdm-menu { position: relative; }
+.gdc #gdm-menu summary {
+  display: grid;
+  place-items: center;
+  list-style: none;
+  cursor: pointer;
+  border: 1px solid #aaa;
+}
+.gdc #gdm-menu summary::-webkit-details-marker { display: none; }
+.gdc #gdm-menu nav {
+  position: absolute;
+  z-index: 20;
+  inset: calc(100% + .4rem) 0 auto auto;
+  display: grid;
+  min-width: max-content;
+  background: #101010;
+  border: 1px solid #aaa;
+}
+.gdc #gdm-menu nav > * {
+  padding: .65rem .85rem;
+  color: inherit;
+  text-align: left;
+}
+.gdc #practice-welcome { max-height: 85dvh; overflow: auto; }
+.gdc #practice-welcome #tip-status { display: block; }
+
+.gdc-head :is(#play, #balance, #gdm-menu > summary, #gdm-login) {
+  box-sizing: border-box;
+  height: 32px;
+  min-height: 32px;
 }
