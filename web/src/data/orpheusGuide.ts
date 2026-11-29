@@ -20,7 +20,7 @@ export const orpheusDeckGuide: AppGuideConfig = {
   },
   sections: [
     {
-      "id": "build-68-ofx",
+      "id": "build-69-ofx",
       "navLabel": "O-FX TOOLS",
       "heading": "O-FX TOOLS",
       "state": "active",
@@ -33,7 +33,8 @@ export const orpheusDeckGuide: AppGuideConfig = {
             {
               "kind": "paragraph",
               "text": "TONE is free. Use low cut, scoop and high cut to shape the selected track. Auto EQ analyzes the sound on your phone and cuts harshness. Tap Auto EQ again to restore the previous TONE settings."
-            }
+            },
+            {"kind": "image", "src": "/media/orpheus/build69/orpheus-deck-v1.5-build69-fx-tone-eq.webp", "alt": "Orpheus Deck 1.5 TONE equalizer and Auto EQ", "width": 788, "height": 1536, "caption": "TONE equalizer and Auto EQ"}
           ]
         },
         {
@@ -43,7 +44,8 @@ export const orpheusDeckGuide: AppGuideConfig = {
             {
               "kind": "paragraph",
               "text": "PAN is Pro. Move the track left or right, or enable Auto Pan to sweep in time with the tape. Set SPEED and DEPTH to control the sweep. With depth at zero, the manual position holds."
-            }
+            },
+            {"kind": "image", "src": "/media/orpheus/build69/orpheus-deck-v1.5-build69-fx-pan-auto-pan.webp", "alt": "Orpheus Deck 1.5 PAN and Auto Pan", "width": 788, "height": 1536, "caption": "PAN and Auto Pan"}
           ]
         },
         {
@@ -53,7 +55,9 @@ export const orpheusDeckGuide: AppGuideConfig = {
             {
               "kind": "paragraph",
               "text": "Free SPACE offers Room, Plate and Hall. Use PRE-DELAY, DECAY and MIX to place the track in the space. Pro ECHO adds delay and alternating stereo ping-pong repeats. Use TIME or note sync for quarter, eighth or sixteenth notes. ECHO feeds SPACE when both are active."
-            }
+            },
+            {"kind": "image", "src": "/media/orpheus/build69/orpheus-deck-v1.5-build69-fx-space-hall-reverb.webp", "alt": "Orpheus Deck 1.5 SPACE Hall reverb", "width": 788, "height": 1536, "caption": "SPACE Hall reverb"},
+            {"kind": "image", "src": "/media/orpheus/build69/orpheus-deck-v1.5-build69-fx-echo-ping-pong.webp", "alt": "Orpheus Deck 1.5 ECHO ping-pong delay", "width": 788, "height": 1536, "caption": "ECHO ping-pong delay"}
           ]
         },
         {
@@ -63,7 +67,8 @@ export const orpheusDeckGuide: AppGuideConfig = {
             {
               "kind": "paragraph",
               "text": "Pro PITCH shifts up or down one octave. MIX blends the shifted and original sound. Enable up to three independent voices, each with its own MIX, PITCH and SPREAD. New voices start off and do not follow the main pitch setting."
-            }
+            },
+            {"kind": "image", "src": "/media/orpheus/build69/orpheus-deck-v1.5-build69-fx-pitch-voices.webp", "alt": "Orpheus Deck 1.5 PITCH and its three additional voices", "width": 788, "height": 1536, "caption": "PITCH and its three additional voices"}
           ]
         },
         {
@@ -72,18 +77,21 @@ export const orpheusDeckGuide: AppGuideConfig = {
           "blocks": [
             {
               "kind": "paragraph",
-              "text": "Pro LOFI colors one track. BLOOM adds a rising pitch trail, WOBBLE adds tape movement, BITCRUSH reduces resolution and DUST adds a texture that fades with the take. An older project can retain its saved BASS sound until you move BLOOM."
-            }
+              "text": "Pro LOFI colors one track. BLOOM adds a rising pitch trail, WOBBLE adds tape movement, BITCRUSH reduces resolution and DUST adds a texture that fades with the take. MIX blends from the original at 0% to the processed sound at 100%. A dash shows the older blend is still active. Older projects can retain their saved BASS sound until you move BLOOM."
+            },
+            {"kind": "image", "src": "/media/orpheus/build69/orpheus-deck-v1.5-build69-fx-lofi-texture.webp", "alt": "Orpheus Deck 1.5 LOFI texture controls", "width": 788, "height": 1536, "caption": "LOFI texture controls"},
+            {"kind": "image", "src": "/media/orpheus/build69/orpheus-deck-v1.5-build69-fx-lofi-mix.webp", "alt": "Orpheus Deck 1.5 LOFI wet and dry MIX fader", "width": 788, "height": 1536, "caption": "LOFI wet and dry MIX fader"}
           ]
         },
         {
-          "id": "edit-splicer",
-          "question": "How do I use SPLICER?",
+          "id": "edit-auto-cut",
+          "question": "How do I use AUTO CUT?",
           "blocks": [
             {
               "kind": "paragraph",
-              "text": "In Pro EDIT, select the SPLICER start and end. Pick a rate of one bar, half a bar or a quarter bar. Set LENGTH for each dip and DEPTH for how far the volume drops. EDIT POWER bypasses CUT and SPLICER and keeps their settings. The recording stays intact."
-            }
+              "text": "In Pro EDIT, set START and END, then tap APPLY. RATE controls how often the track ducks (half, quarter, or eighth notes). WIDTH controls the length of each dip, and DEPTH ranges from no reduction to silence. Older projects keep their saved timing until you change RATE or WIDTH. EDIT POWER bypasses CUT and AUTO CUT while preserving the source audio."
+            },
+            {"kind": "image", "src": "/media/orpheus/build69/orpheus-deck-v1.5-build69-fx-edit-cut-auto-cut.webp", "alt": "Orpheus Deck 1.5 EDIT with CUT and AUTO CUT", "width": 788, "height": 1536, "caption": "EDIT with CUT and AUTO CUT"}
           ]
         },
         {
@@ -308,11 +316,11 @@ export const orpheusDeckGuide: AppGuideConfig = {
                 },
                 {
                   kind: 'image',
-                  src: '/media/orpheus/screens/OrpheusDeck_1_3_06_Level_Limit.jpg',
-                  alt: 'Orpheus Deck 1.3 LEVEL controls for gain and peak ceiling',
-                  caption: 'LEVEL gain and peak-ceiling controls',
-                  width: 1080,
-                  height: 2104,
+                  src: '/media/orpheus/build69/orpheus-deck-v1.5-build69-fx-level-gain-ceiling.webp',
+                  alt: 'Orpheus Deck 1.5 LEVEL gain and peak ceiling',
+                  caption: 'LEVEL gain and peak ceiling',
+                  width: 788,
+                  height: 1536,
                 },
               ],
             },
@@ -363,11 +371,11 @@ export const orpheusDeckGuide: AppGuideConfig = {
             },
             {
               kind: 'image',
-              src: '/media/orpheus/screens/OrpheusDeck_1_3_07_Edit.jpg',
-              alt: 'Orpheus Deck 1.3 EDIT waveform interface',
-              caption: 'EDIT waveform interface',
-              width: 1080,
-              height: 2104,
+              src: '/media/orpheus/build69/orpheus-deck-v1.5-build69-fx-edit-cut-auto-cut.webp',
+                  alt: 'Orpheus Deck 1.5 EDIT with CUT and AUTO CUT',
+                  caption: 'EDIT with CUT and AUTO CUT',
+                  width: 788,
+                  height: 1536,
             },
           ],
         },
@@ -545,8 +553,8 @@ export const orpheusDeckGuide: AppGuideConfig = {
                 'Import WAV',
                 'Export All Tracks',
                 'Track-name templates',
-                'Non-destructive EDIT CUT and SPLICER',
-                'PAN and Auto Pan, ECHO, PITCH voices, and LOFI with BLOOM',
+                'Non-destructive EDIT CUT and AUTO CUT',
+                'PAN and Auto Pan, ECHO, PITCH voices, and LOFI with BLOOM and MIX',
                 'Advanced Metronome meters 3/4, 6/8, 5/4, and 7/8',
                 'Groove',
               ],
