@@ -123,8 +123,8 @@ export const techProjects: TechProject[] = [
     selector: 'SYRINX',
     type: 'MUSICAL CALCULATOR',
     description: 'A retro practice instrument for exploring scales, chords, melodies, and musical relationships.',
-    status: 'FUTURE APP',
-    actions: [{ label: 'NO PUBLIC LINK', disabled: true, style: 'secondary' }],
+    status: 'IN DEVELOPMENT',
+    actions: [{ label: 'PRIVACY POLICY', href: '/syrinx-privacy-policy/', style: 'secondary' }],
   },
   {
     id: 'ostracon',

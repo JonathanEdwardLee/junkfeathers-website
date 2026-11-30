@@ -136,17 +136,7 @@ const inventoryRows = ['MERCH', 'TOOLS', 'GEAR', 'CREW'];
                 )}
 
                 {project.id === 'syrinx' && (
-                  <div class="syrinx-system">
-                    <div class="syrinx-readout">
-                      <span>ROOT</span><strong>C</strong><span>INTERVAL</span><strong>Ⅴ</strong>
-                    </div>
-                    <div class="syrinx-keys">
-                      {['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', '°'].map((key, keyIndex) => (
-                        <i class:list={[keyIndex === 0 || keyIndex === 4 ? 'is-lit' : '']}>{key}</i>
-                      ))}
-                    </div>
-                    <div class="syrinx-interval"><span></span><i></i><span></span></div>
-                  </div>
+                  <img src="/media/syrinx/syrinx-feature-graphic.png" width="1024" height="500" alt="" style="width: 100%; height: auto; object-fit: contain;" />
                 )}
 
                 {project.id === 'ostracon' && (
