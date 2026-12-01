@@ -28,71 +28,70 @@ export function makeExercise(
   direction: string,
   pattern: Pattern,
 ): Note[] {
-  const ascending: Note[] = [];
-  // Spread the leftover frets across positions so the last position isn't a single fret.
-  const width = high - low + 1;
-  const positions = Math.ceil(width / 4);
-  for (let position = 0; position < positions; position++) {
-    const start = low + Math.floor(position * width / positions);
-    const end = low + Math.floor((position + 1) * width / positions);
-    for (let lane = 0; lane < tuning.length; lane++) {
-      const string = position % 2 ? tuning.length - 1 - lane : lane;
-      const notes: Note[] = [];
-      for (let fret = start; fret < end; fret++) {
-        const midi = tuning[string] + fret;
-        if (degrees.includes((midi - key + 12) % 12)) notes.push({ string, fret, midi });
-      }
-      ascending.push(...(lane % 2 ? notes.reverse() : notes));
+  const pitches = new Map<number, Note[]>();
+  for (const [string, open] of tuning.entries()) {
+    for (let fret = low; fret <= high; fret++) {
+      const midi = open + fret;
+      if (!degrees.includes((midi - key + 12) % 12)) continue;
+      const candidates = pitches.get(midi) ?? [];
+      candidates.push({ string, fret, midi });
+      pitches.set(midi, candidates);
     }
   }
 
+  // Follow the pitches in order and choose a linked fingering across the strings.
+  const rows = [...pitches.entries()].sort(([a], [b]) => a - b).map(([, notes]) => notes);
+  const previous: number[][] = [];
+  let costs: number[] = [];
+  rows.forEach((notes, index) => {
+    const last = rows[index - 1];
+    const parents: number[] = [];
+    const targetFret = low + (high - low) * index / Math.max(1, rows.length - 1);
+    function nextCost(note: Note) {
+      const positionCost = Math.abs(note.fret - targetFret) * 0.45;
+      if (!last) return positionCost;
+      let best = Infinity;
+      let parent = 0;
+      last.forEach((from, i) => {
+        const strings = note.string - from.string;
+        const frets = Math.abs(note.fret - from.fret);
+        const cost = costs[i] + positionCost + frets + Math.max(0, frets - 3) * 4
+          + Math.abs(strings) * 2 + Math.max(0, Math.abs(strings) - 1) * 45
+          + (strings < 0 ? 18 : 0);
+        if (cost < best) {
+          best = cost;
+          parent = i;
+        }
+      });
+      parents.push(parent);
+      return best;
+    }
+    costs = notes.map(nextCost);
+    previous.push(parents);
+  });
+  let finger = costs.indexOf(Math.min(...costs));
+  const ascending: Note[] = [];
+  for (let i = rows.length - 1; i >= 0; i--) {
+    ascending.push(rows[i][finger]);
+    finger = previous[i][finger];
+  }
+  ascending.reverse();
+
+  if (direction === "Junk 01") {
+    const width = Math.min(5, ascending.length);
+    const windows = ascending.slice(0, ascending.length - width + 1)
+      .map((_, index) => ascending.slice(index, index + width));
+    const turn = (notes: Note[]) => [...notes, ...notes.slice(0, -1).reverse()];
+    return [
+      ...windows.flatMap(turn),
+      ...windows.reverse().flatMap((notes) => turn([...notes].reverse())),
+    ];
+  }
   const offsets = patterns[pattern];
   const phrase = (notes: Note[]) =>
     notes.flatMap((_, i) => offsets.flatMap((n) => notes[i + n] ? [notes[i + n]] : []));
   const descending = [...ascending].reverse();
-  const ordered = direction === "Ascending" ? phrase(ascending) :
-    direction === "Descending" ? phrase(descending) :
-    [...phrase(ascending), ...phrase(descending).slice(1, -1)];
-
-  const local = (from: Note, to: Note) =>
-    Math.abs(from.string - to.string) <= 1 && Math.abs(from.fret - to.fret) <= 4;
-  const neighbors = new Map<Note, Note[]>();
-  const addBridge = (from: Note, to: Note, output: Note[]) => {
-    if (local(from, to)) return;
-    const previous = new Map<Note, Note>([[from, from]]);
-    const queue = [from];
-    for (let i = 0; i < queue.length && !previous.has(to); i++) {
-      const note = queue[i];
-      if (!neighbors.has(note)) neighbors.set(note, ascending.filter((next) => local(note, next)));
-      for (const next of neighbors.get(note)!) {
-        if (previous.has(next)) continue;
-        previous.set(next, note);
-        queue.push(next);
-      }
-    }
-    const bridge: Note[] = [];
-    if (previous.has(to))
-      for (let note = previous.get(to)!; note !== from; note = previous.get(note)!) bridge.push(note);
-    output.push(...bridge.reverse());
-  };
-  const route: Note[] = [];
-  ordered.forEach((note, i) => {
-    route.push(note);
-    addBridge(note, ordered[(i + 1) % ordered.length], route);
-  });
-  // Break repeated-fret runs with a nearby in-scale note on the same string.
-  // Seed from the end so the same check applies across the loop boundary.
-  const varied: Note[] = [];
-  for (const note of route) {
-    const previous = varied.at(-1) ?? route.at(-1);
-    const earlier = varied.at(-2) ?? route.at(varied.length - 2);
-    if (previous?.fret === note.fret && earlier?.fret === note.fret) {
-      const alternate = ascending.find((candidate) =>
-        candidate.string === previous.string && candidate.fret !== note.fret &&
-        local(previous, candidate) && local(candidate, note));
-      if (alternate) varied.push(alternate);
-    }
-    varied.push(note);
-  }
-  return varied;
+  if (direction === "Ascending") return phrase(ascending);
+  if (direction === "Descending") return phrase(descending);
+  return [...phrase(ascending), ...phrase(descending).slice(1, -1)];
 }
