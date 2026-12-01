@@ -1,3 +1,4 @@
+import { keys, pitchClass, scales, scaleChords, spellNotes, tuning } from "./gdc-scales";
 import { regions, makeExercise, type Pattern } from "./gdc-exercises";
 function element<T extends HTMLElement = HTMLElement>(id: string) {
   return document.getElementById(id) as T;
@@ -14,12 +15,6 @@ function bounded(id: string) {
     field.value === "" ? Number(field.defaultValue) : Math.round(number(id));
   return Math.min(Number(field.max), Math.max(Number(field.min), value));
 }
-const scales: Record<string, number[]> = {
-  Major: [0, 2, 4, 5, 7, 9, 11],
-  "Natural minor": [0, 2, 3, 5, 7, 8, 10],
-  "Harmonic minor": [0, 2, 3, 5, 7, 8, 11],
-  "Phrygian dominant": [0, 1, 4, 5, 7, 8, 10],
-};
 const accents: Record<string, number[]> = {
   "4/4": [2, 1, 1, 1],
   "3/4": [2, 1, 1],
@@ -39,7 +34,9 @@ let displayedBar = 0;
 let displayedNote = -1;
 let gearStep = 0;
 function progression() {
-  return [0, 1, 2, 3].map((i) => number("chord" + i)).filter((i) => i >= 0);
+  const slots = [0, 1, 2, 3].map((i) => number("chord" + i))
+    .filter((i) => i >= 0 && i < triads.length);
+  return slots.length ? slots : [0];
 }
 function showChords(active = -1) {
   const strip = element("changes");
@@ -74,11 +71,12 @@ function rhythm() {
   );
 }
 function arrange() {
-  const key = number("key");
-  select("theory-key").value = String(key);
+  select("theory-key").value = select("key").value;
   const name = select("key").selectedOptions[0].text;
+  const key = pitchClass(name);
   const mode = select("scale").value;
-  const degrees = scales[mode];
+  const scale = scales[mode];
+  const degrees = scale.steps;
   element("keyboard")
     .querySelectorAll<HTMLElement>("i")
     .forEach((k) =>
@@ -88,17 +86,11 @@ function arrange() {
       ),
     );
   select("theory-mode").value = mode;
-  const letters = "CDEFGAB";
-  const natural = [0, 2, 4, 5, 7, 9, 11];
-  const notes = degrees.map((interval, i) => {
-    const letter = (letters.indexOf(name[0]) + i) % 7;
-    const offset = ((key + interval - natural[letter] + 18) % 12) - 6;
-    return letters[letter] + (offset >= 0 ? "♯" : "♭").repeat(Math.abs(offset));
-  });
+  const notes = spellNotes(name, scale);
   write("tonic", notes.join(" · "));
   write("technique-notes", notes.join(" · "));
   drawScaleMap(name + " " + mode, key, degrees, notes);
-  const body = element("harmony");
+  const body = element<HTMLTableSectionElement>("harmony");
   body.replaceChildren();
   write("keyname", name + " " + mode);
   const relatives: Record<string, string> = {
@@ -107,35 +99,35 @@ function arrange() {
     "Harmonic minor": "Related mode: " + notes[4] + " Phrygian dominant",
     "Phrygian dominant": "Parent scale: " + notes[3] + " harmonic minor",
   };
-  write("relative", relatives[mode]);
-  chordNames = [];
-  triads = [];
-  degrees.forEach((root, i) => {
-    const third = (degrees[(i + 2) % 7] - root + 12) % 12;
-    const fifth = (degrees[(i + 4) % 7] - root + 12) % 12;
-    const quality =
-      fifth === 6 ? "dim" : fifth === 8 ? "aug" : third === 3 ? "m" : "";
-    chordNames.push(notes[i] + quality);
-    const midiRoot = 48 + key + root;
-    triads.push([midiRoot, midiRoot + third, midiRoot + fifth]);
-    const numeral = ["I", "II", "III", "IV", "V", "VI", "VII"][i];
-    const symbol =
-      (third === 3 ? numeral.toLowerCase() : numeral) +
-      (fifth === 6 ? "°" : fifth === 8 ? "+" : "");
-    for (let slot = 0; slot < 4; slot++) {
-      const option = select("chord" + slot).querySelector<HTMLOptionElement>(
-        'option[value="' + i + '"]',
-      )!;
-      option.text = symbol + " · " + chordNames[i];
+  const majorParent: Record<string, number> = { Dorian: 6, Phrygian: 5, Lydian: 4, Mixolydian: 3, Locrian: 1 };
+  const parent = majorParent[mode];
+  const relation = relatives[mode] ?? (parent === undefined ? "" : "Parent: " + notes[parent] + " major");
+  write("relative", [relation, scale.hint].filter(Boolean).join(" · "));
+  element("harmony").closest("table")!.caption!.textContent =
+    scale.backing ? name + " " + scale.backing.toLowerCase() + " backing" : "Scale harmony";
+  const chords = scaleChords(name, mode);
+  chordNames = chords.map((chord) => chord.name);
+  triads = chords.map((chord) => chord.midi);
+  for (let slot = 0; slot < 4; slot++) {
+    const control = select("chord" + slot);
+    for (const option of control.options) {
+      const index = Number(option.value);
+      if (index < 0) continue;
+      const chord = chords[index];
+      option.disabled = !chord;
+      option.hidden = !chord;
+      if (chord) option.text = chord.symbol + " · " + chord.name;
     }
-    const row = document.createElement("tr");
-    for (const value of [symbol, chordNames[i]]) {
-      const cell = document.createElement("td");
-      cell.textContent = value;
-      row.append(cell);
+    if (control.selectedOptions[0]?.disabled) {
+      control.value = slot ? "-1" : "0";
+      select("preset").value = "custom";
     }
-    body.append(row);
-  });
+  }
+  for (const { symbol, name: label } of chords) {
+    const row = body.insertRow();
+    row.insertCell().textContent = symbol;
+    row.insertCell().textContent = label;
+  }
   const region =
     regions.find((r) => r.id === select("position").value) ?? regions[0];
   const high = Math.min(region.high, number("last-fret"));
@@ -184,12 +176,11 @@ function drawScaleMap(title: string, key: number, degrees: number[], notes: stri
   addHeading(header, "String", "col");
   const lastFret = number("last-fret");
   for (let fret = 0; fret <= lastFret; fret++) addHeading(header, String(fret), "col");
-  const tuning = [64, 59, 55, 50, 45, 40];
   ["e", "B", "G", "D", "A", "E"].forEach((string, index) => {
     const row = body.insertRow();
     addHeading(row, string, "row");
     for (let fret = 0; fret <= lastFret; fret++) {
-      const degree = degrees.indexOf((tuning[index] + fret - key + 12) % 12);
+      const degree = degrees.indexOf((tuning[tuning.length - 1 - index] + fret - key + 12) % 12);
       const cell = row.insertCell();
       if (degree >= 0) {
         cell.textContent = notes[degree];
@@ -392,7 +383,7 @@ type Session = {
 function exerciseSettings(): Exercise {
   const freeform = fullScaleOpen();
   return {
-    scale: element("keyname").textContent || "",
+    scale: keys[pitchClass(select("key").selectedOptions[0].text)] + " " + select("scale").value,
     region: freeform ? "Full neck" : select("position").selectedOptions[0].text,
     lastFret: number("last-fret"),
     pattern: freeform ? "Freeform" : select("phrase").value,
@@ -1203,9 +1194,13 @@ for (const id of [
 }
 select("preset").onchange = () => {
   if (select("preset").value === "custom") return;
-  select("preset")
-    .value.split(",")
-    .forEach((v, i) => (select("chord" + i).value = v));
+  select("preset").value.split(",").forEach((value, i) => {
+    if (Number(value) < triads.length) select("chord" + i).value = value;
+    else {
+      select("chord" + i).value = i ? "-1" : "0";
+      select("preset").value = "custom";
+    }
+  });
   showChords();
 };
 for (let i = 0; i < 4; i++)
