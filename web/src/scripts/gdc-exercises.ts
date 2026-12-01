@@ -1,3 +1,5 @@
+import { tuning } from "./gdc-scales";
+
 export const regions = [
   { id: "upper", label: "Upper", low: 0, high: 8 },
   { id: "middle", label: "Middle", low: 6, high: 16 },
@@ -24,34 +26,27 @@ export function makeExercise(
   direction: string,
   pattern: Pattern,
 ): Note[] {
-  const tuning = [40, 45, 50, 55, 59, 64];
-  const pitches = new Map<number, Note>();
-  // A diagonal route moves from nut-side bass notes to body-side treble notes.
-  // Score alternate fingerings against that route so repeated pitches stay put.
-  for (const [string, open] of tuning.entries()) {
-    for (let fret = low; fret <= high; fret++) {
-      const midi = open + fret;
-      if (!degrees.includes((midi - key + 12) % 12)) continue;
-      const progress =
-        (midi - tuning[0] - low) / (tuning[5] + high - tuning[0] - low);
-      const target = low + progress * (high - low);
-      const old = pitches.get(midi);
-      if (!old || Math.abs(fret - target) < Math.abs(old.fret - target)) {
-        pitches.set(midi, { string, fret, midi });
+  const ascending: Note[] = [];
+  // Finish each four-fret position before shifting along the neck.
+  for (let position = low; position <= high; position += 4) {
+    const end = Math.min(position + 3, high);
+    const notes: Note[] = [];
+    for (const [string, open] of tuning.entries()) {
+      for (let fret = position; fret <= end; fret++) {
+        const midi = open + fret;
+        if (degrees.includes((midi - key + 12) % 12)) notes.push({ string, fret, midi });
       }
     }
+    ascending.push(...notes.sort((a, b) => a.midi - b.midi || a.string - b.string));
   }
-  const ascending = [...pitches.values()].sort((a, b) => a.midi - b.midi);
   const offsets = patterns[pattern];
   function phrase(notes: Note[]) {
-    const starts = notes.length - offsets[offsets.length - 1];
-    return notes
-      .slice(0, starts)
-      .flatMap((_, i) => offsets.map((n) => notes[i + n]));
+    return notes.flatMap((_, i) => offsets.flatMap((n) => notes[i + n] ? [notes[i + n]] : []));
   }
   const descending = [...ascending].reverse();
   if (direction === "Ascending") return phrase(ascending);
   if (direction === "Descending") return phrase(descending);
-  // The two turning notes are already present on the other leg of the loop.
-  return [...phrase(ascending), ...phrase(descending).slice(1, -1)];
+  const climb = phrase(ascending);
+  const descent = phrase(descending);
+  return [...climb, ...descent.slice(1, -1)];
 }
