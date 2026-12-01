@@ -367,7 +367,14 @@ function duration(seconds: number) {
   return hours ? hours + "h " + Math.floor((whole % 3600) / 60) + "m" : Math.floor(whole / 60) + "m " + (whole % 60) + "s";
 }
 // Practice-time milestones in minutes, tuned for early wins and longer-term goals.
-const scaleMilestones = [0, 5, 15, 30, 60, 120, 300, 600, 1500, 3000];
+const earlyScaleMilestones = [0, 5, 15, 30, 60, 120, 300, 600, 1500, 3000];
+const wizardMilestone = 20_000 * 3600;
+const scaleMilestones = [
+  ...earlyScaleMilestones,
+  // From Level 10 at 50 hours, grow the thresholds evenly on a log scale.
+  ...Array.from({ length: 89 }, (_, i) => Math.round(3000 * 200 ** ((i + 1) / 90))),
+  10_000 * 60,
+];
 const journalScaleTimes = new Map<string, number>();
 function renderScaleExperience() {
   const ranking = element("scale-totals");
@@ -377,8 +384,9 @@ function renderScaleExperience() {
     order * (a[1] - b[1]) || a[0].localeCompare(b[0]))) {
     const level = scaleMilestones.filter((threshold) => seconds >= threshold * 60).length;
     const floor = scaleMilestones[level - 1] * 60;
-    const ceiling = scaleMilestones[level] * 60;
-    const maxed = level === scaleMilestones.length;
+    const level100 = level === scaleMilestones.length;
+    const ceiling = level100 ? wizardMilestone : scaleMilestones[level] * 60;
+    const next = level100 ? "20,000h" : "LV " + (level + 1);
     const row = document.createElement("div");
     row.className = "scale-stat";
     const title = document.createElement("strong");
@@ -386,11 +394,14 @@ function renderScaleExperience() {
     const badge = document.createElement("b");
     badge.textContent = "LV " + level;
     const meter = document.createElement("progress");
-    meter.max = maxed ? 1 : ceiling - floor;
-    meter.value = maxed ? 1 : seconds - floor;
-    meter.setAttribute("aria-label", scale + " progress to next level");
+    meter.max = ceiling - floor;
+    meter.value = Math.min(meter.max, seconds - floor);
+    meter.setAttribute("aria-label", scale + " progress toward " + next);
     const info = document.createElement("small");
-    info.textContent = duration(seconds) + (maxed ? " total · MAX LEVEL" : " total · " + duration(Math.ceil(ceiling - seconds)) + " to LV " + (level + 1));
+    info.textContent = duration(seconds) + " total · " +
+      (seconds >= wizardMilestone
+        ? "20,000h milestone reached"
+        : duration(Math.ceil(ceiling - seconds)) + " to " + next);
     row.append(title, badge, meter, info);
     ranking.append(row);
   }
