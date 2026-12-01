@@ -1136,7 +1136,7 @@ body:has(.gdc) .site-header {
   .gdc
     #rack
     section.compact
-    > :not(header):not(.tray):not(.display):not(#exercise):not(.harmony-head) {
+    > :not(header):not(.tray):not(.display):not(#exercise):not(.harmony-head):not(#technique-notes) {
     display: none;
   }
   .gdc #rack section.compact .harmony-head label,
@@ -1716,3 +1716,318 @@ body:has(.gdc) .site-header {
     min-height: 24px;
   }
 }
+
+.gdc .poly-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: .6rem;
+  padding: .2rem .5rem .4rem;
+  border: 1px solid #777;
+}
+.gdc .poly-controls input[type="range"] {
+  flex: 1;
+  min-width: 80px;
+}
+.gdc .compact .poly-controls { display: none; }
+.gdc #poly-pulses { display: none; }
+.gdc .clock-face.polyrhythm .clock-readout {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(108px, 36cqw, 178px);
+  aspect-ratio: 1;
+}
+.gdc .clock-face.polyrhythm .clock-bpm {
+  position: relative;
+  z-index: 1;
+  white-space: nowrap;
+}
+.gdc #rack .clock-face.polyrhythm :is(#pulses, #poly-pulses) {
+  display: block;
+  position: absolute;
+  inset: 0;
+}
+.gdc .clock-face.polyrhythm :is(#pulses, #poly-pulses)::after {
+  content: "";
+  position: absolute;
+  inset: 15%;
+  border: 1px solid #666;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.gdc .clock-face.polyrhythm #poly-pulses { pointer-events: none; }
+.gdc .clock-face.polyrhythm #poly-pulses::after { inset: 4%; }
+.gdc #rack .clock-face.polyrhythm #pulses button,
+.gdc #poly-pulses i {
+  position: absolute;
+  left: var(--pulse-x);
+  top: var(--pulse-y);
+  transform: translate(-50%, -50%);
+  z-index: 1;
+}
+.gdc #rack .clock-face.polyrhythm #pulses button {
+  width: 24px;
+  height: 24px;
+}
+.gdc #poly-pulses i {
+  width: 8px;
+  height: 8px;
+  border: 1px solid #bbb;
+  border-radius: 50%;
+  background: #050505;
+}
+.gdc #poly-pulses i.lit { background: #fff; box-shadow: 0 0 6px #aaa; }
+@media (min-width: 1050px) {
+  .gdc #rack .large[data-panel="Timing"] .clock-face {
+    flex: 1 1 auto;
+    min-height: min(25vh, 220px);
+    max-height: none;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+  .gdc #rack .large[data-panel="Timing"] .gear-window {
+    width: min(76%, 24vh);
+  }
+  .gdc #rack .large[data-panel="Timing"] .polyrhythm .clock-readout {
+    width: min(100%, 23vh);
+  }
+}
+.gdc .clock-face.polyrhythm .clock-bpm small {
+  position: absolute;
+  left: calc(100% + 3px);
+  top: 50%;
+  transform: translateY(-50%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gdc #rack .clock-face.polyrhythm #pulses button {
+    animation: gdm-pulse-ring .25s ease-out;
+  }
+  .gdc .clock-face.polyrhythm #poly-pulses {
+    animation: gdm-ring-appear .25s ease-out;
+  }
+}
+@keyframes gdm-pulse-ring {
+  from { left: calc(50% + var(--pulse-offset)); top: 69%; }
+}
+@keyframes gdm-ring-appear {
+  from { opacity: 0; }
+}
+
+.gdc #rack .clock-face.polyrhythm {
+  flex-shrink: 0;
+  min-height: min-content;
+  height: auto;
+  max-height: none;
+  grid-template-rows: minmax(min-content, 1fr);
+  padding-block: 6px;
+}
+.gdc #rack .clock-face.polyrhythm .clock-readout {
+  grid-row: 1;
+}
+.gdc #poly-power {
+  display: grid;
+  place-items: center;
+  min-width: 38px;
+  min-height: 32px;
+}
+.gdc #poly-power span {
+  width: 17px;
+  height: 6px;
+  border: 1px solid #aaa;
+  background: #222;
+}
+.gdc #poly-power[aria-pressed="true"] span {
+  background: #fff;
+  box-shadow: 0 0 5px #aaa;
+}
+.gdc #poly-count { min-width: 42px; }
+.gdc #poly-value { min-width: 1ch; font-variant-numeric: tabular-nums; }
+.gdc .poly-controls #poly-voice { max-width: 42%; }
+.gdc .sound-pop:popover-open {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.gdc .sound-pop button[aria-pressed="true"] {
+  background: #fff;
+  color: #050505;
+}
+
+.gdc #rack section > header {
+  background: #000;
+  padding: 4px 0;
+  align-items: center;
+}
+.gdc #rack section > header > div {
+  margin: 0;
+}
+.gdc #rack section > header h2::before {
+  width: 9px;
+  height: 4px;
+  flex: 0 0 9px;
+  border-radius: 0;
+  box-shadow: 0 0 6px #ddd;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gdc #rack section > header h2::before {
+    animation: gdm-lamp-flicker var(--lamp-cycle, 10s) infinite;
+    animation-delay: var(--lamp-delay, 0s);
+  }
+  .gdc [data-panel="Technique"] { --lamp-cycle: 13s; --lamp-delay: -3s; }
+  .gdc [data-panel="Theory"] { --lamp-cycle: 11s; --lamp-delay: -6s; }
+  .gdc [data-panel="EXP"] { --lamp-cycle: 17s; --lamp-delay: -9s; }
+}
+@keyframes gdm-lamp-flicker {
+  0%, 74%, 77%, 100% { opacity: 1; }
+  75% { opacity: .65; }
+  76% { opacity: .86; }
+}
+.gdc #rack #controls-Timing .poly-controls {
+  display: flex;
+  margin-top: .35rem;
+  min-width: 0;
+}
+.gdc #rack section.compact .goal-meter {
+  flex: 0 0 auto;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+}
+.gdc #rack section.compact .goal-meter strong {
+  font-size: clamp(15px, 2vw, 25px);
+  overflow-wrap: anywhere;
+}
+.gdc #rack section.compact .goal-meter span { line-height: 1.15; }
+.gdc #technique-notes { display: none; }
+@media (max-width: 700px) and (orientation: portrait) {
+  .gdc #rack section.compact[data-panel="Technique"] > #technique-notes {
+    display: block;
+    color: #ddd;
+    line-height: 1.15;
+    white-space: normal;
+  }
+  .gdc .compact[data-panel="Technique"] #choose-neck { display: none; }
+  .gdc #rack section.compact .goal-meter {
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: baseline;
+  }
+}
+
+.gdc .goal-meter {
+  border: 3px double #aaa;
+  border-radius: 0;
+  background: #080808;
+}
+.gdc .goal-meter small {
+  color: #ddd;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+}
+.gdc .goal-meter progress {
+  appearance: none;
+  border: 1px solid #777;
+  border-radius: 0;
+  background: #222;
+}
+.gdc .goal-meter progress::-webkit-progress-bar { background: #222; }
+.gdc .goal-meter progress::-webkit-progress-value { background: #eee; }
+.gdc .goal-meter progress::-moz-progress-bar { background: #eee; }
+.gdc .goal-meter.quest-complete { border-color: #fff; }
+.gdc .goal-meter.quest-complete #goal-label { color: #fff; }
+.gdc .exp-stat {
+  padding: .2em .45em;
+  border: 1px solid #aaa;
+  background: #080808;
+}
+.gdc .exp-stat b { font-variant-numeric: tabular-nums; }
+.gdc #history:not(.scale-bars) .goal-track .bar {
+  box-shadow: inset 0 0 0 1px #aaa;
+}
+.gdm-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.gdm-celebration {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+}
+.gdm-burst { position: relative; }
+.gdm-burst strong {
+  position: relative;
+  z-index: 1;
+  display: block;
+  padding: .7rem 1rem;
+  background: #080808;
+  color: #fff;
+  border: 3px double #fff;
+  letter-spacing: .08em;
+}
+.gdm-burst i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--pixel);
+  height: var(--pixel);
+  background: #fff;
+  opacity: 0;
+  animation: gdm-confetti 850ms steps(12, end) forwards;
+}
+.gdm-burst i:nth-child(3n) { background: #aaa; }
+@keyframes gdm-confetti {
+  from { opacity: 1; transform: translate(0, 0); }
+  75% { opacity: 1; }
+  to { opacity: 0; transform: translate(var(--dx), var(--dy)); }
+}
+
+.gdc #journal { width: min(640px, 94vw); }
+.gdc #journal h3 { margin: 0; }
+.gdc #journal .journal-stats, .gdc #journal-neck {
+  display: grid;
+  gap: 5px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-block: .65rem;
+}
+.gdc #journal-neck { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.gdc #journal .journal-stats > div, .gdc #journal-neck > div {
+  display: grid;
+  gap: .25rem;
+  padding: .45rem;
+  border: 1px solid #777;
+  background: #0a0a0a;
+  overflow-wrap: anywhere;
+}
+.gdc #journal .journal-stats small, .gdc #journal .journal-note {
+  color: #ccc;
+  font-size: .8em;
+}
+.gdc #journal .journal-panel {
+  display: block;
+  border: 3px double #aaa;
+  margin-block: .7rem;
+  padding: .55rem;
+}
+.gdc .journal-panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem; }
+.gdc #scale-totals { max-height: 17rem; overflow-y: auto; }
+.gdc .scale-stat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  gap: .15rem .4rem;
+  height: 4.25rem;
+  padding: .3rem;
+  border-bottom: 1px solid #555;
+  font-size: .85rem;
+}
+.gdc .scale-stat b { padding-inline: .3rem; background: #eee; color: #080808; }
+.gdc .scale-stat progress, .gdc .scale-stat small { grid-column: 1 / -1; }
+.gdc .scale-stat progress { height: .55rem; accent-color: #ddd; }
+.gdc #journal-neck meter { width: 100%; height: .65rem; }
+.gdc #journal-neck meter::-webkit-meter-bar { border-radius: 0; background: #252525; }
+.gdc #journal-neck meter::-webkit-meter-optimum-value { background: #ddd; }
+.gdc #journal-neck meter::-moz-meter-bar { background: #ddd; }

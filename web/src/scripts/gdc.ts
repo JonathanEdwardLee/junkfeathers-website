@@ -96,6 +96,7 @@ function arrange() {
     return letters[letter] + (offset >= 0 ? "♯" : "♭").repeat(Math.abs(offset));
   });
   write("tonic", notes.join(" · "));
+  write("technique-notes", notes.join(" · "));
   const body = element("harmony");
   body.replaceChildren();
   write("keyname", name + " " + mode);
@@ -240,9 +241,36 @@ function resetAccents() {
       pattern[i] = (pattern[i] + 1) % 4;
       label();
     };
+    placePulse(button, i, pattern.length, 35);
+    button.style.setProperty("--pulse-offset", (i - (pattern.length - 1) / 2) * 18 + "px");
     group.append(button);
   });
 }
+function placePulse(node: HTMLElement, index: number, count: number, radius: number) {
+  const angle = 2 * Math.PI * index / count - Math.PI / 2;
+  node.style.setProperty("--pulse-x", 50 + radius * Math.cos(angle) + "%");
+  node.style.setProperty("--pulse-y", 50 + radius * Math.sin(angle) + "%");
+}
+function syncPolyrhythm() {
+  const enabled = input("poly-on").checked;
+  const count = bounded("poly-count");
+  const ring = element("poly-pulses");
+  element("tempo").closest<HTMLElement>(".clock-face")!.classList.toggle("polyrhythm", enabled);
+  element("poly-power").setAttribute("aria-pressed", String(enabled));
+  input("poly-count").disabled = !enabled;
+  write("poly-value", String(count));
+  ring.replaceChildren();
+  if (!enabled) return;
+  for (let i = 0; i < count; i++) {
+    const dot = document.createElement("i");
+    placePulse(dot, i, count, 46);
+    ring.append(dot);
+  }
+}
+element("poly-power").onclick = () => input("poly-on").click();
+input("poly-on").addEventListener("change", syncPolyrhythm);
+input("poly-count").addEventListener("input", syncPolyrhythm);
+
 const rack = element("rack");
 const phonePortrait = matchMedia(
   "(max-width: 700px) and (orientation: portrait)",
@@ -335,11 +363,49 @@ function exerciseSettings(): Exercise {
 }
 function duration(seconds: number) {
   const whole = Math.round(seconds);
-  return Math.floor(whole / 60) + "m " + (whole % 60) + "s";
+  const hours = Math.floor(whole / 3600);
+  return hours ? hours + "h " + Math.floor((whole % 3600) / 60) + "m" : Math.floor(whole / 60) + "m " + (whole % 60) + "s";
 }
+// Practice-time milestones in minutes, tuned for early wins and longer-term goals.
+const scaleMilestones = [0, 5, 15, 30, 60, 120, 300, 600, 1500, 3000];
+const journalScaleTimes = new Map<string, number>();
+function renderScaleExperience() {
+  const ranking = element("scale-totals");
+  ranking.replaceChildren();
+  const order = select("scale-sort").value === "least" ? 1 : -1;
+  for (const [scale, seconds] of [...journalScaleTimes].sort((a, b) =>
+    order * (a[1] - b[1]) || a[0].localeCompare(b[0]))) {
+    const level = scaleMilestones.filter((threshold) => seconds >= threshold * 60).length;
+    const floor = scaleMilestones[level - 1] * 60;
+    const ceiling = scaleMilestones[level] * 60;
+    const maxed = level === scaleMilestones.length;
+    const row = document.createElement("div");
+    row.className = "scale-stat";
+    const title = document.createElement("strong");
+    title.textContent = scale;
+    const badge = document.createElement("b");
+    badge.textContent = "LV " + level;
+    const meter = document.createElement("progress");
+    meter.max = maxed ? 1 : ceiling - floor;
+    meter.value = maxed ? 1 : seconds - floor;
+    meter.setAttribute("aria-label", scale + " progress to next level");
+    const info = document.createElement("small");
+    info.textContent = duration(seconds) + (maxed ? " total · MAX LEVEL" : " total · " + duration(Math.ceil(ceiling - seconds)) + " to LV " + (level + 1));
+    row.append(title, badge, meter, info);
+    ranking.append(row);
+  }
+  if (!journalScaleTimes.size) ranking.textContent = "No timed scales recorded yet.";
+}
+select("scale-sort").onchange = renderScaleExperience;
+
 element("open-journal").onclick = () => {
   updateTime();
-  const totals = new Map<string, number>();
+  journalScaleTimes.clear();
+  const meters = new Map<string, number>();
+  const neckAreas = ["Upper", "Middle", "Lower"];
+  const neckTimes = [0, 0, 0];
+  let fastest: Exercise | undefined;
+  let fastestRate = 0;
   const list = element("session-list");
   list.replaceChildren();
   const sessions = session ? [...history, session] : [...history];
@@ -369,7 +435,19 @@ element("open-journal").onclick = () => {
         0,
         (segments[i + 1]?.start ?? entry.seconds) - start,
       );
-      totals.set(e.scale, (totals.get(e.scale) || 0) + seconds);
+      if (seconds > 0) {
+        if (e.scale) journalScaleTimes.set(e.scale, (journalScaleTimes.get(e.scale) || 0) + seconds);
+        if (e.meter) meters.set(e.meter, (meters.get(e.meter) || 0) + seconds);
+        const rate = e.bpm * e.notesPerPulse;
+        if (e.scale && rate > fastestRate) {
+          fastestRate = rate;
+          fastest = e;
+        }
+        const region = (e.region || "").toLowerCase();
+        const areas = neckAreas.map((area, index) => region.startsWith("full neck") ||
+          region.includes(area.toLowerCase()) ? index : -1).filter((index) => index >= 0);
+        for (const area of areas) neckTimes[area] += seconds / areas.length;
+      }
       const line = document.createElement("p");
       line.textContent = [
         duration(seconds),
@@ -389,14 +467,28 @@ element("open-journal").onclick = () => {
   }
   if (!sessions.length)
     list.textContent = "Start a practice session to record your first entry.";
-  const ranking = element("scale-totals");
-  ranking.replaceChildren();
-  for (const [scale, seconds] of [...totals].sort((a, b) => b[1] - a[1])) {
-    const line = document.createElement("div");
-    line.textContent = scale + " · " + duration(seconds);
-    ranking.append(line);
-  }
-  if (!totals.size) ranking.textContent = "No timed scales recorded yet.";
+  renderScaleExperience();
+  const topMeter = [...meters].sort((a, b) => b[1] - a[1])[0];
+  write("journal-meter", topMeter ? topMeter[0] + " · " + duration(topMeter[1]) : "—");
+  write("journal-speed", fastest ? fastest.scale + " · " + fastestRate + " notes/min" : "—");
+  const neck = element("journal-neck");
+  neck.replaceChildren();
+  const neckTotal = neckTimes.reduce((sum, value) => sum + value, 0);
+  neckAreas.forEach((name, index) => {
+    const area = document.createElement("div");
+    const label = document.createElement("strong");
+    label.textContent = name;
+    const share = document.createElement("span");
+    const percentage = neckTotal ? 100 * neckTimes[index] / neckTotal : 0;
+    share.textContent = neckTotal ? Math.round(percentage) + "%" : "—";
+    const meter = document.createElement("meter");
+    meter.max = 100;
+    meter.value = percentage;
+    meter.setAttribute("aria-label", name + " neck practice share");
+    meter.hidden = !neckTotal;
+    area.append(label, share, meter);
+    neck.append(area);
+  });
   element<HTMLDialogElement>("journal").showModal();
 };
 let session: Session | null = null;
@@ -449,7 +541,38 @@ function loadHistory() {
   displaySecond = -1;
 }
 let displaySecond = -1;
-function chart() {
+let previousGoal: { key: string; target: number; seconds: number } | undefined;
+let celebratedGoal = "";
+function celebrateGoal(key: string) {
+  if (celebratedGoal === key) return;
+  celebratedGoal = key;
+  try {
+    if (localStorage.getItem(key)) return;
+    localStorage.setItem(key, "1");
+  } catch {}
+  write("goal-announcement", "Daily practice goal reached.");
+  const stage = element("gdm-celebration");
+  const burst = document.createElement("div");
+  burst.className = "gdm-burst";
+  const banner = document.createElement("strong");
+  banner.textContent = "DAILY QUEST COMPLETE";
+  burst.append(banner);
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    for (let i = 0; i < 44; i++) {
+      const particle = document.createElement("i");
+      const angle = i * 2.399963;
+      const distance = 45 + Math.random() * 140;
+      particle.style.setProperty("--dx", Math.cos(angle) * distance + "px");
+      particle.style.setProperty("--dy", Math.sin(angle) * distance + "px");
+      particle.style.setProperty("--pixel", (3 + i % 4) + "px");
+      particle.style.animationDelay = (i % 5) * 25 + "ms";
+      burst.append(particle);
+    }
+  }
+  stage.replaceChildren(burst);
+  window.setTimeout(() => burst.remove(), 2300);
+}
+function chart(practiceAdvanced = false) {
   const totals = new Map<string, number>();
   for (const entry of session ? [...history, session] : history) {
     totals.set(entry.date, (totals.get(entry.date) || 0) + entry.seconds);
@@ -462,7 +585,8 @@ function chart() {
       String(d.getMonth() + 1).padStart(2, "0"),
       String(d.getDate()).padStart(2, "0"),
     ].join("-");
-  const today = totals.get(dateKey(now)) || 0;
+  const todayKey = dateKey(now);
+  const today = totals.get(todayKey) || 0;
   const months = new Map<string, number>();
   if (range === "year")
     for (const [date, seconds] of totals) {
@@ -504,6 +628,14 @@ function chart() {
   const daily = element<HTMLProgressElement>("daily-progress");
   daily.max = number("daily-goal") * 60;
   daily.value = today;
+  const goalKey = "gdm.goal." + sessionPrefix + todayKey;
+  const reached = today >= daily.max;
+  daily.closest(".goal-meter")!.classList.toggle("quest-complete", reached);
+  if (
+    practiceAdvanced && reached && previousGoal?.key === goalKey &&
+    previousGoal.target === daily.max && previousGoal.seconds < daily.max
+  ) celebrateGoal(goalKey);
+  previousGoal = { key: goalKey, target: daily.max, seconds: today };
   write(
     "daily-time",
     Math.floor(today / 60) +
@@ -611,7 +743,7 @@ function updateTime(force = false) {
   const seconds = Math.floor(priorSeconds + (session?.seconds || 0));
   if (seconds === displaySecond && !force) return;
   displaySecond = seconds;
-  chart();
+  chart(Boolean(session && running));
   const points = Math.floor(seconds / 60);
   write("points", String(points));
   const days = new Set(history.map((s) => s.date));
@@ -694,12 +826,16 @@ const voices: [number, number, OscillatorType, number][] = [
   [2400, 1200, "triangle", 0.022],
   [580, 350, "square", 0.035],
   [810, 810, "square", 0.075],
+  [420, 310, "triangle", 0.045],
 ];
 function click(time: number, level: number) {
   if (!level || !input("click-audio").checked) return;
   const index = select(level > 1 ? "accent" : "base").selectedIndex;
-  const [hz, end, type, len] = voices[index];
   const gain = level === 2 ? 0.27 : level === 3 ? 0.21 : 0.16;
+  playClickVoice(index, time, gain);
+}
+function playClickVoice(index: number, time: number, gain: number) {
+  const [hz, end, type, len] = voices[index];
   tone("click-audio", time, hz, len, type, gain, end);
   if (index === 5) tone("click-audio", time, 540, 0.06, "square", gain * 0.48);
 }
@@ -730,6 +866,24 @@ function schedule() {
         node.classList.toggle("lit", i === index),
       );
     });
+    if (!lead && input("poly-on").checked) {
+      const count = bounded("poly-count");
+      const ring = element("poly-pulses");
+      const first = index + (index % 2) * groove;
+      const last = first + span / beat;
+      for (let i = 0; i < count; i++) {
+        const position = i * pattern.length / count;
+        if (position < first - 1e-8 || position >= last - 1e-8) continue;
+        const onset = time + Math.max(0, (position - first) * beat);
+        if (input("click-audio").checked)
+          playClickVoice(select("poly-voice").selectedIndex, onset, 0.12);
+        const dot = ring.children[i];
+        at(onset, () => {
+          ring.querySelector(".lit")?.classList.remove("lit");
+          dot?.classList.add("lit");
+        });
+      }
+    }
     if (lead) {
       const remaining = lead--;
       at(time, () => write("status", "Count-in · " + remaining));
@@ -826,6 +980,7 @@ function stop(message = "Stopped") {
   drawTab(-1);
   showChords();
   element("pulses").querySelector(".lit")?.classList.remove("lit");
+  element("poly-pulses").querySelector(".lit")?.classList.remove("lit");
 }
 const tipLink = import.meta.env.PUBLIC_GDM_TIP_LINK ??
   (import.meta.env.PROD ? "https://buy.stripe.com/9B6aEY3CFapD96B2iE0oM00" : "");
@@ -915,7 +1070,7 @@ async function toggle() {
     await context.resume();
     if (attempt !== generation || document.hidden) return;
     master = context.createGain();
-    master.gain.value = number("vol") / 100;
+    master.gain.value = 0.55;
     master.connect(context.destination);
     for (const id of ["click-audio", "guide", "chords"]) {
       const bus = context.createGain();
@@ -964,10 +1119,6 @@ element("tap").onclick = () => {
     setTempo(Math.round((60000 * (taps.length - 1)) / (now - taps[0])));
 };
 input("bpm").onchange = () => setTempo(bounded("bpm"));
-input("vol").oninput = () => {
-  if (master && context)
-    master.gain.setTargetAtTime(number("vol") / 100, context.currentTime, 0.01);
-};
 select("theory-key").onchange = () => {
   select("key").value = select("theory-key").value;
   select("key").dispatchEvent(new Event("change", { bubbles: true }));
@@ -1100,6 +1251,14 @@ document.querySelector(".gdc")!.addEventListener("change", savePreferences);
 window.addEventListener("pagehide", savePreferences);
 setTempo(bounded("bpm"));
 resetAccents();
+document.querySelectorAll<HTMLButtonElement>("[data-mute-for]").forEach((button) => {
+  const channel = input(button.dataset.muteFor!);
+  const syncMute = () => button.setAttribute("aria-pressed", String(!channel.checked));
+  button.onclick = () => channel.click();
+  channel.addEventListener("change", syncMute);
+  syncMute();
+});
+syncPolyrhythm();
 arrange();
 loadHistory();
 updateTime();
