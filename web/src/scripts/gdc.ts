@@ -1,4 +1,4 @@
-import { spellbooks, type Lesson } from "./gdc-lessons";
+import { lessonBooks, type Lesson } from "./gdc-lessons";
 import { keys, pitchClass, scales, scaleChords, spellNotes, tuning } from "./gdc-scales";
 import { regions, makeExercise, type Pattern } from "./gdc-exercises";
 function element<T extends HTMLElement = HTMLElement>(id: string) {
@@ -7,8 +7,34 @@ function element<T extends HTMLElement = HTMLElement>(id: string) {
 const input = (id: string) => element<HTMLInputElement>(id);
 const select = (id: string) => element<HTMLSelectElement>(id);
 const number = (id: string) => Number(input(id).value);
+const status = element("status");
+const statusMessage = element("status-message");
+let statusAnimation: Animation | undefined;
+let goalMessageUntil = 0;
+let latestStatus = "Ready";
+function scrollStatus() {
+  statusAnimation?.cancel();
+  const distance = statusMessage.scrollWidth - status.clientWidth + 8;
+  if (distance <= 8 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  statusAnimation = statusMessage.animate(
+    [{ transform: "translateX(0)", offset: 0 }, { transform: "translateX(0)", offset: .15 },
+     { transform: "translateX(-" + distance + "px)", offset: .85 },
+     { transform: "translateX(-" + distance + "px)", offset: 1 }],
+    { duration: Math.max(2200, distance * 35), direction: "alternate", iterations: Infinity },
+  );
+}
+new ResizeObserver(scrollStatus).observe(status);
+function showStatus(value: string) {
+  if (statusMessage.textContent === value) return;
+  statusMessage.textContent = value;
+  status.title = value;
+  scrollStatus();
+}
 const write = (id: string, value: string) => {
-  element(id).textContent = value;
+  if (id === "status") {
+    latestStatus = value;
+    if (Date.now() >= goalMessageUntil) showStatus(value);
+  } else element(id).textContent = value;
 };
 function bounded(id: string) {
   const field = input(id);
@@ -133,7 +159,7 @@ function arrange() {
   const region =
     regions.find((r) => r.id === select("position").value) ?? regions[0];
   const high = Math.min(region.high, number("last-fret"));
-  select("phrase").disabled = select("direction").value === "Junk 01";
+  select("phrase").disabled = ["Junk 01", "Junk 02"].includes(select("direction").value);
   sequence = makeExercise(
     key,
     degrees,
@@ -385,10 +411,10 @@ phonePortrait.addEventListener("change", () =>
 if (phonePortrait.matches) focus(rack.dataset.focus || "Balanced");
 
 let activeLesson: Lesson | undefined;
-const lessons = spellbooks.flatMap((book) => book.lessons);
+const lessons = lessonBooks.flatMap((book) => book.lessons);
 function showLoadedLesson() {
   const button = element("open-lessons");
-  button.title = activeLesson ? "Lesson loaded · " + activeLesson.title : "Lesson spellbooks";
+  button.title = activeLesson ? "Lesson loaded · " + activeLesson.title : "Lesson books";
   button.classList.toggle("lesson-loaded", Boolean(activeLesson));
 }
 let selectedBook: number | undefined;
@@ -448,10 +474,11 @@ function renderLessons() {
   const chapters = element("lesson-chapters");
   books.hidden = selectedBook !== undefined;
   chapters.hidden = selectedBook === undefined;
-  write("lesson-active", activeLesson ? "Loaded · " + activeLesson.title : "Choose a spellbook.");
+  element("lesson-back").hidden = selectedBook === undefined;
+  write("lesson-active", activeLesson ? "Loaded · " + activeLesson.title : "Choose a lesson book.");
   element("lesson-clear").hidden = !activeLesson;
   if (selectedBook === undefined) {
-    books.replaceChildren(...spellbooks.map((book, index) => {
+    books.replaceChildren(...lessonBooks.map((book, index) => {
       const card = document.createElement("button");
       card.type = "button";
       card.className = "lesson-book";
@@ -470,7 +497,7 @@ function renderLessons() {
     }));
     return;
   }
-  const book = spellbooks[selectedBook];
+  const book = lessonBooks[selectedBook];
   write("lesson-book-title", book.name);
   element("lesson-list").replaceChildren(...book.lessons.map((lesson) => {
     const item = document.createElement("li");
@@ -753,26 +780,24 @@ function celebrateGoal(key: string) {
     localStorage.setItem(key, "1");
   } catch {}
   write("goal-announcement", "Daily practice goal reached.");
+  goalMessageUntil = Date.now() + 6500;
+  showStatus("Daily quest complete!");
+  window.setTimeout(() => showStatus(latestStatus), 6500);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const stage = element("gdm-celebration");
   const burst = document.createElement("div");
   burst.className = "gdm-burst";
-  const banner = document.createElement("strong");
-  banner.textContent = "DAILY QUEST COMPLETE";
-  burst.append(banner);
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    for (let i = 0; i < 44; i++) {
-      const particle = document.createElement("i");
-      const angle = i * 2.399963;
-      const distance = 45 + Math.random() * 140;
-      particle.style.setProperty("--dx", Math.cos(angle) * distance + "px");
-      particle.style.setProperty("--dy", Math.sin(angle) * distance + "px");
-      particle.style.setProperty("--pixel", (3 + i % 4) + "px");
-      particle.style.animationDelay = (i % 5) * 25 + "ms";
-      burst.append(particle);
-    }
+  for (let i = 0; i < 80; i++) {
+    const particle = document.createElement("i");
+    particle.style.left = (i + Math.random()) / 80 * 100 + "%";
+    particle.style.setProperty("--dx", (Math.random() - .5) * 160 + "px");
+    particle.style.setProperty("--pixel", (5 + i % 5) + "px");
+    particle.style.animationDuration = (3400 + Math.random() * 1700) + "ms";
+    particle.style.animationDelay = (i % 9) * 85 + "ms";
+    burst.append(particle);
   }
   stage.replaceChildren(burst);
-  window.setTimeout(() => burst.remove(), 2300);
+  window.setTimeout(() => burst.remove(), 6000);
 }
 function chart(practiceAdvanced = false) {
   const totals = new Map<string, number>();

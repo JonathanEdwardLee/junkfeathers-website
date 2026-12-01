@@ -39,6 +39,25 @@ export function makeExercise(
     }
   }
 
+  if (direction === "Junk 02") {
+    const allNotes = [...pitches.values()].flat();
+    const strings = tuning.map((_, string) =>
+      allNotes.filter((note) => note.string === string).sort((a, b) => a.fret - b.fret));
+    const windows = Math.max(1, ...strings.map((notes) => notes.length - 4));
+    const result: Note[] = [];
+    const appendTurn = (index: number, descending: boolean) => {
+      const climb = strings.flatMap((notes) => {
+        const start = Math.min(index, Math.max(0, notes.length - 5));
+        return notes.slice(start, start + 5);
+      });
+      if (descending) climb.reverse();
+      result.push(...climb, ...climb.slice(0, -1).reverse());
+    };
+    for (let i = 0; i < windows; i++) appendTurn(i, false);
+    for (let i = windows - 1; i >= 0; i--) appendTurn(i, true);
+    return result;
+  }
+
   // Follow the pitches in order and choose a linked fingering across the strings.
   const rows = [...pitches.entries()].sort(([a], [b]) => a - b).map(([, notes]) => notes);
   const previous: number[][] = [];
