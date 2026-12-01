@@ -240,9 +240,34 @@ function resetAccents() {
       pattern[i] = (pattern[i] + 1) % 4;
       label();
     };
+    placePulse(button, i, pattern.length, 35);
+    button.style.setProperty("--pulse-offset", (i - (pattern.length - 1) / 2) * 18 + "px");
     group.append(button);
   });
 }
+function placePulse(node: HTMLElement, index: number, count: number, radius: number) {
+  const angle = 2 * Math.PI * index / count - Math.PI / 2;
+  node.style.setProperty("--pulse-x", 50 + radius * Math.cos(angle) + "%");
+  node.style.setProperty("--pulse-y", 50 + radius * Math.sin(angle) + "%");
+}
+function syncPolyrhythm() {
+  const enabled = input("poly-on").checked;
+  const count = bounded("poly-count");
+  const ring = element("poly-pulses");
+  element("tempo").closest<HTMLElement>(".clock-face")!.classList.toggle("polyrhythm", enabled);
+  input("poly-count").disabled = !enabled;
+  write("poly-value", String(count));
+  ring.replaceChildren();
+  if (!enabled) return;
+  for (let i = 0; i < count; i++) {
+    const dot = document.createElement("i");
+    placePulse(dot, i, count, 46);
+    ring.append(dot);
+  }
+}
+input("poly-on").addEventListener("change", syncPolyrhythm);
+input("poly-count").addEventListener("input", syncPolyrhythm);
+
 const rack = element("rack");
 const phonePortrait = matchMedia(
   "(max-width: 700px) and (orientation: portrait)",
@@ -730,6 +755,24 @@ function schedule() {
         node.classList.toggle("lit", i === index),
       );
     });
+    if (!lead && input("poly-on").checked) {
+      const count = bounded("poly-count");
+      const ring = element("poly-pulses");
+      const first = index + (index % 2) * groove;
+      const last = first + span / beat;
+      for (let i = 0; i < count; i++) {
+        const position = i * pattern.length / count;
+        if (position < first - 1e-8 || position >= last - 1e-8) continue;
+        const onset = time + Math.max(0, (position - first) * beat);
+        if (input("click-audio").checked)
+          tone("click-audio", onset, 420, 0.045, "triangle", 0.12, 310);
+        const dot = ring.children[i];
+        at(onset, () => {
+          ring.querySelector(".lit")?.classList.remove("lit");
+          dot?.classList.add("lit");
+        });
+      }
+    }
     if (lead) {
       const remaining = lead--;
       at(time, () => write("status", "Count-in · " + remaining));
@@ -826,6 +869,7 @@ function stop(message = "Stopped") {
   drawTab(-1);
   showChords();
   element("pulses").querySelector(".lit")?.classList.remove("lit");
+  element("poly-pulses").querySelector(".lit")?.classList.remove("lit");
 }
 const tipLink = import.meta.env.PUBLIC_GDM_TIP_LINK ??
   (import.meta.env.PROD ? "https://buy.stripe.com/9B6aEY3CFapD96B2iE0oM00" : "");
@@ -1100,6 +1144,7 @@ document.querySelector(".gdc")!.addEventListener("change", savePreferences);
 window.addEventListener("pagehide", savePreferences);
 setTempo(bounded("bpm"));
 resetAccents();
+syncPolyrhythm();
 arrange();
 loadHistory();
 updateTime();

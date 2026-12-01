@@ -1716,3 +1716,98 @@ body:has(.gdc) .site-header {
     min-height: 24px;
   }
 }
+
+.gdc .poly-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: .6rem;
+  padding: .2rem .5rem .4rem;
+  border: 1px solid #777;
+}
+.gdc .poly-controls input[type="range"] {
+  flex: 1;
+  min-width: 80px;
+}
+.gdc .compact .poly-controls { display: none; }
+.gdc #poly-pulses { display: none; }
+.gdc .clock-face.polyrhythm .clock-readout {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(108px, 36cqw, 178px);
+  aspect-ratio: 1;
+}
+.gdc .clock-face.polyrhythm .clock-bpm {
+  position: relative;
+  z-index: 1;
+  white-space: nowrap;
+}
+.gdc #rack .clock-face.polyrhythm :is(#pulses, #poly-pulses) {
+  display: block;
+  position: absolute;
+  inset: 0;
+}
+.gdc .clock-face.polyrhythm :is(#pulses, #poly-pulses)::after {
+  content: "";
+  position: absolute;
+  inset: 15%;
+  border: 1px solid #666;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.gdc .clock-face.polyrhythm #poly-pulses { pointer-events: none; }
+.gdc .clock-face.polyrhythm #poly-pulses::after { inset: 4%; }
+.gdc #rack .clock-face.polyrhythm #pulses button,
+.gdc #poly-pulses i {
+  position: absolute;
+  left: var(--pulse-x);
+  top: var(--pulse-y);
+  transform: translate(-50%, -50%);
+  z-index: 1;
+}
+.gdc #rack .clock-face.polyrhythm #pulses button {
+  width: 24px;
+  height: 24px;
+}
+.gdc #poly-pulses i {
+  width: 8px;
+  height: 8px;
+  border: 1px solid #bbb;
+  border-radius: 50%;
+  background: #050505;
+}
+.gdc #poly-pulses i.lit { background: #fff; box-shadow: 0 0 6px #aaa; }
+@media (min-width: 1050px) {
+  .gdc #rack .large[data-panel="Timing"] .clock-face {
+    flex: 1 1 auto;
+    min-height: min(25vh, 180px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+  .gdc #rack .large[data-panel="Timing"] .gear-window {
+    width: min(76%, 19vh);
+  }
+  .gdc #rack .large[data-panel="Timing"] .polyrhythm .clock-readout {
+    width: min(100%, 29vh);
+  }
+}
+.gdc .clock-face.polyrhythm .clock-bpm small {
+  position: absolute;
+  left: calc(100% + 3px);
+  top: 50%;
+  transform: translateY(-50%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gdc #rack .clock-face.polyrhythm #pulses button {
+    animation: gdm-pulse-ring .25s ease-out;
+  }
+  .gdc .clock-face.polyrhythm #poly-pulses {
+    animation: gdm-ring-appear .25s ease-out;
+  }
+}
+@keyframes gdm-pulse-ring {
+  from { left: calc(50% + var(--pulse-offset)); top: 69%; }
+}
+@keyframes gdm-ring-appear {
+  from { opacity: 0; }
+}
