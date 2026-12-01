@@ -80,5 +80,19 @@ export function makeExercise(
     route.push(note);
     addBridge(note, ordered[(i + 1) % ordered.length], route);
   });
-  return route;
+  // Break repeated-fret runs with a nearby in-scale note on the same string.
+  // Seed from the end so the same check applies across the loop boundary.
+  const varied: Note[] = [];
+  for (const note of route) {
+    const previous = varied.at(-1) ?? route.at(-1);
+    const earlier = varied.at(-2) ?? route.at(varied.length - 2);
+    if (previous?.fret === note.fret && earlier?.fret === note.fret) {
+      const alternate = ascending.find((candidate) =>
+        candidate.string === previous.string && candidate.fret !== note.fret &&
+        local(previous, candidate) && local(candidate, note));
+      if (alternate) varied.push(alternate);
+    }
+    varied.push(note);
+  }
+  return varied;
 }
