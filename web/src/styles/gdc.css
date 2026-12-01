@@ -1812,3 +1812,42 @@ body:has(.gdc) .site-header {
 @keyframes gdm-ring-appear {
   from { opacity: 0; }
 }
+
+.gdc #rack .clock-face.polyrhythm {
+  flex-shrink: 0;
+  min-height: min-content;
+  height: auto;
+  max-height: none;
+  grid-template-rows: minmax(min-content, 1fr);
+  padding-block: 6px;
+}
+.gdc #rack .clock-face.polyrhythm .clock-readout {
+  grid-row: 1;
+}
+.gdc #poly-power {
+  display: grid;
+  place-items: center;
+  min-width: 38px;
+  min-height: 32px;
+}
+.gdc #poly-power span {
+  width: 17px;
+  height: 6px;
+  border: 1px solid #aaa;
+  background: #222;
+}
+.gdc #poly-power[aria-pressed="true"] span {
+  background: #fff;
+  box-shadow: 0 0 5px #aaa;
+}
+.gdc #poly-count { min-width: 42px; }
+.gdc #poly-value { min-width: 1ch; font-variant-numeric: tabular-nums; }
+.gdc .poly-controls #poly-voice { max-width: 42%; }
+.gdc .sound-pop:popover-open {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.gdc .sound-pop button[aria-pressed="true"] {
+  background: #fff;
+  color: #050505;
+}

@@ -255,6 +255,7 @@ function syncPolyrhythm() {
   const count = bounded("poly-count");
   const ring = element("poly-pulses");
   element("tempo").closest<HTMLElement>(".clock-face")!.classList.toggle("polyrhythm", enabled);
+  element("poly-power").setAttribute("aria-pressed", String(enabled));
   input("poly-count").disabled = !enabled;
   write("poly-value", String(count));
   ring.replaceChildren();
@@ -265,6 +266,7 @@ function syncPolyrhythm() {
     ring.append(dot);
   }
 }
+element("poly-power").onclick = () => input("poly-on").click();
 input("poly-on").addEventListener("change", syncPolyrhythm);
 input("poly-count").addEventListener("input", syncPolyrhythm);
 
@@ -719,12 +721,16 @@ const voices: [number, number, OscillatorType, number][] = [
   [2400, 1200, "triangle", 0.022],
   [580, 350, "square", 0.035],
   [810, 810, "square", 0.075],
+  [420, 310, "triangle", 0.045],
 ];
 function click(time: number, level: number) {
   if (!level || !input("click-audio").checked) return;
   const index = select(level > 1 ? "accent" : "base").selectedIndex;
-  const [hz, end, type, len] = voices[index];
   const gain = level === 2 ? 0.27 : level === 3 ? 0.21 : 0.16;
+  playClickVoice(index, time, gain);
+}
+function playClickVoice(index: number, time: number, gain: number) {
+  const [hz, end, type, len] = voices[index];
   tone("click-audio", time, hz, len, type, gain, end);
   if (index === 5) tone("click-audio", time, 540, 0.06, "square", gain * 0.48);
 }
@@ -765,7 +771,7 @@ function schedule() {
         if (position < first - 1e-8 || position >= last - 1e-8) continue;
         const onset = time + Math.max(0, (position - first) * beat);
         if (input("click-audio").checked)
-          tone("click-audio", onset, 420, 0.045, "triangle", 0.12, 310);
+          playClickVoice(select("poly-voice").selectedIndex, onset, 0.12);
         const dot = ring.children[i];
         at(onset, () => {
           ring.querySelector(".lit")?.classList.remove("lit");
@@ -959,7 +965,7 @@ async function toggle() {
     await context.resume();
     if (attempt !== generation || document.hidden) return;
     master = context.createGain();
-    master.gain.value = number("vol") / 100;
+    master.gain.value = 0.55;
     master.connect(context.destination);
     for (const id of ["click-audio", "guide", "chords"]) {
       const bus = context.createGain();
@@ -1008,10 +1014,6 @@ element("tap").onclick = () => {
     setTempo(Math.round((60000 * (taps.length - 1)) / (now - taps[0])));
 };
 input("bpm").onchange = () => setTempo(bounded("bpm"));
-input("vol").oninput = () => {
-  if (master && context)
-    master.gain.setTargetAtTime(number("vol") / 100, context.currentTime, 0.01);
-};
 select("theory-key").onchange = () => {
   select("key").value = select("theory-key").value;
   select("key").dispatchEvent(new Event("change", { bubbles: true }));
@@ -1144,6 +1146,13 @@ document.querySelector(".gdc")!.addEventListener("change", savePreferences);
 window.addEventListener("pagehide", savePreferences);
 setTempo(bounded("bpm"));
 resetAccents();
+document.querySelectorAll<HTMLButtonElement>("[data-mute-for]").forEach((button) => {
+  const channel = input(button.dataset.muteFor!);
+  const syncMute = () => button.setAttribute("aria-pressed", String(!channel.checked));
+  button.onclick = () => channel.click();
+  channel.addEventListener("change", syncMute);
+  syncMute();
+});
 syncPolyrhythm();
 arrange();
 loadHistory();
