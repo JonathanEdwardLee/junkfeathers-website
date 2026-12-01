@@ -166,7 +166,7 @@ function drawScaleMap(title: string, key: number, degrees: number[], notes: stri
   write("scale-map-title", title + " · Full Scale");
   const table = element<HTMLTableElement>("scale-frets");
   table.replaceChildren();
-  const header = table.createTHead().insertRow();
+  const header = table.createTFoot().insertRow();
   const body = table.createTBody();
   const addHeading = (row: HTMLTableRowElement, label: string, scope: string) => {
     const cell = document.createElement("th");
@@ -174,8 +174,20 @@ function drawScaleMap(title: string, key: number, degrees: number[], notes: stri
     cell.textContent = label;
     row.append(cell);
   };
-  addHeading(header, "String", "col");
+  addHeading(header, "Fret", "col");
   const lastFret = number("last-fret");
+  const columns = document.createElement("colgroup");
+  columns.append(document.createElement("col"));
+  let width = 40;
+  for (let fret = 0; fret <= lastFret; fret++) {
+    const column = document.createElement("col");
+    const size = fret === 0 ? 38 : Math.round(26 + 26 * 2 ** (-fret / 12));
+    column.style.width = size + "px";
+    columns.append(column);
+    width += size;
+  }
+  table.prepend(columns);
+  table.style.minWidth = width + "px";
   const markers = new Set([3, 5, 7, 9, 12, 15, 17, 19, 21, 24]);
   for (let fret = 0; fret <= lastFret; fret++) {
     addHeading(header, String(fret), "col");
@@ -189,7 +201,9 @@ function drawScaleMap(title: string, key: number, degrees: number[], notes: stri
       const cell = row.insertCell();
       if (markers.has(fret)) cell.classList.add("marked-fret");
       if (degree >= 0) {
-        cell.textContent = notes[degree];
+        const label = document.createElement("span");
+        label.textContent = notes[degree];
+        cell.append(label);
         if (degree === 0) cell.classList.add("root-note");
       }
     }

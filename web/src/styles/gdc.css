@@ -2041,7 +2041,7 @@ body:has(.gdc) .site-header {
 .gdc #scale-map h2 { margin-block: .25rem; }
 .gdc #scale-map p { margin-block: .45rem 0; font-size: .8rem; }
 .gdc .scale-map-scroll { overflow-x: auto; margin-top: .5rem; }
-.gdc #scale-frets { min-width: max-content; width: 100%; border-collapse: collapse; }
+.gdc #scale-frets { min-width: max-content; width: 100%; border-collapse: collapse; table-layout: fixed; }
 .gdc #scale-frets :is(td, th) {
   border: 1px solid #555;
   min-width: 28px;
@@ -2050,7 +2050,16 @@ body:has(.gdc) .site-header {
   font-size: .8rem;
 }
 .gdc #scale-frets th[scope="row"] { position: sticky; left: 0; background: #171717; }
-.gdc #scale-frets .root-note { background: #eee; color: #080808; font-weight: bold; }
+.gdc #scale-frets td { font-size: .92rem; font-weight: 700; }
+.gdc #scale-frets .root-note span {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.45em;
+  min-height: 1.45em;
+  border: 1px solid #ddd;
+  border-radius: 50%;
+  line-height: 1;
+}
 @media (max-width: 700px) and (orientation: portrait) {
   .gdc .compact[data-panel="Technique"] #full-scale { display: none; }
 }
@@ -2060,5 +2069,5 @@ body:has(.gdc) .site-header {
 .gdc #rack section.compact[data-panel="EXP"] > :is(#history, #week-summary) {
   display: none;
 }
-.gdc #scale-frets .marked-fret { background: #b8b8b8; color: #080808; }
-.gdc #scale-frets .marked-fret.root-note { background: #fff; }
+.gdc #scale-frets tbody .marked-fret { background: #282828; }
+.gdc #scale-frets tfoot th { border: 0; background: transparent; color: #ccc; }
