@@ -1781,14 +1781,15 @@ body:has(.gdc) .site-header {
 @media (min-width: 1050px) {
   .gdc #rack .large[data-panel="Timing"] .clock-face {
     flex: 1 1 auto;
-    min-height: min(25vh, 180px);
+    min-height: min(25vh, 220px);
+    max-height: none;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr);
   }
   .gdc #rack .large[data-panel="Timing"] .gear-window {
-    width: min(76%, 19vh);
+    width: min(76%, 24vh);
   }
   .gdc #rack .large[data-panel="Timing"] .polyrhythm .clock-readout {
-    width: min(100%, 29vh);
+    width: min(100%, 23vh);
   }
 }
 .gdc .clock-face.polyrhythm .clock-bpm small {
