@@ -2003,7 +2003,7 @@ body:has(.gdc) .site-header {
 .gdc #journal-neck meter::-webkit-meter-optimum-value { background: #ddd; }
 .gdc #journal-neck meter::-moz-meter-bar { background: #ddd; }
 
-.gdc #journal-title::before {
+.gdc :is(#journal-title, #scale-map-title, #neck-title)::before {
   width: 9px;
   height: 4px;
   flex: 0 0 9px;
@@ -2011,7 +2011,7 @@ body:has(.gdc) .site-header {
   box-shadow: 0 0 6px #ddd;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .gdc #journal-title::before { animation: gdm-lamp-breathe 3s ease-in-out infinite; }
+  .gdc :is(#journal-title, #scale-map-title, #neck-title)::before { animation: gdm-lamp-breathe 3s ease-in-out infinite; }
 }
 @keyframes gdm-lamp-breathe {
   50% { opacity: .7; box-shadow: 0 0 2px #ddd; }
@@ -2055,3 +2055,8 @@ body:has(.gdc) .site-header {
   .gdc .compact[data-panel="Technique"] #full-scale { display: none; }
 }
 .gdc #scale-map:not(:popover-open) { display: none; }
+
+.gdc :is(section, dialog, .tray) > header { background: #000; }
+.gdc #rack section.compact[data-panel="EXP"] > :is(#history, #week-summary) {
+  display: none;
+}
