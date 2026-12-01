@@ -1136,7 +1136,7 @@ body:has(.gdc) .site-header {
   .gdc
     #rack
     section.compact
-    > :not(header):not(.tray):not(.display):not(#exercise):not(.harmony-head) {
+    > :not(header):not(.tray):not(.display):not(#exercise):not(.harmony-head):not(#technique-notes) {
     display: none;
   }
   .gdc #rack section.compact .harmony-head label,
@@ -1850,4 +1850,63 @@ body:has(.gdc) .site-header {
 .gdc .sound-pop button[aria-pressed="true"] {
   background: #fff;
   color: #050505;
+}
+
+.gdc #rack section > header {
+  background: #000;
+  padding: 4px 0;
+  align-items: center;
+}
+.gdc #rack section > header > div {
+  margin: 0;
+}
+.gdc #rack section > header h2::before {
+  width: 9px;
+  height: 4px;
+  flex: 0 0 9px;
+  border-radius: 0;
+  box-shadow: 0 0 6px #ddd;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gdc #rack section > header h2::before {
+    animation: gdm-lamp-flicker var(--lamp-cycle, 10s) infinite;
+    animation-delay: var(--lamp-delay, 0s);
+  }
+  .gdc [data-panel="Technique"] { --lamp-cycle: 13s; --lamp-delay: -3s; }
+  .gdc [data-panel="Theory"] { --lamp-cycle: 11s; --lamp-delay: -6s; }
+  .gdc [data-panel="EXP"] { --lamp-cycle: 17s; --lamp-delay: -9s; }
+}
+@keyframes gdm-lamp-flicker {
+  0%, 74%, 77%, 100% { opacity: 1; }
+  75% { opacity: .65; }
+  76% { opacity: .86; }
+}
+.gdc #rack #controls-Timing .poly-controls {
+  display: flex;
+  margin-top: .35rem;
+  min-width: 0;
+}
+.gdc #rack section.compact .goal-meter {
+  flex: 0 0 auto;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+}
+.gdc #rack section.compact .goal-meter strong {
+  font-size: clamp(15px, 2vw, 25px);
+  overflow-wrap: anywhere;
+}
+.gdc #rack section.compact .goal-meter span { line-height: 1.15; }
+.gdc #technique-notes { display: none; }
+@media (max-width: 700px) and (orientation: portrait) {
+  .gdc #rack section.compact[data-panel="Technique"] > #technique-notes {
+    display: block;
+    color: #ddd;
+    line-height: 1.15;
+    white-space: normal;
+  }
+  .gdc .compact[data-panel="Technique"] #choose-neck { display: none; }
+  .gdc #rack section.compact .goal-meter {
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: baseline;
+  }
 }

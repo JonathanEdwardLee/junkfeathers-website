@@ -96,6 +96,7 @@ function arrange() {
     return letters[letter] + (offset >= 0 ? "♯" : "♭").repeat(Math.abs(offset));
   });
   write("tonic", notes.join(" · "));
+  write("technique-notes", notes.join(" · "));
   const body = element("harmony");
   body.replaceChildren();
   write("keyname", name + " " + mode);

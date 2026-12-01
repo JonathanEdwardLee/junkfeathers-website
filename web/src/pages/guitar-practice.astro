@@ -24,20 +24,20 @@ const degrees = ['I','II','III','IV','V','VI','VII'];
 <div class="display clock-face"><div class="gear-window" aria-hidden="true"><i></i></div><div class="clock-readout"><div class="clock-bpm"><strong id="tempo">80</strong> <small>BPM</small></div>
 <div id="pulses" aria-label="Pulse accents"></div><div id="poly-pulses" aria-hidden="true"></div></div><div class="gear-window" aria-hidden="true"><i></i></div></div>
 <div class="row"><label>Tempo<input id="bpm" type="number" min="30" max="300" value="80"/></label><label>Meter<select id="meter">{['4/4','3/4','6/8','5/4','7/8'].map(m=><option>{m}</option>)}</select></label><button id="tap">Tap tempo</button></div>
-<fieldset class="poly-controls">
+
+<div id="controls-Timing" class="tray"><header><h3>Chronos settings</h3><button popovertarget="controls-Timing">Close</button></header><div class="controls">
+<label>Count-in<select id="count"><option value="0">Off</option><option value="4">4 pulses</option></select></label>
+<label>Base sound<select id="base">{voices.map(v=><option>{v}</option>)}</select></label>
+<label>Accent sound<select id="accent">{voices.map(v=><option selected={v==='Cowbell'}>{v}</option>)}</select></label>
+<label>Groove (%)<input type="range" id="groove" min="0" max="66" value="0"/></label></div><fieldset class="poly-controls">
 <legend>Polyrhythm</legend>
 <input type="checkbox" id="poly-on" hidden />
 <button type="button" id="poly-power" aria-label="Polyrhythm power" aria-pressed="false"><span aria-hidden="true"></span></button>
 <input type="range" id="poly-count" aria-label="Outer pulses" min="2" max="9" value="3" />
 <output id="poly-value" for="poly-count">3</output>
 <select id="poly-voice" aria-label="Polyrhythm sound">{voices.map(v=><option selected={v==='Low tick'}>{v}</option>)}</select>
-</fieldset>
-<div id="controls-Timing" class="tray"><header><h3>Chronos settings</h3><button popovertarget="controls-Timing">Close</button></header><div class="controls">
-<label>Count-in<select id="count"><option value="0">Off</option><option value="4">4 pulses</option></select></label>
-<label>Base sound<select id="base">{voices.map(v=><option>{v}</option>)}</select></label>
-<label>Accent sound<select id="accent">{voices.map(v=><option selected={v==='Cowbell'}>{v}</option>)}</select></label>
-<label>Groove (%)<input type="range" id="groove" min="0" max="66" value="0"/></label></div></div></>}
-{panel==='Technique' && <><div class="exercise-head"><h3 id="exercise"></h3><button id="choose-neck" type="button" aria-haspopup="dialog" aria-controls="neck-dialog">Choose neck region</button></div><small id="rhythm"></small><div id="tab" aria-label="Current and upcoming bars of standard guitar tablature"></div>
+</fieldset></div></>}
+{panel==='Technique' && <><div class="exercise-head"><h3 id="exercise"></h3><button id="choose-neck" type="button" aria-haspopup="dialog" aria-controls="neck-dialog">Choose neck region</button></div><small id="technique-notes"></small><small id="rhythm"></small><div id="tab" aria-label="Current and upcoming bars of standard guitar tablature"></div>
 
 <div id="controls-Technique" class="tray"><header><h3>Scale practice</h3><button popovertarget="controls-Technique">Close</button></header><label class="ramp-switch"><input type="checkbox" id="ramp"/> Automatic tempo ramp</label><div class="controls">
 <label>Key<select id="key">{keys.map((k,i)=><option value={i} selected={i===4}>{k}</option>)}</select></label>
