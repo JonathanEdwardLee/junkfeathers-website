@@ -27,6 +27,7 @@ let pattern: number[] = [];
 let sequence: { midi: number; string: number; fret: number }[] = [];
 let cursor = 0;
 let iteration = 0;
+let freeformRampBars = 0;
 let chordNames: string[] = [];
 let triads: number[][] = [];
 let barNumber = 0;
@@ -175,16 +176,21 @@ function drawScaleMap(title: string, key: number, degrees: number[], notes: stri
   };
   addHeading(header, "String", "col");
   const lastFret = number("last-fret");
-  for (let fret = 0; fret <= lastFret; fret++) addHeading(header, String(fret), "col");
+  const markers = new Set([3, 5, 7, 9, 12, 15, 17, 19, 21, 24]);
+  for (let fret = 0; fret <= lastFret; fret++) {
+    addHeading(header, String(fret), "col");
+    if (markers.has(fret)) header.lastElementChild!.classList.add("marked-fret");
+  }
   ["e", "B", "G", "D", "A", "E"].forEach((string, index) => {
     const row = body.insertRow();
     addHeading(row, string, "row");
     for (let fret = 0; fret <= lastFret; fret++) {
       const degree = degrees.indexOf((tuning[tuning.length - 1 - index] + fret - key + 12) % 12);
       const cell = row.insertCell();
+      if (markers.has(fret)) cell.classList.add("marked-fret");
       if (degree >= 0) {
         cell.textContent = notes[degree];
-        if (degree === 0) cell.className = "root-note";
+        if (degree === 0) cell.classList.add("root-note");
       }
     }
   });
@@ -888,6 +894,12 @@ function setTempo(value: number) {
   write("tempo", input("bpm").value);
   rhythm();
 }
+function advanceRamp(repetitions: number) {
+  if (input("ramp").checked && repetitions % bounded("loops") === 0 &&
+      bounded("bpm") < bounded("target")) {
+    setTempo(Math.min(bounded("target"), bounded("bpm") + bounded("increment")));
+  }
+}
 function schedule() {
   const ctx = context!;
   if (nextTime < ctx.currentTime - 0.05) {
@@ -958,7 +970,12 @@ function schedule() {
       }
       if (index === 0) at(time, () => showChords(slot));
       const playingBar = barNumber;
-      if (index === pattern.length - 1) barNumber++;
+      const freeform = exercise.pattern === "Freeform";
+      if (index === pattern.length - 1) {
+        barNumber++;
+        if (freeform && input("ramp").checked) advanceRamp(++freeformRampBars);
+      }
+      if (!freeform || !input("ramp").checked) freeformRampBars = 0;
       for (let i = 0; i < divisions; i++) {
         const pos = cursor,
           note = sequence[pos],
@@ -980,18 +997,7 @@ function schedule() {
         if (++cursor === sequence.length) {
           cursor = 0;
           iteration++;
-          if (
-            exercise.pattern !== "Freeform" &&
-            input("ramp").checked &&
-            iteration % bounded("loops") === 0 &&
-            bounded("bpm") < bounded("target")
-          )
-            setTempo(
-              Math.min(
-                bounded("target"),
-                bounded("bpm") + bounded("increment"),
-              ),
-            );
+          if (!freeform) advanceRamp(iteration);
         }
       }
     }
@@ -1126,6 +1132,7 @@ async function toggle() {
     running = true;
     cursor = 0;
     iteration = 0;
+    freeformRampBars = 0;
     barNumber = 0;
     pulse = 0;
     lead = number("count");

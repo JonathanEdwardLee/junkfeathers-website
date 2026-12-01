@@ -40,7 +40,7 @@ const modes = Object.keys(scales);
 <input type="checkbox" id="ramp" hidden /><button type="button" id="ramp-power" class="machine-power" aria-label="Auto tempo ramp power" aria-pressed="false"><span aria-hidden="true"></span></button>
 <label>Step BPM<input id="increment" type="number" min="1" max="30" value="5"/></label>
 <label>Target BPM<input id="target" type="number" min="30" max="300" value="100"/></label>
-<label>Loops per step<input id="loops" type="number" min="1" max="32" value="4"/></label></fieldset></div></>}
+<label>Loops or bars per step<input id="loops" type="number" min="1" max="32" value="4"/></label></fieldset></div></>}
 {panel==='Technique' && <><div class="exercise-head"><h3 id="exercise"></h3><button id="full-scale" type="button" popovertarget="scale-map">Full Scale</button><button id="choose-neck" type="button" aria-haspopup="dialog" aria-controls="neck-dialog">Choose neck region</button></div><small id="technique-notes"></small><small id="rhythm"></small><div id="tab" aria-label="Current and upcoming bars of standard guitar tablature"></div>
 
 <div id="controls-Technique" class="tray"><header><h3>Scale practice</h3><button popovertarget="controls-Technique">Close</button></header><div class="controls">

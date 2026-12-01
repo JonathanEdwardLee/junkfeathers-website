@@ -2060,3 +2060,5 @@ body:has(.gdc) .site-header {
 .gdc #rack section.compact[data-panel="EXP"] > :is(#history, #week-summary) {
   display: none;
 }
+.gdc #scale-frets .marked-fret { background: #b8b8b8; color: #080808; }
+.gdc #scale-frets .marked-fret.root-note { background: #fff; }
