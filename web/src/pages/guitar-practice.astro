@@ -50,10 +50,12 @@ const degrees = ['I','II','III','IV','V','VI','VII'];
 {panel==='EXP' && <><div class="tray" id="controls-EXP" popover="auto"><header><h3>EXP settings</h3><button popovertarget="controls-EXP">Close</button></header>
 <label>Daily practice target<select id="daily-goal">{[5,10,15,20,30,45,60].map(n=><option value={n} selected={n===15}>{n} min</option>)}</select></label>
 <label>Chart<select id="exp-chart"><option value="week">Last seven days</option><option value="month">Last 30 days</option><option value="year">Last 12 months</option><option value="scales">Most practiced scales</option></select></label></div>
-<div class="display goal-meter"><small>Today</small><strong id="daily-time">0:00</strong><span id="goal-label"></span><progress id="daily-progress" aria-label="Daily target"></progress></div>
+<div class="display goal-meter"><small>Daily quest</small><strong id="daily-time">0:00</strong><span id="goal-label"></span><progress id="daily-progress" aria-label="Daily target"></progress></div>
 <small id="week-summary"></small><div id="history"></div>
-<div class="exp-foot"><span><b id="points">0</b> EXP</span><button id="open-journal" aria-haspopup="dialog">Practice journal</button></div><small id="practice"></small></>}
+<div class="exp-foot"><span class="exp-stat"><b id="points">0</b> EXP</span><button id="open-journal" aria-haspopup="dialog">Practice journal</button></div><small id="practice"></small></>}
 </section>)}</div>
+<div id="gdm-celebration" class="gdm-celebration" aria-hidden="true"></div>
+<span id="goal-announcement" class="gdm-announcement" role="status"></span>
 <dialog id="journal" aria-labelledby="journal-title"><header><h2 id="journal-title">Practice journal</h2><form method="dialog"><button>Close</button></form></header><p>Playback history on this browser</p><h3>Time by scale</h3><div id="scale-totals"></div><h3>Sessions</h3><div id="session-list"></div></dialog>
 <dialog id="neck-dialog" aria-labelledby="neck-title">
 <header><h2 id="neck-title">Practice region</h2><form method="dialog"><button>Done</button></form></header>

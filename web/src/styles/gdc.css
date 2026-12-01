@@ -1910,3 +1910,77 @@ body:has(.gdc) .site-header {
     align-items: baseline;
   }
 }
+
+.gdc .goal-meter {
+  border: 3px double #aaa;
+  border-radius: 0;
+  background: #080808;
+}
+.gdc .goal-meter small {
+  color: #ddd;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+}
+.gdc .goal-meter progress {
+  appearance: none;
+  border: 1px solid #777;
+  border-radius: 0;
+  background: #222;
+}
+.gdc .goal-meter progress::-webkit-progress-bar { background: #222; }
+.gdc .goal-meter progress::-webkit-progress-value { background: #eee; }
+.gdc .goal-meter progress::-moz-progress-bar { background: #eee; }
+.gdc .goal-meter.quest-complete { border-color: #fff; }
+.gdc .goal-meter.quest-complete #goal-label { color: #fff; }
+.gdc .exp-stat {
+  padding: .2em .45em;
+  border: 1px solid #aaa;
+  background: #080808;
+}
+.gdc .exp-stat b { font-variant-numeric: tabular-nums; }
+.gdc #history:not(.scale-bars) .goal-track .bar {
+  box-shadow: inset 0 0 0 1px #aaa;
+}
+.gdm-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.gdm-celebration {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+}
+.gdm-burst { position: relative; }
+.gdm-burst strong {
+  position: relative;
+  z-index: 1;
+  display: block;
+  padding: .7rem 1rem;
+  background: #080808;
+  color: #fff;
+  border: 3px double #fff;
+  letter-spacing: .08em;
+}
+.gdm-burst i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--pixel);
+  height: var(--pixel);
+  background: #fff;
+  opacity: 0;
+  animation: gdm-confetti 850ms steps(12, end) forwards;
+}
+.gdm-burst i:nth-child(3n) { background: #aaa; }
+@keyframes gdm-confetti {
+  from { opacity: 1; transform: translate(0, 0); }
+  75% { opacity: 1; }
+  to { opacity: 0; transform: translate(var(--dx), var(--dy)); }
+}

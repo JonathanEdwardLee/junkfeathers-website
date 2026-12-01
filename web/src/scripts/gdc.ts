@@ -477,7 +477,38 @@ function loadHistory() {
   displaySecond = -1;
 }
 let displaySecond = -1;
-function chart() {
+let previousGoal: { key: string; target: number; seconds: number } | undefined;
+let celebratedGoal = "";
+function celebrateGoal(key: string) {
+  if (celebratedGoal === key) return;
+  celebratedGoal = key;
+  try {
+    if (localStorage.getItem(key)) return;
+    localStorage.setItem(key, "1");
+  } catch {}
+  write("goal-announcement", "Daily practice goal reached.");
+  const stage = element("gdm-celebration");
+  const burst = document.createElement("div");
+  burst.className = "gdm-burst";
+  const banner = document.createElement("strong");
+  banner.textContent = "DAILY QUEST COMPLETE";
+  burst.append(banner);
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    for (let i = 0; i < 44; i++) {
+      const particle = document.createElement("i");
+      const angle = i * 2.399963;
+      const distance = 45 + Math.random() * 140;
+      particle.style.setProperty("--dx", Math.cos(angle) * distance + "px");
+      particle.style.setProperty("--dy", Math.sin(angle) * distance + "px");
+      particle.style.setProperty("--pixel", (3 + i % 4) + "px");
+      particle.style.animationDelay = (i % 5) * 25 + "ms";
+      burst.append(particle);
+    }
+  }
+  stage.replaceChildren(burst);
+  window.setTimeout(() => burst.remove(), 2300);
+}
+function chart(practiceAdvanced = false) {
   const totals = new Map<string, number>();
   for (const entry of session ? [...history, session] : history) {
     totals.set(entry.date, (totals.get(entry.date) || 0) + entry.seconds);
@@ -490,7 +521,8 @@ function chart() {
       String(d.getMonth() + 1).padStart(2, "0"),
       String(d.getDate()).padStart(2, "0"),
     ].join("-");
-  const today = totals.get(dateKey(now)) || 0;
+  const todayKey = dateKey(now);
+  const today = totals.get(todayKey) || 0;
   const months = new Map<string, number>();
   if (range === "year")
     for (const [date, seconds] of totals) {
@@ -532,6 +564,14 @@ function chart() {
   const daily = element<HTMLProgressElement>("daily-progress");
   daily.max = number("daily-goal") * 60;
   daily.value = today;
+  const goalKey = "gdm.goal." + sessionPrefix + todayKey;
+  const reached = today >= daily.max;
+  daily.closest(".goal-meter")!.classList.toggle("quest-complete", reached);
+  if (
+    practiceAdvanced && reached && previousGoal?.key === goalKey &&
+    previousGoal.target === daily.max && previousGoal.seconds < daily.max
+  ) celebrateGoal(goalKey);
+  previousGoal = { key: goalKey, target: daily.max, seconds: today };
   write(
     "daily-time",
     Math.floor(today / 60) +
@@ -639,7 +679,7 @@ function updateTime(force = false) {
   const seconds = Math.floor(priorSeconds + (session?.seconds || 0));
   if (seconds === displaySecond && !force) return;
   displaySecond = seconds;
-  chart();
+  chart(Boolean(session && running));
   const points = Math.floor(seconds / 60);
   write("points", String(points));
   const days = new Set(history.map((s) => s.date));
