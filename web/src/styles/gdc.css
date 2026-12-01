@@ -1928,32 +1928,20 @@ body:has(.gdc) .site-header {
   overflow: hidden;
   pointer-events: none;
 }
-.gdm-burst { position: relative; }
-.gdm-burst strong {
-  position: relative;
-  z-index: 1;
-  display: block;
-  padding: .7rem 1rem;
-  background: #080808;
-  color: #fff;
-  border: 3px double #fff;
-  letter-spacing: .08em;
-}
+.gdm-burst { position: absolute; inset: 0; }
 .gdm-burst i {
   position: absolute;
-  top: 50%;
-  left: 50%;
+  top: -12px;
   width: var(--pixel);
   height: var(--pixel);
   background: #fff;
-  opacity: 0;
-  animation: gdm-confetti 850ms steps(12, end) forwards;
+  animation: gdm-confetti-fall 4s linear both;
 }
 .gdm-burst i:nth-child(3n) { background: #aaa; }
-@keyframes gdm-confetti {
-  from { opacity: 1; transform: translate(0, 0); }
-  75% { opacity: 1; }
-  to { opacity: 0; transform: translate(var(--dx), var(--dy)); }
+@keyframes gdm-confetti-fall {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), 105dvh) rotate(320deg); }
 }
 
 .gdc #journal { width: min(640px, 94vw); }
@@ -2071,3 +2059,60 @@ body:has(.gdc) .site-header {
 }
 .gdc #scale-frets tbody .marked-fret { background: #282828; }
 .gdc #scale-frets tfoot th { border: 0; background: transparent; color: #ccc; }
+.gdc .lesson-book-button span, .gdc .lesson-book-icon {
+  width: 16px;
+  height: 17px;
+  border: 1px solid #bbb;
+  border-left: 4px solid #bbb;
+  box-shadow: inset 0 -3px #444;
+}
+.gdc #lesson-library {
+  box-sizing: border-box;
+  width: min(660px, 94vw);
+  max-height: 86dvh;
+  overflow: auto;
+  background: #080808;
+  color: #eee;
+  border: 3px double #ddd;
+}
+.gdc #lesson-library header { display: flex; justify-content: space-between; align-items: center; }
+.gdc #lesson-library-title::before { width: 9px; height: 4px; border-radius: 0; }
+.gdc #lesson-books:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .55rem;
+  margin-bottom: .65rem;
+}
+.gdc #lesson-library .lesson-book, .gdc #lesson-list li {
+  display: grid;
+  gap: .5rem;
+  padding: .7rem;
+  border: 3px double #aaa;
+  background: #111;
+  text-align: left;
+}
+.gdc #lesson-library progress { height: .6rem; accent-color: #ddd; }
+.gdc #lesson-list { padding-inline-start: 1.5rem; }
+.gdc #lesson-list li { margin-bottom: .5rem; display: list-item; }
+.gdc #lesson-list :is(h4, p) { margin-block: .4rem; }
+.gdc #lesson-list progress { display: block; }
+.gdc #lesson-list button { display: block; margin-top: .5rem; }
+.gdc .lesson-book-button.lesson-loaded span { background: #eee; box-shadow: 0 0 5px #aaa; }
+
+.gdc .transport { grid-template-columns: repeat(2, 8ch) 32px 32px; }
+.gdc #status {
+  box-sizing: border-box;
+  width: 8ch;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.gdc #status-message { flex: 0 0 auto; display: inline-block; }
+@media (prefers-reduced-motion: reduce) {
+  .gdc #status { overflow-x: auto; scrollbar-width: none; }
+}
+.gdc .lesson-actions { display: flex; align-items: center; gap: .3rem; }
+.gdc #lesson-back[hidden] { display: none; }
+.gdc .lesson-actions .panel-icon { font-size: 1.15rem; line-height: 1; }

@@ -1,3 +1,4 @@
+import { lessonBooks, type Lesson } from "./gdc-lessons";
 import { keys, pitchClass, scales, scaleChords, spellNotes, tuning } from "./gdc-scales";
 import { regions, makeExercise, type Pattern } from "./gdc-exercises";
 function element<T extends HTMLElement = HTMLElement>(id: string) {
@@ -6,8 +7,34 @@ function element<T extends HTMLElement = HTMLElement>(id: string) {
 const input = (id: string) => element<HTMLInputElement>(id);
 const select = (id: string) => element<HTMLSelectElement>(id);
 const number = (id: string) => Number(input(id).value);
+const status = element("status");
+const statusMessage = element("status-message");
+let statusAnimation: Animation | undefined;
+let goalMessageUntil = 0;
+let latestStatus = "Ready";
+function scrollStatus() {
+  statusAnimation?.cancel();
+  const distance = statusMessage.scrollWidth - status.clientWidth + 8;
+  if (distance <= 8 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  statusAnimation = statusMessage.animate(
+    [{ transform: "translateX(0)", offset: 0 }, { transform: "translateX(0)", offset: .15 },
+     { transform: "translateX(-" + distance + "px)", offset: .85 },
+     { transform: "translateX(-" + distance + "px)", offset: 1 }],
+    { duration: Math.max(2200, distance * 35), direction: "alternate", iterations: Infinity },
+  );
+}
+new ResizeObserver(scrollStatus).observe(status);
+function showStatus(value: string) {
+  if (statusMessage.textContent === value) return;
+  statusMessage.textContent = value;
+  status.title = value;
+  scrollStatus();
+}
 const write = (id: string, value: string) => {
-  element(id).textContent = value;
+  if (id === "status") {
+    latestStatus = value;
+    if (Date.now() >= goalMessageUntil) showStatus(value);
+  } else element(id).textContent = value;
 };
 function bounded(id: string) {
   const field = input(id);
@@ -132,7 +159,7 @@ function arrange() {
   const region =
     regions.find((r) => r.id === select("position").value) ?? regions[0];
   const high = Math.min(region.high, number("last-fret"));
-  select("phrase").disabled = select("direction").value === "Junk 01";
+  select("phrase").disabled = ["Junk 01", "Junk 02"].includes(select("direction").value);
   sequence = makeExercise(
     key,
     degrees,
@@ -383,7 +410,135 @@ phonePortrait.addEventListener("change", () =>
 );
 if (phonePortrait.matches) focus(rack.dataset.focus || "Balanced");
 
+let activeLesson: Lesson | undefined;
+const lessons = lessonBooks.flatMap((book) => book.lessons);
+function showLoadedLesson() {
+  const button = element("open-lessons");
+  button.title = activeLesson ? "Lesson loaded · " + activeLesson.title : "Lesson books";
+  button.classList.toggle("lesson-loaded", Boolean(activeLesson));
+}
+let selectedBook: number | undefined;
+const lessonDialog = element<HTMLDialogElement>("lesson-library");
+
+function lessonTime() {
+  const totals = new Map<string, number>();
+  for (const entry of session ? [...history, session] : history) {
+    entry.segments?.forEach(({ start, exercise }, index, segments) => {
+      if (!exercise.lesson) return;
+      const seconds = Math.max(0, (segments[index + 1]?.start ?? entry.seconds) - start);
+      totals.set(exercise.lesson, (totals.get(exercise.lesson) ?? 0) + seconds);
+    });
+  }
+  return totals;
+}
+function lessonMeter(label: string, seconds: number, target: number) {
+  const meter = document.createElement("progress");
+  meter.max = target;
+  meter.value = Math.min(seconds, target);
+  meter.setAttribute("aria-label", label);
+  const readout = document.createElement("small");
+  readout.textContent = duration(seconds) + " / " + duration(target);
+  return [meter, readout];
+}
+function loadLesson(lesson: Lesson) {
+  if (running || starting) return;
+  activeLesson = lesson;
+  select("key").value = String(keys.indexOf(lesson.key));
+  select("scale").value = lesson.scale;
+  select("position").value = lesson.region;
+  select("meter").value = "4/4";
+  select("direction").value = "Up and down";
+  select("phrase").value = lesson.pattern;
+  select("division").value = String(lesson.pulses);
+  input("groove").value = "0";
+  input("poly-on").checked = false;
+  syncPolyrhythm();
+  input("chords").checked = Boolean(lesson.backing);
+  input("ramp").checked = false;
+  syncRamp();
+  select("preset").value = "custom";
+  lesson.backing?.forEach((degree, i) => select("chord" + i).value = String(degree));
+  if (fullScaleOpen()) element("scale-map").hidePopover();
+  setTempo(lesson.bpm);
+  resetAccents();
+  arrange();
+  input("chords").dispatchEvent(new Event("change", { bubbles: true }));
+  lessonDialog.close();
+  showLoadedLesson();
+  write("status", lesson.title + " · Press Start");
+}
+function renderLessons() {
+  updateTime();
+  const totals = lessonTime();
+  const books = element("lesson-books");
+  const chapters = element("lesson-chapters");
+  books.hidden = selectedBook !== undefined;
+  chapters.hidden = selectedBook === undefined;
+  element("lesson-back").hidden = selectedBook === undefined;
+  write("lesson-active", activeLesson ? "Loaded · " + activeLesson.title : "Choose a lesson book.");
+  element("lesson-clear").hidden = !activeLesson;
+  if (selectedBook === undefined) {
+    books.replaceChildren(...lessonBooks.map((book, index) => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "lesson-book";
+      const cover = document.createElement("span");
+      cover.className = "lesson-book-icon";
+      cover.setAttribute("aria-hidden", "true");
+      const name = document.createElement("strong");
+      name.textContent = book.name;
+      const completed = book.lessons.reduce((sum, lesson) =>
+        sum + Math.min(totals.get(lesson.id) ?? 0, lesson.minutes * 60), 0);
+      const target = book.lessons.reduce((sum, lesson) => sum + lesson.minutes * 60, 0);
+      const [meter, readout] = lessonMeter(book.name + " book progress", completed, target);
+      card.append(cover, name, meter, readout);
+      card.onclick = () => { selectedBook = index; renderLessons(); element("lesson-back").focus(); };
+      return card;
+    }));
+    return;
+  }
+  const book = lessonBooks[selectedBook];
+  write("lesson-book-title", book.name);
+  element("lesson-list").replaceChildren(...book.lessons.map((lesson) => {
+    const item = document.createElement("li");
+    const heading = document.createElement("h4");
+    heading.textContent = lesson.title;
+    const settings = document.createElement("small");
+    settings.textContent = [lesson.key + " " + lesson.scale, lesson.bpm + " BPM"].join(" · ");
+    const cue = document.createElement("p");
+    cue.textContent = lesson.cue;
+    const transfer = document.createElement("p");
+    transfer.textContent = lesson.transfer;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.disabled = running || starting;
+    button.textContent = button.disabled ? "Stop practice to load" : "Load lesson";
+    button.setAttribute("aria-label", button.textContent + " · " + lesson.title);
+    button.onclick = () => loadLesson(lesson);
+    item.append(heading, settings, cue, transfer,
+      ...lessonMeter(lesson.title + " progress", totals.get(lesson.id) ?? 0, lesson.minutes * 60), button);
+    return item;
+  }));
+}
+element("open-lessons").onclick = () => {
+  selectedBook = undefined;
+  renderLessons();
+  lessonDialog.showModal();
+};
+element("lesson-back").onclick = () => {
+  selectedBook = undefined;
+  renderLessons();
+  element("lesson-books").querySelector("button")?.focus();
+};
+element("lesson-clear").onclick = () => {
+  activeLesson = undefined;
+  showLoadedLesson();
+  savePreferences();
+  renderLessons();
+};
+
 type Exercise = {
+  lesson?: string;
   scale: string;
   region: string;
   lastFret: number;
@@ -403,7 +558,15 @@ type Session = {
 };
 function exerciseSettings(): Exercise {
   const freeform = fullScaleOpen();
+  const lesson = activeLesson;
+  const matchesLesson = lesson &&
+    pitchClass(select("key").selectedOptions[0].text) === pitchClass(lesson.key) &&
+    select("scale").value === lesson.scale && select("meter").value === "4/4" &&
+    (freeform || (select("position").value === lesson.region &&
+      select("phrase").value === lesson.pattern && select("direction").value === "Up and down" &&
+      number("division") === lesson.pulses));
   return {
+    ...(matchesLesson ? { lesson: lesson.id } : {}),
     scale: keys[pitchClass(select("key").selectedOptions[0].text)] + " " + select("scale").value,
     region: freeform ? "Full neck" : select("position").selectedOptions[0].text,
     lastFret: number("last-fret"),
@@ -517,6 +680,7 @@ element("open-journal").onclick = () => {
       line.textContent = [
         duration(seconds),
         e.scale,
+        lessons.find((lesson) => lesson.id === e.lesson)?.title,
         e.region,
         "neck limit " + e.lastFret,
         e.pattern,
@@ -616,26 +780,24 @@ function celebrateGoal(key: string) {
     localStorage.setItem(key, "1");
   } catch {}
   write("goal-announcement", "Daily practice goal reached.");
+  goalMessageUntil = Date.now() + 6500;
+  showStatus("Daily quest complete!");
+  window.setTimeout(() => showStatus(latestStatus), 6500);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const stage = element("gdm-celebration");
   const burst = document.createElement("div");
   burst.className = "gdm-burst";
-  const banner = document.createElement("strong");
-  banner.textContent = "DAILY QUEST COMPLETE";
-  burst.append(banner);
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    for (let i = 0; i < 44; i++) {
-      const particle = document.createElement("i");
-      const angle = i * 2.399963;
-      const distance = 45 + Math.random() * 140;
-      particle.style.setProperty("--dx", Math.cos(angle) * distance + "px");
-      particle.style.setProperty("--dy", Math.sin(angle) * distance + "px");
-      particle.style.setProperty("--pixel", (3 + i % 4) + "px");
-      particle.style.animationDelay = (i % 5) * 25 + "ms";
-      burst.append(particle);
-    }
+  for (let i = 0; i < 80; i++) {
+    const particle = document.createElement("i");
+    particle.style.left = (i + Math.random()) / 80 * 100 + "%";
+    particle.style.setProperty("--dx", (Math.random() - .5) * 160 + "px");
+    particle.style.setProperty("--pixel", (5 + i % 5) + "px");
+    particle.style.animationDuration = (3400 + Math.random() * 1700) + "ms";
+    particle.style.animationDelay = (i % 9) * 85 + "ms";
+    burst.append(particle);
   }
   stage.replaceChildren(burst);
-  window.setTimeout(() => burst.remove(), 2300);
+  window.setTimeout(() => burst.remove(), 6000);
 }
 function chart(practiceAdvanced = false) {
   const totals = new Map<string, number>();
@@ -1283,13 +1445,15 @@ function savePreferences() {
           : field.value,
       ]),
     );
-    localStorage.setItem("gdc.settings.v1", JSON.stringify(values));
+    localStorage.setItem("gdc.settings.v1", JSON.stringify({ ...values, lesson: activeLesson?.id }));
   } catch {
     storageOK = false;
   }
 }
 try {
   const values = JSON.parse(localStorage.getItem("gdc.settings.v1") || "{}");
+  activeLesson = lessons.find((lesson) => lesson.id === values.lesson);
+  showLoadedLesson();
   // Import the old five-fret preference into the nearest overlapping region.
   if (typeof values.position === "string" && /^\d+$/.test(values.position)) {
     const center = Number(values.position) + 2;
