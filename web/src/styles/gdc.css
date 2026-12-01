@@ -2049,7 +2049,7 @@ body:has(.gdc) .site-header {
   text-align: center;
   font-size: .8rem;
 }
-.gdc #scale-frets th[scope="row"] { position: sticky; left: 0; background: #171717; }
+.gdc #scale-frets th[scope="row"] { border: 0; position: sticky; left: 0; background: #171717; }
 .gdc #scale-frets td { font-size: .92rem; font-weight: 700; }
 .gdc #scale-frets .root-note span {
   display: inline-grid;

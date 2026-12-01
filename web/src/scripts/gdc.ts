@@ -132,6 +132,7 @@ function arrange() {
   const region =
     regions.find((r) => r.id === select("position").value) ?? regions[0];
   const high = Math.min(region.high, number("last-fret"));
+  select("phrase").disabled = select("direction").value === "Junk 01";
   sequence = makeExercise(
     key,
     degrees,
@@ -406,7 +407,7 @@ function exerciseSettings(): Exercise {
     scale: keys[pitchClass(select("key").selectedOptions[0].text)] + " " + select("scale").value,
     region: freeform ? "Full neck" : select("position").selectedOptions[0].text,
     lastFret: number("last-fret"),
-    pattern: freeform ? "Freeform" : select("phrase").value,
+    pattern: freeform ? "Freeform" : select("phrase").disabled ? "Scale steps" : select("phrase").value,
     direction: freeform ? "" : select("direction").value,
     bpm: bounded("bpm"),
     meter: select("meter").value,

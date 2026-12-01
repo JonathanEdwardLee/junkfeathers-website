@@ -77,6 +77,16 @@ export function makeExercise(
   }
   ascending.reverse();
 
+  if (direction === "Junk 01") {
+    const width = Math.min(5, ascending.length);
+    const windows = ascending.slice(0, ascending.length - width + 1)
+      .map((_, index) => ascending.slice(index, index + width));
+    const turn = (notes: Note[]) => [...notes, ...notes.slice(0, -1).reverse()];
+    return [
+      ...windows.flatMap(turn),
+      ...windows.reverse().flatMap((notes) => turn([...notes].reverse())),
+    ];
+  }
   const offsets = patterns[pattern];
   const phrase = (notes: Note[]) =>
     notes.flatMap((_, i) => offsets.flatMap((n) => notes[i + n] ? [notes[i + n]] : []));
