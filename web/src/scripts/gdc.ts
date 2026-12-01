@@ -97,6 +97,7 @@ function arrange() {
   });
   write("tonic", notes.join(" · "));
   write("technique-notes", notes.join(" · "));
+  drawScaleMap(name + " " + mode, key, degrees, notes);
   const body = element("harmony");
   body.replaceChildren();
   write("keyname", name + " " + mode);
@@ -168,6 +169,46 @@ function arrange() {
   showChords();
   rhythm();
 }
+function drawScaleMap(title: string, key: number, degrees: number[], notes: string[]) {
+  write("scale-map-title", title + " · Full Scale");
+  const table = element<HTMLTableElement>("scale-frets");
+  table.replaceChildren();
+  const header = table.createTHead().insertRow();
+  const body = table.createTBody();
+  const addHeading = (row: HTMLTableRowElement, label: string, scope: string) => {
+    const cell = document.createElement("th");
+    cell.scope = scope;
+    cell.textContent = label;
+    row.append(cell);
+  };
+  addHeading(header, "String", "col");
+  const lastFret = number("last-fret");
+  for (let fret = 0; fret <= lastFret; fret++) addHeading(header, String(fret), "col");
+  const tuning = [64, 59, 55, 50, 45, 40];
+  ["e", "B", "G", "D", "A", "E"].forEach((string, index) => {
+    const row = body.insertRow();
+    addHeading(row, string, "row");
+    for (let fret = 0; fret <= lastFret; fret++) {
+      const degree = degrees.indexOf((tuning[index] + fret - key + 12) % 12);
+      const cell = row.insertCell();
+      if (degree >= 0) {
+        cell.textContent = notes[degree];
+        if (degree === 0) cell.className = "root-note";
+      }
+    }
+  });
+}
+function fullScaleOpen() {
+  return element("scale-map").matches(":popover-open");
+}
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !event.defaultPrevented && fullScaleOpen() &&
+      !document.querySelector("dialog[open], [popover=auto]:popover-open")) {
+    element("scale-map").hidePopover();
+    element("full-scale").focus();
+  }
+});
+
 function drawTab(active: number, bar = 0) {
   displayedBar = bar;
   displayedNote = active;
@@ -349,16 +390,17 @@ type Session = {
   began?: string;
 };
 function exerciseSettings(): Exercise {
+  const freeform = fullScaleOpen();
   return {
     scale: element("keyname").textContent || "",
-    region: select("position").selectedOptions[0].text,
+    region: freeform ? "Full neck" : select("position").selectedOptions[0].text,
     lastFret: number("last-fret"),
-    pattern: select("phrase").value,
-    direction: select("direction").value,
+    pattern: freeform ? "Freeform" : select("phrase").value,
+    direction: freeform ? "" : select("direction").value,
     bpm: bounded("bpm"),
     meter: select("meter").value,
-    notesPerPulse: number("division"),
-    notesPerBar: number("division") * pattern.length,
+    notesPerPulse: freeform ? 0 : number("division"),
+    notesPerBar: freeform ? 0 : number("division") * pattern.length,
   };
 }
 function duration(seconds: number) {
@@ -469,9 +511,9 @@ element("open-journal").onclick = () => {
         e.direction,
         e.bpm + " BPM",
         e.meter,
-        e.notesPerPulse + " notes/pulse",
-        e.notesPerBar + " notes/bar",
-      ].join(" · ");
+        e.notesPerPulse ? e.notesPerPulse + " notes/pulse" : "",
+        e.notesPerBar ? e.notesPerBar + " notes/bar" : "",
+      ].filter(Boolean).join(" · ");
       group.append(line);
     });
     list.append(group);
@@ -930,7 +972,7 @@ function schedule() {
         const pos = cursor,
           note = sequence[pos],
           onset = time + (span * i) / divisions;
-        if (input("guide").checked)
+        if (input("guide").checked && exercise.pattern !== "Freeform")
           tone(
             "guide",
             onset,
@@ -948,6 +990,7 @@ function schedule() {
           cursor = 0;
           iteration++;
           if (
+            exercise.pattern !== "Freeform" &&
             input("ramp").checked &&
             iteration % bounded("loops") === 0 &&
             bounded("bpm") < bounded("target")
@@ -1262,6 +1305,11 @@ document.querySelector(".gdc")!.addEventListener("change", savePreferences);
 window.addEventListener("pagehide", savePreferences);
 setTempo(bounded("bpm"));
 resetAccents();
+const rampPower = element("ramp-power");
+const syncRamp = () => rampPower.setAttribute("aria-pressed", String(input("ramp").checked));
+rampPower.onclick = () => input("ramp").click();
+input("ramp").addEventListener("change", syncRamp);
+syncRamp();
 document.querySelectorAll<HTMLButtonElement>("[data-mute-for]").forEach((button) => {
   const channel = input(button.dataset.muteFor!);
   const syncMute = () => button.setAttribute("aria-pressed", String(!channel.checked));

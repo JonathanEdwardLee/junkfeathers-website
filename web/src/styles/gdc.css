@@ -713,9 +713,6 @@ body:has(.gdc) .site-header {
 .gdc .compact .tray .row {
   display: flex;
 }
-.gdc .ramp-switch {
-  display: block;
-}
 .gdc #rack[data-focus="Balanced"] [data-panel="Theory"] .tray:not([popover]) {
   display: grid;
   grid-template-columns: minmax(90px, 1fr) minmax(0, 3fr);
@@ -729,10 +726,6 @@ body:has(.gdc) .site-header {
 .gdc #rack[data-focus="Balanced"] [data-panel="Theory"] table {
   grid-column: 1/-1;
 }
-.gdc #rack[data-focus="Balanced"] .ramp-switch {
-  float: right;
-  margin-left: 0.5rem;
-}
 .gdc #rack[data-focus="Balanced"] [data-panel="Technique"] .controls {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   clear: both;
@@ -742,14 +735,6 @@ body:has(.gdc) .site-header {
   [data-panel="Technique"]
   .tray:not([popover]) {
   position: relative;
-}
-.gdc #rack[data-focus="Balanced"] .ramp-switch {
-  float: none;
-  position: absolute;
-  right: 5px;
-  bottom: 5px;
-  width: 23%;
-  font-size: 11px;
 }
 .gdc [data-panel="EXP"] #points {
   font-variant-numeric: tabular-nums;
@@ -775,10 +760,6 @@ body:has(.gdc) .site-header {
   .gdc #rack[data-focus="Balanced"] [data-panel="Technique"] .controls,
   .gdc #rack[data-focus="Balanced"] [data-panel="Theory"] .controls {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .gdc #rack[data-focus="Balanced"] .ramp-switch {
-    position: static;
-    width: auto;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -886,11 +867,6 @@ body:has(.gdc) .site-header {
   flex-direction: column;
   align-items: start;
   gap: 0;
-}
-.gdc #rack[data-focus="Balanced"] .ramp-switch {
-  position: static;
-  float: none;
-  width: auto;
 }
 .gdc .daily-practice {
   display: flex;
@@ -1376,11 +1352,6 @@ body:has(.gdc) .site-header {
 .gdc #harmony td:first-child {
   color: #aaa;
 }
-.gdc #rack[data-focus="Balanced"] .ramp-switch {
-  position: static;
-  width: auto;
-  margin: 0;
-}
 .gdc #journal {
   width: min(520px, 94vw);
   max-height: 84dvh;
@@ -1824,19 +1795,19 @@ body:has(.gdc) .site-header {
 .gdc #rack .clock-face.polyrhythm .clock-readout {
   grid-row: 1;
 }
-.gdc #poly-power {
+.gdc .machine-power {
   display: grid;
   place-items: center;
   min-width: 38px;
   min-height: 32px;
 }
-.gdc #poly-power span {
+.gdc .machine-power span {
   width: 17px;
   height: 6px;
   border: 1px solid #aaa;
   background: #222;
 }
-.gdc #poly-power[aria-pressed="true"] span {
+.gdc .machine-power[aria-pressed="true"] span {
   background: #fff;
   box-shadow: 0 0 5px #aaa;
 }
@@ -1881,7 +1852,7 @@ body:has(.gdc) .site-header {
   75% { opacity: .65; }
   76% { opacity: .86; }
 }
-.gdc #rack #controls-Timing .poly-controls {
+.gdc #rack :is(#controls-Timing, #controls-Technique) .poly-controls {
   display: flex;
   margin-top: .35rem;
   min-width: 0;
@@ -2031,3 +2002,56 @@ body:has(.gdc) .site-header {
 .gdc #journal-neck meter::-webkit-meter-bar { border-radius: 0; background: #252525; }
 .gdc #journal-neck meter::-webkit-meter-optimum-value { background: #ddd; }
 .gdc #journal-neck meter::-moz-meter-bar { background: #ddd; }
+
+.gdc #journal-title::before {
+  width: 9px;
+  height: 4px;
+  flex: 0 0 9px;
+  border-radius: 0;
+  box-shadow: 0 0 6px #ddd;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gdc #journal-title::before { animation: gdm-lamp-breathe 3s ease-in-out infinite; }
+}
+@keyframes gdm-lamp-breathe {
+  50% { opacity: .7; box-shadow: 0 0 2px #ddd; }
+}
+.gdc .ramp-controls {
+  margin-top: .35rem;
+  min-width: 0;
+  align-items: end;
+}
+.gdc .ramp-controls label { display: grid; flex: 1 1 75px; min-width: 0; }
+.gdc .ramp-controls input[type="number"] { width: 100%; min-width: 0; }
+.gdc #scale-map {
+  position: fixed;
+  inset: auto 0 0;
+  box-sizing: border-box;
+  width: min(1100px, 96vw);
+  max-height: 48dvh;
+  overflow: auto;
+  background: #080808;
+  color: #eee;
+  border: 3px double #ddd;
+  padding: .65rem;
+  margin: 0 auto .5rem;
+  box-shadow: 0 0 18px #000;
+}
+.gdc #scale-map header { display: flex; justify-content: space-between; gap: .5rem; }
+.gdc #scale-map h2 { margin-block: .25rem; }
+.gdc #scale-map p { margin-block: .45rem 0; font-size: .8rem; }
+.gdc .scale-map-scroll { overflow-x: auto; margin-top: .5rem; }
+.gdc #scale-frets { min-width: max-content; width: 100%; border-collapse: collapse; }
+.gdc #scale-frets :is(td, th) {
+  border: 1px solid #555;
+  min-width: 28px;
+  padding: .18rem;
+  text-align: center;
+  font-size: .8rem;
+}
+.gdc #scale-frets th[scope="row"] { position: sticky; left: 0; background: #171717; }
+.gdc #scale-frets .root-note { background: #eee; color: #080808; font-weight: bold; }
+@media (max-width: 700px) and (orientation: portrait) {
+  .gdc .compact[data-panel="Technique"] #full-scale { display: none; }
+}
+.gdc #scale-map:not(:popover-open) { display: none; }
