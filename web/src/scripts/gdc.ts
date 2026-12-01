@@ -363,11 +363,49 @@ function exerciseSettings(): Exercise {
 }
 function duration(seconds: number) {
   const whole = Math.round(seconds);
-  return Math.floor(whole / 60) + "m " + (whole % 60) + "s";
+  const hours = Math.floor(whole / 3600);
+  return hours ? hours + "h " + Math.floor((whole % 3600) / 60) + "m" : Math.floor(whole / 60) + "m " + (whole % 60) + "s";
 }
+// Practice-time milestones in minutes, tuned for early wins and longer-term goals.
+const scaleMilestones = [0, 5, 15, 30, 60, 120, 300, 600, 1500, 3000];
+const journalScaleTimes = new Map<string, number>();
+function renderScaleExperience() {
+  const ranking = element("scale-totals");
+  ranking.replaceChildren();
+  const order = select("scale-sort").value === "least" ? 1 : -1;
+  for (const [scale, seconds] of [...journalScaleTimes].sort((a, b) =>
+    order * (a[1] - b[1]) || a[0].localeCompare(b[0]))) {
+    const level = scaleMilestones.filter((threshold) => seconds >= threshold * 60).length;
+    const floor = scaleMilestones[level - 1] * 60;
+    const ceiling = scaleMilestones[level] * 60;
+    const maxed = level === scaleMilestones.length;
+    const row = document.createElement("div");
+    row.className = "scale-stat";
+    const title = document.createElement("strong");
+    title.textContent = scale;
+    const badge = document.createElement("b");
+    badge.textContent = "LV " + level;
+    const meter = document.createElement("progress");
+    meter.max = maxed ? 1 : ceiling - floor;
+    meter.value = maxed ? 1 : seconds - floor;
+    meter.setAttribute("aria-label", scale + " progress to next level");
+    const info = document.createElement("small");
+    info.textContent = duration(seconds) + (maxed ? " total · MAX LEVEL" : " total · " + duration(Math.ceil(ceiling - seconds)) + " to LV " + (level + 1));
+    row.append(title, badge, meter, info);
+    ranking.append(row);
+  }
+  if (!journalScaleTimes.size) ranking.textContent = "No timed scales recorded yet.";
+}
+select("scale-sort").onchange = renderScaleExperience;
+
 element("open-journal").onclick = () => {
   updateTime();
-  const totals = new Map<string, number>();
+  journalScaleTimes.clear();
+  const meters = new Map<string, number>();
+  const neckAreas = ["Upper", "Middle", "Lower"];
+  const neckTimes = [0, 0, 0];
+  let fastest: Exercise | undefined;
+  let fastestRate = 0;
   const list = element("session-list");
   list.replaceChildren();
   const sessions = session ? [...history, session] : [...history];
@@ -397,7 +435,19 @@ element("open-journal").onclick = () => {
         0,
         (segments[i + 1]?.start ?? entry.seconds) - start,
       );
-      totals.set(e.scale, (totals.get(e.scale) || 0) + seconds);
+      if (seconds > 0) {
+        if (e.scale) journalScaleTimes.set(e.scale, (journalScaleTimes.get(e.scale) || 0) + seconds);
+        if (e.meter) meters.set(e.meter, (meters.get(e.meter) || 0) + seconds);
+        const rate = e.bpm * e.notesPerPulse;
+        if (e.scale && rate > fastestRate) {
+          fastestRate = rate;
+          fastest = e;
+        }
+        const region = (e.region || "").toLowerCase();
+        const areas = neckAreas.map((area, index) => region.startsWith("full neck") ||
+          region.includes(area.toLowerCase()) ? index : -1).filter((index) => index >= 0);
+        for (const area of areas) neckTimes[area] += seconds / areas.length;
+      }
       const line = document.createElement("p");
       line.textContent = [
         duration(seconds),
@@ -417,14 +467,28 @@ element("open-journal").onclick = () => {
   }
   if (!sessions.length)
     list.textContent = "Start a practice session to record your first entry.";
-  const ranking = element("scale-totals");
-  ranking.replaceChildren();
-  for (const [scale, seconds] of [...totals].sort((a, b) => b[1] - a[1])) {
-    const line = document.createElement("div");
-    line.textContent = scale + " · " + duration(seconds);
-    ranking.append(line);
-  }
-  if (!totals.size) ranking.textContent = "No timed scales recorded yet.";
+  renderScaleExperience();
+  const topMeter = [...meters].sort((a, b) => b[1] - a[1])[0];
+  write("journal-meter", topMeter ? topMeter[0] + " · " + duration(topMeter[1]) : "—");
+  write("journal-speed", fastest ? fastest.scale + " · " + fastestRate + " notes/min" : "—");
+  const neck = element("journal-neck");
+  neck.replaceChildren();
+  const neckTotal = neckTimes.reduce((sum, value) => sum + value, 0);
+  neckAreas.forEach((name, index) => {
+    const area = document.createElement("div");
+    const label = document.createElement("strong");
+    label.textContent = name;
+    const share = document.createElement("span");
+    const percentage = neckTotal ? 100 * neckTimes[index] / neckTotal : 0;
+    share.textContent = neckTotal ? Math.round(percentage) + "%" : "—";
+    const meter = document.createElement("meter");
+    meter.max = 100;
+    meter.value = percentage;
+    meter.setAttribute("aria-label", name + " neck practice share");
+    meter.hidden = !neckTotal;
+    area.append(label, share, meter);
+    neck.append(area);
+  });
   element<HTMLDialogElement>("journal").showModal();
 };
 let session: Session | null = null;

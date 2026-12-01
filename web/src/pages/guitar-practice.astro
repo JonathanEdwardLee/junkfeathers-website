@@ -56,7 +56,24 @@ const degrees = ['I','II','III','IV','V','VI','VII'];
 </section>)}</div>
 <div id="gdm-celebration" class="gdm-celebration" aria-hidden="true"></div>
 <span id="goal-announcement" class="gdm-announcement" role="status"></span>
-<dialog id="journal" aria-labelledby="journal-title"><header><h2 id="journal-title">Practice journal</h2><form method="dialog"><button>Close</button></form></header><p>Playback history on this browser</p><h3>Time by scale</h3><div id="scale-totals"></div><h3>Sessions</h3><div id="session-list"></div></dialog>
+<dialog id="journal" aria-labelledby="journal-title">
+<header><h2 id="journal-title">Personal stats</h2><form method="dialog"><button>Close</button></form></header>
+<div class="journal-stats">
+<div><small>Fastest logged scale</small><strong id="journal-speed">—</strong></div>
+<div><small>Most played meter</small><strong id="journal-meter">—</strong></div>
+</div>
+<section class="journal-panel" aria-labelledby="scale-stat-heading">
+<div class="journal-panel-head"><h3 id="scale-stat-heading">Scale experience</h3><label>Time <select id="scale-sort"><option value="most">Most first</option><option value="least">Least first</option></select></label></div>
+<p class="journal-note">Levels track practice time. Level 10 is the final milestone.</p>
+<div id="scale-totals" tabindex="0" role="region" aria-label="Scale experience bars"></div>
+</section>
+<section class="journal-panel" aria-labelledby="neck-stat-heading">
+<h3 id="neck-stat-heading">Neck practice map</h3>
+<p class="journal-note">Share of time by selected area. Overlapping selections split time between their areas.</p>
+<div id="journal-neck"></div>
+</section>
+<h3>Session log</h3><div id="session-list"></div>
+</dialog>
 <dialog id="neck-dialog" aria-labelledby="neck-title">
 <header><h2 id="neck-title">Practice region</h2><form method="dialog"><button>Done</button></form></header>
 <div class="neck-map">
