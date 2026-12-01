@@ -15,6 +15,8 @@ export const patterns = {
   "Groups of four": [0, 1, 2, 3],
   "Diatonic thirds": [0, 2],
   "Triad outlines": [0, 2, 4],
+  "Reverse groups of three": [2, 1, 0],
+  "Return to the first note": [0, 1, 0, 2],
 } as const;
 export type Pattern = keyof typeof patterns;
 type Note = { midi: number; string: number; fret: number };
@@ -27,26 +29,56 @@ export function makeExercise(
   pattern: Pattern,
 ): Note[] {
   const ascending: Note[] = [];
-  // Finish each four-fret position before shifting along the neck.
-  for (let position = low; position <= high; position += 4) {
-    const end = Math.min(position + 3, high);
-    const notes: Note[] = [];
-    for (const [string, open] of tuning.entries()) {
-      for (let fret = position; fret <= end; fret++) {
-        const midi = open + fret;
+  // Spread the leftover frets across positions so the last position isn't a single fret.
+  const width = high - low + 1;
+  const positions = Math.ceil(width / 4);
+  for (let position = 0; position < positions; position++) {
+    const start = low + Math.floor(position * width / positions);
+    const end = low + Math.floor((position + 1) * width / positions);
+    for (let lane = 0; lane < tuning.length; lane++) {
+      const string = position % 2 ? tuning.length - 1 - lane : lane;
+      const notes: Note[] = [];
+      for (let fret = start; fret < end; fret++) {
+        const midi = tuning[string] + fret;
         if (degrees.includes((midi - key + 12) % 12)) notes.push({ string, fret, midi });
       }
+      ascending.push(...(lane % 2 ? notes.reverse() : notes));
     }
-    ascending.push(...notes.sort((a, b) => a.midi - b.midi || a.string - b.string));
   }
+
   const offsets = patterns[pattern];
-  function phrase(notes: Note[]) {
-    return notes.flatMap((_, i) => offsets.flatMap((n) => notes[i + n] ? [notes[i + n]] : []));
-  }
+  const phrase = (notes: Note[]) =>
+    notes.flatMap((_, i) => offsets.flatMap((n) => notes[i + n] ? [notes[i + n]] : []));
   const descending = [...ascending].reverse();
-  if (direction === "Ascending") return phrase(ascending);
-  if (direction === "Descending") return phrase(descending);
-  const climb = phrase(ascending);
-  const descent = phrase(descending);
-  return [...climb, ...descent.slice(1, -1)];
+  const ordered = direction === "Ascending" ? phrase(ascending) :
+    direction === "Descending" ? phrase(descending) :
+    [...phrase(ascending), ...phrase(descending).slice(1, -1)];
+
+  const local = (from: Note, to: Note) =>
+    Math.abs(from.string - to.string) <= 1 && Math.abs(from.fret - to.fret) <= 4;
+  const neighbors = new Map<Note, Note[]>();
+  const addBridge = (from: Note, to: Note, output: Note[]) => {
+    if (local(from, to)) return;
+    const previous = new Map<Note, Note>([[from, from]]);
+    const queue = [from];
+    for (let i = 0; i < queue.length && !previous.has(to); i++) {
+      const note = queue[i];
+      if (!neighbors.has(note)) neighbors.set(note, ascending.filter((next) => local(note, next)));
+      for (const next of neighbors.get(note)!) {
+        if (previous.has(next)) continue;
+        previous.set(next, note);
+        queue.push(next);
+      }
+    }
+    const bridge: Note[] = [];
+    if (previous.has(to))
+      for (let note = previous.get(to)!; note !== from; note = previous.get(note)!) bridge.push(note);
+    output.push(...bridge.reverse());
+  };
+  const route: Note[] = [];
+  ordered.forEach((note, i) => {
+    route.push(note);
+    addBridge(note, ordered[(i + 1) % ordered.length], route);
+  });
+  return route;
 }
