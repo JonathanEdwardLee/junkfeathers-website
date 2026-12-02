@@ -159,7 +159,7 @@ function arrange() {
   const region =
     regions.find((r) => r.id === select("position").value) ?? regions[0];
   const high = Math.min(region.high, number("last-fret"));
-  select("phrase").disabled = ["Junk 01", "Junk 02"].includes(select("direction").value);
+  select("phrase").disabled = select("direction").value === "JunkBlock";
   sequence = makeExercise(
     key,
     degrees,
@@ -1452,6 +1452,7 @@ function savePreferences() {
 }
 try {
   const values = JSON.parse(localStorage.getItem("gdc.settings.v1") || "{}");
+  if (values.direction === "Junk 01" || values.direction === "Junk 02") values.direction = "JunkBlock";
   activeLesson = lessons.find((lesson) => lesson.id === values.lesson);
   showLoadedLesson();
   // Import the old five-fret preference into the nearest overlapping region.

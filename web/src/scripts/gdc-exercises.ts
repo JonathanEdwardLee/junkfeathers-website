@@ -28,6 +28,24 @@ export function makeExercise(
   direction: string,
   pattern: Pattern,
 ): Note[] {
+  if (direction === "JunkBlock") {
+    const firstFret = Math.max(1, low);
+    const lastStart = Math.max(firstFret, high - 4);
+    const windows = Array.from({ length: lastStart - firstFret + 1 }, (_, i) => firstFret + i);
+    const result: Note[] = [];
+    for (const start of [...windows, ...windows.slice(1, -1).reverse()]) {
+      const climb: Note[] = [];
+      for (const [string, open] of tuning.entries()) {
+        for (let fret = start; fret <= Math.min(start + 4, high); fret++) {
+          const midi = open + fret;
+          if (degrees.includes((midi - key + 12) % 12)) climb.push({ string, fret, midi });
+        }
+      }
+      result.push(...climb, ...climb.slice(0, -1).reverse());
+    }
+    return result;
+  }
+
   const pitches = new Map<number, Note[]>();
   for (const [string, open] of tuning.entries()) {
     for (let fret = low; fret <= high; fret++) {
@@ -37,25 +55,6 @@ export function makeExercise(
       candidates.push({ string, fret, midi });
       pitches.set(midi, candidates);
     }
-  }
-
-  if (direction === "Junk 02") {
-    const allNotes = [...pitches.values()].flat();
-    const strings = tuning.map((_, string) =>
-      allNotes.filter((note) => note.string === string).sort((a, b) => a.fret - b.fret));
-    const windows = Math.max(1, ...strings.map((notes) => notes.length - 4));
-    const result: Note[] = [];
-    const appendTurn = (index: number, descending: boolean) => {
-      const climb = strings.flatMap((notes) => {
-        const start = Math.min(index, Math.max(0, notes.length - 5));
-        return notes.slice(start, start + 5);
-      });
-      if (descending) climb.reverse();
-      result.push(...climb, ...climb.slice(0, -1).reverse());
-    };
-    for (let i = 0; i < windows; i++) appendTurn(i, false);
-    for (let i = windows - 1; i >= 0; i--) appendTurn(i, true);
-    return result;
   }
 
   // Follow the pitches in order and choose a linked fingering across the strings.
@@ -96,16 +95,6 @@ export function makeExercise(
   }
   ascending.reverse();
 
-  if (direction === "Junk 01") {
-    const width = Math.min(5, ascending.length);
-    const windows = ascending.slice(0, ascending.length - width + 1)
-      .map((_, index) => ascending.slice(index, index + width));
-    const turn = (notes: Note[]) => [...notes, ...notes.slice(0, -1).reverse()];
-    return [
-      ...windows.flatMap(turn),
-      ...windows.reverse().flatMap((notes) => turn([...notes].reverse())),
-    ];
-  }
   const offsets = patterns[pattern];
   const phrase = (notes: Note[]) =>
     notes.flatMap((_, i) => offsets.flatMap((n) => notes[i + n] ? [notes[i + n]] : []));
