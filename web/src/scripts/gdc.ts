@@ -51,7 +51,7 @@ const accents: Record<string, number[]> = {
 };
 const states = ["Mute", "Base", "Accent", "Secondary"];
 let pattern: number[] = [];
-let sequence: { midi: number; string: number; fret: number }[] = [];
+let sequence: ({ midi: number; string: number; fret: number } | null)[] = [];
 let cursor = 0;
 let iteration = 0;
 let freeformRampBars = 0;
@@ -159,7 +159,7 @@ function arrange() {
   const region =
     regions.find((r) => r.id === select("position").value) ?? regions[0];
   const high = Math.min(region.high, number("last-fret"));
-  select("phrase").disabled = ["Junk 01", "Junk 02"].includes(select("direction").value);
+  select("phrase").disabled = select("direction").value === "JunkBlock";
   sequence = makeExercise(
     key,
     degrees,
@@ -168,6 +168,11 @@ function arrange() {
     select("direction").value,
     select("phrase").value as Pattern,
   );
+  if (["Ascending", "Descending"].includes(select("direction").value)) {
+    const notesPerBar = pattern.length * number("division");
+    const padding = (notesPerBar - sequence.length % notesPerBar) % notesPerBar;
+    sequence.push(...Array<null>(padding + notesPerBar).fill(null));
+  }
   write("choose-neck", region.label + " · " + region.low + "–" + high);
   write("neck-range", region.label + " · frets " + region.low + "–" + high);
   const highlight = element("neck-highlight");
@@ -274,7 +279,9 @@ function drawTab(active: number, bar = 0) {
       measure.dataset.bar = String(absoluteBar);
       measure.replaceChildren();
       const heading = document.createElement("small");
-      heading.textContent = "Bar " + (absoluteBar + 1);
+      const isRestBar = Array.from({ length: columns }, (_, i) =>
+        sequence[(absoluteBar * columns + i) % sequence.length]).every((note) => note === null);
+      heading.textContent = "Bar " + (absoluteBar + 1) + (isRestBar ? " · Rest" : "");
       measure.append(heading);
       ["e", "B", "G", "D", "A", "E"].forEach((label, row) => {
         const line = document.createElement("div");
@@ -286,7 +293,7 @@ function drawTab(active: number, bar = 0) {
           const col = slot * columns + i;
           const note = sequence[(absoluteBar * columns + i) % sequence.length];
           const cell = document.createElement("span");
-          cell.textContent = note.string === 5 - row ? String(note.fret) : "";
+          cell.textContent = note?.string === 5 - row ? String(note.fret) : "";
           cell.dataset.col = String(col);
           if (i % division === 0) cell.className = "pulse-edge";
           line.append(cell);
@@ -1157,7 +1164,7 @@ function schedule() {
         const pos = cursor,
           note = sequence[pos],
           onset = time + (span * i) / divisions;
-        if (input("guide").checked && exercise.pattern !== "Freeform")
+        if (note && input("guide").checked && exercise.pattern !== "Freeform")
           tone(
             "guide",
             onset,
@@ -1169,7 +1176,7 @@ function schedule() {
         const loop = iteration + 1;
         at(onset, () => {
           drawTab(index * divisions + i, playingBar);
-          write("status", "Playing · loop " + loop);
+          write("status", !note && !freeform ? "Rest · reset your hand" : "Playing · loop " + loop);
         });
         if (++cursor === sequence.length) {
           cursor = 0;
@@ -1452,6 +1459,7 @@ function savePreferences() {
 }
 try {
   const values = JSON.parse(localStorage.getItem("gdc.settings.v1") || "{}");
+  if (values.direction === "Junk 01" || values.direction === "Junk 02") values.direction = "JunkBlock";
   activeLesson = lessons.find((lesson) => lesson.id === values.lesson);
   showLoadedLesson();
   // Import the old five-fret preference into the nearest overlapping region.

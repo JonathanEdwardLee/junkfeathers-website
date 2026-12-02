@@ -1934,10 +1934,11 @@ body:has(.gdc) .site-header {
   top: -12px;
   width: var(--pixel);
   height: var(--pixel);
-  background: #fff;
+  background: #ffd76a;
   animation: gdm-confetti-fall 4s linear both;
 }
-.gdm-burst i:nth-child(3n) { background: #aaa; }
+.gdm-burst i:nth-child(3n) { background: #edac35; }
+.gdm-burst i:nth-child(3n + 1) { background: #ffe7a0; }
 @keyframes gdm-confetti-fall {
   0% { opacity: 1; transform: translate(0, 0) rotate(0); }
   85% { opacity: 1; }
