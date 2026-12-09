@@ -34,8 +34,8 @@ export const techProjects: TechProject[] = [
     name: 'Orpheus Deck',
     selector: 'ORPHEUS',
     type: 'ANDROID MUSIC APP',
-    description: 'A private four-track recorder for capturing, arranging, editing, and processing musical ideas.',
-    status: 'AVAILABLE NOW',
+    description: 'Pocket 4-track cassette-style DAW with native low-latency audio, full FX suite, and WAV export. Free to try; Pro unlock $3.33/mo or $14.99 Lifetime.',
+    status: 'V2.0 LIVE ON ANDROID',
     family: 'orpheus',
     actions: [
       {
