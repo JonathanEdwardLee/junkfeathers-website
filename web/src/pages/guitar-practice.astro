@@ -33,7 +33,10 @@ const modes = Object.keys(scales);
   <button id="play" class="deck-pad deck-pad--play" type="button" title="Start or stop practice (Space / P)">▶ Start</button>
   <div class="deck-bpm" aria-label="Quick tempo controls">
     <button type="button" class="deck-step" data-bpm-step="-1" aria-label="Decrease tempo by 1 BPM" title="Decrease BPM (↓, Shift for −5)">−</button>
-    <span class="deck-bpm-readout"><strong data-deck-bpm>80</strong><small>BPM</small></span>
+    <label class="deck-bpm-readout" title="Click to type BPM (30–300)">
+      <input type="number" inputmode="numeric" class="deck-bpm-input" data-deck-bpm min="30" max="300" value="80" aria-label="Tempo BPM" />
+      <small>BPM</small>
+    </label>
     <button type="button" class="deck-step" data-bpm-step="1" aria-label="Increase tempo by 1 BPM" title="Increase BPM (↑, Shift for +5)">+</button>
   </div>
   <button type="button" class="deck-pad" data-deck-tap title="Tap tempo (T)"><span>TAP</span><i class="deck-led" aria-hidden="true"></i></button>
@@ -41,29 +44,48 @@ const modes = Object.keys(scales);
   <button type="button" class="deck-pad" popovertarget="scale-map" title="Open Full Scale fretboard map (F)"><span>MAP</span><i class="deck-led" aria-hidden="true"></i></button>
 </div>
 
-<nav class="gdm-mode-rail" aria-label="GDM modules">
-  <button type="button" class="mode-tab mode-tab--all" data-focus-tab="Balanced" aria-pressed="true" title="Balanced view (0)"><span>ALL</span><i aria-hidden="true"></i></button>
-  {panels.map((panel, index) => (
-    <button type="button" class="mode-tab" data-focus-tab={panel} aria-pressed="false" title={`${panel} module (${index + 1})`}>
-      <span>{panel}</span>
-      <i aria-hidden="true"></i>
-    </button>
-  ))}
-</nav>
-
-<div id="rack" data-focus="Balanced" data-mobile-panel="Technique">
+<div id="rack" data-focus="Balanced">
 {panels.map(panel=><section data-panel={panel} aria-label={panel}>
 <header><h2>{panel}</h2><div>{panel === 'EXP' && <button id="open-lessons" class="panel-icon lesson-book-button" type="button" aria-haspopup="dialog" aria-label="Lesson books" title="Lesson books"><span aria-hidden="true"></span></button>}<button popovertarget={'controls-'+panel} class="panel-icon" title={panel+' settings'} aria-label={panel+' settings'}><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="m10 2-.6 2.5-2 .9-2.2-1.2-2 3.4 1.9 1.7-.2 2.2L3 13l1.5 3.7 2.5-.4 1.7 1.5.2 2.5 3.9.7 1.1-2.3 2.1-.6 2.1 1.4 2.5-3.1-1.6-1.9.4-2.2 2.2-1.2-1.1-3.8-2.5.1-1.5-1.6.1-2.5-3.8-1.1-1.4 2-1.4-.2ZM15.5 11.7a3.6 3.6 0 1 1-7.2 0 3.6 3.6 0 0 1 7.2 0Z"/></svg></button> {audioChannels[panel] && <div class="sound-control"><button class="sound-button panel-icon" type="button" popovertarget={'mix-'+panel} title={audioChannels[panel][1]+' volume and mute'} aria-label={audioChannels[panel][1]+' volume and mute'}><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3z"/><g fill="none" stroke="currentColor" stroke-width="2"><path class="sound-on" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="sound-off" d="m15 9 6 6m0-6-6 6"/></g></svg></button><div class="sound-pop" id={'mix-'+panel} popover="auto" aria-label={audioChannels[panel][1]+' controls'}><input type="range" aria-label={audioChannels[panel][1]+' volume'} id={audioChannels[panel][0]+'-level'} min="0" max="100" value="100"/><input type="checkbox" id={audioChannels[panel][0]} hidden checked={panel!=='Theory'}/><button type="button" data-mute-for={audioChannels[panel][0]} aria-pressed={panel==='Theory'}>Mute</button></div></div>} <button class="focus panel-icon" aria-pressed="false" title={'Enlarge '+panel} aria-label={'Enlarge '+panel}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path class="expand-mark" d="M4 10V4h6m4 0h6v6M4 14v6h6m10-6v6h-6"/><path class="restore-mark" d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></svg></button></div></header>
 {panel==='Timing' && <>
-<div class="display clock-face"><div class="gear-window" aria-hidden="true"><i></i></div><div class="clock-readout"><div class="clock-bpm"><strong id="tempo">80</strong> <small>BPM</small></div>
-<div id="pulses" aria-label="Pulse accents"></div><div id="poly-pulses" aria-hidden="true"></div></div><div class="gear-window" aria-hidden="true"><i></i></div></div>
-<div class="row"><label>Tempo<input id="bpm" type="number" min="30" max="300" value="80"/></label><label>Meter<select id="meter">{['4/4','3/4','6/8','5/4','7/8'].map(m=><option>{m}</option>)}</select></label><button id="tap">Tap tempo</button></div>
+<div class="display clock-face">
+  <div class="chronos-telemetry">
+    <span id="chronos-bar">BAR 01 · 1/4</span>
+    <span id="chronos-badges" aria-live="polite"></span>
+  </div>
+  <div class="gear-window" aria-hidden="true"><i></i></div>
+  <div class="clock-readout">
+    <div class="clock-bpm" title="Click to type BPM (30–300)">
+      <input id="tempo" type="number" inputmode="numeric" min="30" max="300" value="80" aria-label="Chronos BPM" />
+      <small>BPM</small>
+    </div>
+    <div id="pulses" aria-label="Pulse accents"></div>
+    <div id="poly-pulses" aria-hidden="true"></div>
+  </div>
+  <div class="gear-window" aria-hidden="true"><i></i></div>
+</div>
+
+<div class="chronos-strip">
+  <div class="chronos-slider-row">
+    <span class="chronos-slider-label">BPM</span>
+    <input id="bpm" type="range" min="30" max="300" value="80" aria-label="Tempo slider" />
+    <button id="tap" type="button">Tap</button>
+  </div>
+  <div class="meter-bank" role="group" aria-label="Time signature">
+    {['4/4','3/4','6/8','5/4','7/8','12/8'].map((m, i) => (
+      <button type="button" class="meter-btn" data-meter-btn={m} aria-pressed={i === 0 ? 'true' : 'false'}>{m}</button>
+    ))}
+  </div>
+  <select id="meter" hidden aria-label="Meter">{['4/4','3/4','6/8','5/4','7/8','12/8'].map(m=><option>{m}</option>)}</select>
+</div>
 
 <div id="controls-Timing" class="tray"><header><h3>Chronos settings</h3><button popovertarget="controls-Timing">Close</button></header><div class="controls">
-<label>Count-in<select id="count"><option value="0">Off</option><option value="4">4 pulses</option></select></label>
+<label>Count-in<select id="count"><option value="0">Off</option><option value="1">1 bar</option><option value="2">2 bars</option></select></label>
+<label>Subdivision<select id="subdivision"><option value="1">Off</option><option value="2">8ths</option><option value="3">Triplets</option><option value="4">16ths</option></select></label>
+<label>Gap click<select id="gap-click"><option value="off">Off</option><option value="3-1">3+1 bars</option><option value="2-1">2+1 bars</option><option value="1-1">1+1 bars</option><option value="2-2">2+2 bars</option><option value="4-1">4+1 bars</option></select></label>
 <label>Base sound<select id="base">{voices.map(v=><option>{v}</option>)}</select></label>
 <label>Accent sound<select id="accent">{voices.map(v=><option selected={v==='Cowbell'}>{v}</option>)}</select></label>
-<label>Groove (%)<input type="range" id="groove" min="0" max="66" value="0"/></label></div><fieldset class="poly-controls">
+<label class="groove-field"><span>Groove <output id="groove-value" for="groove">0%</output></span><input type="range" id="groove" min="0" max="66" value="0"/></label></div><fieldset class="poly-controls">
 <legend>Polyrhythm</legend>
 <input type="checkbox" id="poly-on" hidden />
 <button type="button" id="poly-power" class="machine-power" aria-label="Polyrhythm power" aria-pressed="false"><span aria-hidden="true"></span></button>
