@@ -1967,6 +1967,46 @@ body:has(.gdc) .main-navigation a {
 
 .gdc #lesson-library .lesson-book:hover { border-color: var(--gdm-fg); }
 .gdc #lesson-library .lesson-book strong { text-transform: uppercase; letter-spacing: 0.08em; }
+.gdc .lesson-book-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.gdc .lesson-book-count {
+  margin-left: auto;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gdm-mid);
+}
+.gdc .lesson-book-tagline {
+  color: var(--gdm-mid);
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+.gdc .lesson-chapter-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+.gdc .lesson-level {
+  padding: 0.1rem 0.35rem;
+  border: 1px solid var(--gdm-dim);
+  background: var(--gdm-bg);
+  color: var(--gdm-strong);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.gdc .lesson-meta {
+  display: block;
+  color: var(--gdm-strong);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  margin-top: 0.15rem;
+}
 .gdc #lesson-library progress { width: 100%; height: 7px; accent-color: var(--gdm-fg); }
 .gdc #lesson-list { padding-inline-start: 1.25rem; }
 .gdc #lesson-list li { margin-bottom: 0.6rem; display: list-item; }
@@ -1977,23 +2017,55 @@ body:has(.gdc) .main-navigation a {
 .gdc #journal { width: min(640px, 94vw); }
 
 .gdc #journal .journal-stats,
-.gdc #journal-neck {
+.gdc #journal-neck,
+.gdc #journal-shapes {
   display: grid;
   gap: 0.45rem;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   margin-block: 0.6rem;
+}
+
+.gdc #journal .journal-stats {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
 }
 
 .gdc #journal-neck { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
+.gdc #journal-shapes {
+  grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
+}
+
 .gdc #journal .journal-stats > div,
-.gdc #journal-neck > div {
+.gdc #journal-neck > div,
+.gdc #journal-shapes > div {
   display: grid;
   gap: 0.2rem;
   padding: 0.5rem;
   border: 1px solid var(--gdm-line);
   background: var(--gdm-surface);
   overflow-wrap: anywhere;
+}
+
+.gdc #journal-shapes .shape-stat strong {
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+}
+
+.gdc #journal-shapes .shape-stat span {
+  font-size: 0.72rem;
+  color: var(--gdm-strong);
+}
+
+.gdc #journal-shapes .shape-stat.is-neglected {
+  border-style: dashed;
+  border-color: var(--gdm-dim);
+  background: var(--gdm-bg);
+}
+
+.gdc #journal-shapes .shape-stat.is-neglected span {
+  color: var(--gdm-mid);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .gdc #journal .journal-panel {
@@ -2028,7 +2100,8 @@ body:has(.gdc) .main-navigation a {
 .gdc .scale-stat progress,
 .gdc .scale-stat small { grid-column: 1 / -1; }
 .gdc .scale-stat progress { width: 100%; height: 7px; accent-color: var(--gdm-fg); }
-.gdc #journal-neck meter { width: 100%; height: 0.6rem; }
+.gdc #journal-neck meter,
+.gdc #journal-shapes meter { width: 100%; height: 0.6rem; }
 .gdc #journal details { border-top: 1px solid var(--gdm-line); padding-block: 0.45rem; }
 .gdc #journal summary { cursor: pointer; }
 
