@@ -358,15 +358,25 @@ element("poly-power").onclick = () => input("poly-on").click();
 input("poly-on").addEventListener("change", syncPolyrhythm);
 input("poly-count").addEventListener("input", syncPolyrhythm);
 
+const gdcRoot = document.querySelector<HTMLElement>(".gdc")!;
 const rack = element("rack");
-const phonePortrait = matchMedia(
-  "(max-width: 700px) and (orientation: portrait)",
+const mobileDeck = matchMedia("(max-width: 899px)");
+const modeTabs = Array.from(
+  document.querySelectorAll<HTMLButtonElement>("[data-focus-tab]"),
 );
+let mobilePanel = "Technique";
+
 function focus(name: string) {
+  if (name !== "Balanced") mobilePanel = name;
+  const effectiveMobile = name === "Balanced" ? mobilePanel : name;
   rack.dataset.focus = name;
+  rack.dataset.mobilePanel = effectiveMobile;
+  const isMobile = mobileDeck.matches;
+
   rack.querySelectorAll<HTMLElement>("section").forEach((panel) => {
-    const active = panel.dataset.panel === name;
-    const compact = !active && name !== "Balanced";
+    const id = panel.dataset.panel!;
+    const active = isMobile ? id === effectiveMobile : id === name;
+    const compact = !isMobile && !active && name !== "Balanced";
     const timingRow = panel.querySelector<HTMLElement>(".row");
     const panelTray = panel.querySelector<HTMLElement>(".tray");
     if (timingRow && panelTray) {
@@ -374,26 +384,26 @@ function focus(name: string) {
       else panelTray.before(timingRow);
     }
     panel.classList.toggle("large", active);
-    panel.classList.toggle("compact", !active && name !== "Balanced");
+    panel.classList.toggle("compact", compact);
+    panel.classList.toggle("mobile-active", id === effectiveMobile);
     const tray = panel.querySelector<HTMLElement>(".tray");
     if (tray) {
       if (tray.matches(":popover-open")) tray.hidePopover();
-      if (
-        panel.dataset.panel === "EXP" ||
-        compact ||
-        (phonePortrait.matches && panel.dataset.panel === "Timing")
-      )
-        tray.setAttribute("popover", "auto");
+      if (id === "EXP" || compact) tray.setAttribute("popover", "auto");
       else tray.removeAttribute("popover");
     }
     const button = panel.querySelector<HTMLButtonElement>("button.focus")!;
-    button.setAttribute("aria-pressed", String(active));
-    button.title = (active ? "Restore " : "Enlarge ") + panel.dataset.panel;
-    button.setAttribute(
-      "aria-label",
-      (active ? "Restore " : "Enlarge ") + panel.dataset.panel,
-    );
+    button.setAttribute("aria-pressed", String(!isMobile && active));
+    button.title = (active ? "Restore " : "Enlarge ") + id;
+    button.setAttribute("aria-label", (active ? "Restore " : "Enlarge ") + id);
   });
+
+  const pressedTab = isMobile ? effectiveMobile : name;
+  modeTabs.forEach((tab) => {
+    tab.setAttribute("aria-pressed", String(tab.dataset.focusTab === pressedTab));
+  });
+  element("balance").setAttribute("aria-pressed", String(name === "Balanced"));
+
   try {
     if (sequence.length) drawTab(displayedNote, displayedBar);
     localStorage.setItem("gdc.layout", name);
@@ -405,17 +415,22 @@ rack.querySelectorAll<HTMLElement>("section").forEach((panel) => {
       panel.classList.contains("large") ? "Balanced" : panel.dataset.panel!,
     );
 });
+modeTabs.forEach((tab) => {
+  tab.onclick = () => focus(tab.dataset.focusTab!);
+});
 element("balance").onclick = () => focus("Balanced");
 try {
   const saved = localStorage.getItem("gdc.layout");
   if (saved && ["Timing", "Technique", "Theory", "EXP"].includes(saved))
     focus(saved);
-} catch {}
+  else focus("Balanced");
+} catch {
+  focus("Balanced");
+}
 
-phonePortrait.addEventListener("change", () =>
+mobileDeck.addEventListener("change", () =>
   focus(rack.dataset.focus || "Balanced"),
 );
-if (phonePortrait.matches) focus(rack.dataset.focus || "Balanced");
 
 let activeLesson: Lesson | undefined;
 const lessons = lessonBooks.flatMap((book) => book.lessons);
@@ -1074,8 +1089,11 @@ function playClickVoice(index: number, time: number, gain: number) {
   if (index === 5) tone("click-audio", time, 540, 0.06, "square", gain * 0.48);
 }
 function setTempo(value: number) {
-  input("bpm").value = String(Math.min(300, Math.max(30, value)));
-  write("tempo", input("bpm").value);
+  const clamped = String(Math.min(300, Math.max(30, value)));
+  input("bpm").value = clamped;
+  write("tempo", clamped);
+  const deckBpm = document.querySelector<HTMLElement>("[data-deck-bpm]");
+  if (deckBpm) deckBpm.textContent = clamped;
   rhythm();
 }
 function advanceRamp(repetitions: number) {
@@ -1208,6 +1226,7 @@ function stop(message = "Stopped") {
   loadHistory();
   updateTime();
   write("play", "▶ Start");
+  gdcRoot.classList.remove("is-running");
   write("status", message);
   element("tempo")
     .closest<HTMLElement>(".clock-face")!
@@ -1336,6 +1355,7 @@ async function toggle() {
       segments: [],
     };
     write("play", "■ Stop");
+    gdcRoot.classList.add("is-running");
     schedule();
     timer = window.setInterval(schedule, 25);
   } catch {
@@ -1347,13 +1367,27 @@ async function toggle() {
 }
 element("play").onclick = toggle;
 let taps: number[] = [];
-element("tap").onclick = () => {
+function handleTap() {
   const now = performance.now();
   if (now - (taps.at(-1) || 0) > 2200) taps = [];
   taps = [...taps.slice(-5), now];
-  if (taps.length > 1)
+  if (taps.length > 1) {
     setTempo(Math.round((60000 * (taps.length - 1)) / (now - taps[0])));
-};
+    savePreferences();
+  }
+}
+element("tap").onclick = handleTap;
+document.querySelectorAll<HTMLButtonElement>("[data-deck-tap]").forEach((btn) => {
+  btn.onclick = handleTap;
+});
+document.querySelectorAll<HTMLButtonElement>("[data-bpm-step]").forEach((btn) => {
+  btn.onclick = (event) => {
+    const base = Number(btn.dataset.bpmStep) || 0;
+    const step = event.shiftKey ? base * 5 : base;
+    setTempo(bounded("bpm") + step);
+    savePreferences();
+  };
+});
 input("bpm").onchange = () => setTempo(bounded("bpm"));
 select("theory-key").onchange = () => {
   select("key").value = select("theory-key").value;
@@ -1404,14 +1438,66 @@ for (const id of ["target", "loops", "increment"])
     input(id).value = String(bounded(id));
   };
 document.addEventListener("keydown", (event) => {
-  if (
-    event.code === "Space" &&
-    !event.repeat &&
-    (event.target === document.body ||
-      event.target === document.documentElement)
-  ) {
+  if (event.metaKey || event.ctrlKey || event.altKey) return;
+  if (document.querySelector("dialog[open]")) return;
+  const target = event.target instanceof HTMLElement ? event.target : null;
+  const inFormField = Boolean(
+    target?.closest("input, select, textarea, [contenteditable]"),
+  );
+  const inInteractive = Boolean(
+    target?.closest("button, a, summary, input, select, textarea, [contenteditable]"),
+  );
+
+  if (event.code === "Space" && !event.repeat && !inInteractive) {
     event.preventDefault();
     void toggle();
+    return;
+  }
+  if (inFormField) return;
+
+  if (event.code === "KeyP" && !event.repeat) {
+    event.preventDefault();
+    void toggle();
+  } else if (event.code === "ArrowUp" || event.code === "BracketRight") {
+    event.preventDefault();
+    setTempo(bounded("bpm") + (event.shiftKey ? 5 : 1));
+    savePreferences();
+  } else if (event.code === "ArrowDown" || event.code === "BracketLeft") {
+    event.preventDefault();
+    setTempo(bounded("bpm") - (event.shiftKey ? 5 : 1));
+    savePreferences();
+  } else if (event.code === "KeyT" && !event.repeat) {
+    event.preventDefault();
+    handleTap();
+  } else if (event.code === "KeyM" && !event.repeat) {
+    event.preventDefault();
+    input("click-audio").click();
+  } else if (event.code === "KeyG" && !event.repeat) {
+    event.preventDefault();
+    input("guide").click();
+  } else if (event.code === "KeyC" && !event.repeat) {
+    event.preventDefault();
+    input("chords").click();
+  } else if (event.code === "KeyF" && !event.repeat) {
+    event.preventDefault();
+    const map = element("scale-map");
+    if (fullScaleOpen()) map.hidePopover();
+    else map.showPopover();
+  } else if (event.code === "Digit0" && !event.repeat) {
+    event.preventDefault();
+    focus("Balanced");
+  } else if (event.code === "Digit1" && !event.repeat) {
+    event.preventDefault();
+    focus("Timing");
+  } else if (event.code === "Digit2" && !event.repeat) {
+    event.preventDefault();
+    focus("Technique");
+  } else if (event.code === "Digit3" && !event.repeat) {
+    event.preventDefault();
+    focus("Theory");
+  } else if (event.code === "Digit4" && !event.repeat) {
+    event.preventDefault();
+    focus("EXP");
   }
 });
 document.addEventListener("visibilitychange", () => {
@@ -1505,6 +1591,13 @@ document.querySelectorAll<HTMLButtonElement>("[data-mute-for]").forEach((button)
   button.onclick = () => channel.click();
   channel.addEventListener("change", syncMute);
   syncMute();
+});
+document.querySelectorAll<HTMLButtonElement>("[data-deck-click]").forEach((button) => {
+  const channel = input("click-audio");
+  const syncDeckClick = () => button.setAttribute("aria-pressed", String(channel.checked));
+  button.onclick = () => channel.click();
+  channel.addEventListener("change", syncDeckClick);
+  syncDeckClick();
 });
 syncPolyrhythm();
 arrange();
