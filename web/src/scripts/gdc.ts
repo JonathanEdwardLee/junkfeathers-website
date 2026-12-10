@@ -1,6 +1,14 @@
 import { lessonBooks, type Lesson } from "./gdc-lessons";
 import { getTuning, intervalLabel, keys, pitchClass, scales, scaleChords, spellNotes, type Scale } from "./gdc-scales";
 import { regions, makeExercise, type Pattern, type ShapeId } from "./gdc-exercises";
+import { attachTuner } from "./gdm-tuner";
+import {
+  drawShareCardFrame,
+  renderShareCardGif,
+  renderShareCardPng,
+  type ShareCardMode,
+  type ShareCardSnapshot,
+} from "./gdm-share-card";
 function element<T extends HTMLElement = HTMLElement>(id: string) {
   return document.getElementById(id) as T;
 }
@@ -80,6 +88,51 @@ function syncBarLoopUi() {
   if (clearBtn) {
     clearBtn.hidden = loopedBar === null;
     if (loopedBar !== null) clearBtn.textContent = "Unlock Bar " + (loopedBar + 1);
+  }
+}
+
+const BPM_MEMORY_KEY = "gdc.bpmMemory.v1";
+let bpmMemory: Record<string, number> = (() => {
+  try {
+    const raw = JSON.parse(localStorage.getItem(BPM_MEMORY_KEY) || "{}");
+    return raw && typeof raw === "object" ? raw : {};
+  } catch {
+    return {};
+  }
+})();
+
+function bpmMemoryKey() {
+  return `${keys[currentKeyPitch]}|${select("scale").value}|${select("shape").value}`;
+}
+
+function saveBpmMemory() {
+  try {
+    localStorage.setItem(BPM_MEMORY_KEY, JSON.stringify(bpmMemory));
+  } catch {}
+}
+
+function recordBpmMemory(bpm: number) {
+  const key = bpmMemoryKey();
+  const clamped = Math.min(300, Math.max(30, Math.round(bpm)));
+  if (bpmMemory[key] === clamped) return;
+  bpmMemory[key] = clamped;
+  saveBpmMemory();
+  syncBpmMemoryChip();
+}
+
+function syncBpmMemoryChip() {
+  const chip = element<HTMLButtonElement>("bpm-memory");
+  if (!chip) return;
+  const saved = bpmMemory[bpmMemoryKey()];
+  const current = bounded("bpm");
+  if (Number.isFinite(saved) && saved >= 30 && saved <= 300 && saved !== current) {
+    chip.hidden = false;
+    chip.textContent = "Last: " + saved + " BPM";
+    chip.dataset.bpm = String(saved);
+  } else {
+    chip.hidden = true;
+    chip.textContent = "";
+    delete chip.dataset.bpm;
   }
 }
 
@@ -253,6 +306,7 @@ function arrange() {
   drawTab(-1);
   showChords();
   rhythm();
+  syncBpmMemoryChip();
 }
 function drawScaleMap(title: string, key: number, scale: Scale, notes: string[]) {
   lastMapArgs = [title, key, scale, notes];
@@ -1134,6 +1188,9 @@ function chart(practiceAdvanced = false) {
 function updateTime(force = false) {
   if (session && context) {
     session.seconds = Math.max(0, context.currentTime - started);
+    if (running && session.seconds >= 10) {
+      recordBpmMemory(bounded("bpm"));
+    }
     if (force || session.seconds - storedAt >= 5) {
       try {
         localStorage.setItem(storageKey, JSON.stringify(session));
@@ -1535,6 +1592,7 @@ function setTempo(value: number) {
   if (deckBpm) deckBpm.value = clamped;
   rhythm();
   syncChronosBadges();
+  syncBpmMemoryChip();
 }
 
 function advanceRamp(repetitions: number) {
@@ -1945,9 +2003,77 @@ for (const id of [
     clearVisualQueue();
     pulse = 0;
     if (id === "meter") resetAccents();
+    if (id === "tuning") tuner.refreshStrings();
     arrange();
   };
 }
+const tuner = attachTuner(
+  element<HTMLDialogElement>("tuner-dialog"),
+  activeTuning,
+  auditionMidi,
+);
+function openTuner() {
+  if (running || starting) stop("Stopped for tuner");
+  tuner.open();
+}
+element("open-tuner").onclick = openTuner;
+
+function flashStatus(message: string, ms = 3200) {
+  goalMessageUntil = Date.now() + ms;
+  showStatus(message);
+  window.setTimeout(() => {
+    if (Date.now() >= goalMessageUntil) showStatus(latestStatus);
+  }, ms + 50);
+}
+
+element("bpm-memory").onclick = () => {
+  const saved = Number(element("bpm-memory").dataset.bpm);
+  if (!Number.isFinite(saved) || saved < 30 || saved > 300) return;
+  setTempo(saved);
+  savePreferences();
+  flashStatus("Recalled " + saved + " BPM");
+};
+
+function buildDrillUrl(): string {
+  const url = new URL(window.location.href);
+  url.search = "";
+  const p = url.searchParams;
+  p.set("key", select("key").value);
+  p.set("scale", select("scale").value);
+  p.set("shape", select("shape").value);
+  p.set("tuning", select("tuning").value);
+  p.set("region", select("position").value);
+  p.set("pattern", select("phrase").value);
+  p.set("dir", select("direction").value);
+  p.set("div", select("division").value);
+  p.set("bpm", String(bounded("bpm")));
+  p.set("meter", select("meter").value);
+  if (input("root-anchor").checked) p.set("root", "1");
+  if (input("show-picking").checked) p.set("pick", "1");
+  if (select("subdivision").value !== "1") p.set("sub", select("subdivision").value);
+  if (number("groove") > 0) p.set("groove", String(number("groove")));
+  if (select("gap-click").value !== "off") p.set("gap", select("gap-click").value);
+  if (input("chords").checked) p.set("chords", "1");
+  return url.toString();
+}
+
+async function copyDrillLink() {
+  const url = buildDrillUrl();
+  try {
+    window.history.replaceState(null, "", url);
+  } catch {}
+  let copied = false;
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(url);
+      copied = true;
+    }
+  } catch {}
+  flashStatus(copied ? "Drill link copied!" : "Drill URL ready in address bar");
+}
+element("share-drill").onclick = () => void copyDrillLink();
+element("menu-share-drill").onclick = () => void copyDrillLink();
+
 input("root-anchor").addEventListener("change", () => {
   clearVisualQueue();
   pulse = 0;
@@ -2030,6 +2156,9 @@ document.addEventListener("keydown", (event) => {
   } else if (event.code === "KeyT" && !event.repeat) {
     event.preventDefault();
     handleTap();
+  } else if (event.code === "KeyU" && !event.repeat) {
+    event.preventDefault();
+    openTuner();
   } else if (event.code === "KeyM" && !event.repeat) {
     event.preventDefault();
     input("click-audio").click();
@@ -2138,6 +2267,63 @@ try {
 } catch {
   storageOK = false;
 }
+function applyDrillParams(): boolean {
+  const params = new URLSearchParams(window.location.search);
+  const selectMap: [string, string][] = [
+    ["key", "key"],
+    ["scale", "scale"],
+    ["shape", "shape"],
+    ["tuning", "tuning"],
+    ["region", "position"],
+    ["pattern", "phrase"],
+    ["dir", "direction"],
+    ["div", "division"],
+    ["meter", "meter"],
+    ["sub", "subdivision"],
+    ["gap", "gap-click"],
+  ];
+  let matched = false;
+  for (const [param, fieldId] of selectMap) {
+    const raw = params.get(param);
+    if (raw === null) continue;
+    const field = select(fieldId);
+    if (Array.from(field.options).some((opt) => opt.value === raw)) {
+      field.value = raw;
+      matched = true;
+    }
+  }
+  const bpmRaw = params.get("bpm");
+  if (bpmRaw !== null && bpmRaw.trim() !== "" && Number.isFinite(Number(bpmRaw))) {
+    input("bpm").value = String(Math.min(300, Math.max(30, Math.round(Number(bpmRaw)))));
+    matched = true;
+  }
+  const grooveRaw = params.get("groove");
+  if (grooveRaw !== null && grooveRaw.trim() !== "" && Number.isFinite(Number(grooveRaw))) {
+    input("groove").value = String(Math.min(66, Math.max(0, Math.round(Number(grooveRaw)))));
+    matched = true;
+  }
+  const boolMap: [string, string][] = [
+    ["root", "root-anchor"],
+    ["pick", "show-picking"],
+    ["chords", "chords"],
+  ];
+  for (const [param, fieldId] of boolMap) {
+    const raw = params.get(param);
+    if (raw === "1" || raw === "true") {
+      input(fieldId).checked = true;
+      matched = true;
+    } else if (raw === "0" || raw === "false") {
+      input(fieldId).checked = false;
+      matched = true;
+    }
+  }
+  if (matched) {
+    activeLesson = undefined;
+    showLoadedLesson();
+  }
+  return matched;
+}
+const loadedSharedDrill = applyDrillParams();
 document.querySelector(".gdc")!.addEventListener("change", savePreferences);
 window.addEventListener("pagehide", savePreferences);
 setTempo(bounded("bpm"));
@@ -2168,6 +2354,219 @@ syncPolyrhythm();
 arrange();
 loadHistory();
 updateTime();
+if (loadedSharedDrill) write("status", "Shared drill loaded · Press Start");
+
+function levelForMinutes(minutes: number) {
+  return Math.max(1, scaleMilestones.filter((m) => minutes >= m).length);
+}
+
+function buildShareSnapshot(): ShareCardSnapshot {
+  updateTime();
+  const allSessions = session ? [...history, session] : [...history];
+  const totalSeconds = Math.floor(priorSeconds + (session?.seconds || 0));
+  const totalMinutes = Math.floor(totalSeconds / 60);
+  const totalExp = totalMinutes;
+  const overallLevel = levelForMinutes(totalExp);
+  const overallFloorExp = scaleMilestones[overallLevel - 1] ?? 0;
+  const overallNextExp =
+    scaleMilestones[overallLevel] ?? Math.max(overallFloorExp + 60, totalExp + 60);
+
+  const dayTotals = new Map<string, number>();
+  for (const entry of allSessions) {
+    dayTotals.set(entry.date, (dayTotals.get(entry.date) || 0) + entry.seconds);
+  }
+  const now = new Date();
+  const dateKey = (d: Date) =>
+    [
+      d.getFullYear(),
+      String(d.getMonth() + 1).padStart(2, "0"),
+      String(d.getDate()).padStart(2, "0"),
+    ].join("-");
+  const todayKey = dateKey(now);
+  const todaySeconds = dayTotals.get(todayKey) || 0;
+  const dailyGoalMinutes = number("daily-goal") || 15;
+  const dailyGoalSeconds = dailyGoalMinutes * 60;
+  const dailyComplete = todaySeconds >= dailyGoalSeconds;
+
+  const rawWeek = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6 + i);
+    const key = dateKey(d);
+    const label = d.toLocaleDateString(undefined, { weekday: "narrow" });
+    return { label, seconds: dayTotals.get(key) || 0 };
+  });
+  const maxBar = Math.max(dailyGoalSeconds, ...rawWeek.map((w) => w.seconds), 1);
+  const weekBars = rawWeek.map((w) => ({
+    label: w.label,
+    ratio: Math.min(1, w.seconds / maxBar),
+  }));
+
+  const scaleTimes = new Map(savedScaleTimes);
+  if (session) addScaleTimes(scaleTimes, session);
+
+  let fastestText = "—";
+  let fastestRate = 0;
+  for (const entry of allSessions) {
+    const segs = entry.segments || [];
+    segs.forEach(({ start, exercise: e }, idx) => {
+      const secs = Math.max(0, (segs[idx + 1]?.start ?? entry.seconds) - start);
+      const rate = e.bpm * e.notesPerPulse;
+      if (secs > 0 && e.scale && rate > fastestRate) {
+        fastestRate = rate;
+        fastestText = `${e.bpm} BPM · ${rate} n/m`;
+      }
+    });
+  }
+
+  const activeScaleName = keys[currentKeyPitch] + " " + select("scale").value;
+  const activeScaleSeconds = scaleTimes.get(activeScaleName) || 0;
+  const topEntry = [...scaleTimes].sort((a, b) => b[1] - a[1])[0];
+  const topScaleName = topEntry?.[0] ?? activeScaleName;
+  const topScaleSeconds = topEntry?.[1] ?? activeScaleSeconds;
+
+  return {
+    totalExp,
+    overallLevel,
+    overallNextExp,
+    overallFloorExp,
+    totalMinutes,
+    practiceDays: dayTotals.size,
+    todaySeconds,
+    dailyGoalMinutes,
+    dailyComplete,
+    fastestText,
+    topScaleName,
+    topScaleLevel: levelForMinutes(topScaleSeconds / 60),
+    topScaleSeconds,
+    activeScaleName,
+    activeScaleLevel: levelForMinutes(activeScaleSeconds / 60),
+    activeScaleSeconds,
+    weekBars,
+  };
+}
+
+const shareDialog = element<HTMLDialogElement>("share-exp-dialog");
+const shareCanvas = element<HTMLCanvasElement>("share-card-preview");
+const shareStatus = element("share-card-status");
+const shareNativeBtn = element<HTMLButtonElement>("share-native-btn");
+let shareMode: ShareCardMode = "overall";
+let shareSnapshot: ShareCardSnapshot | null = null;
+let sharePreviewTimer = 0;
+let sharePreviewFrame = 0;
+
+function stopSharePreview() {
+  if (sharePreviewTimer) {
+    window.clearInterval(sharePreviewTimer);
+    sharePreviewTimer = 0;
+  }
+}
+
+function drawSharePreview() {
+  if (!shareSnapshot) return;
+  const ctx = shareCanvas.getContext("2d");
+  if (!ctx) return;
+  drawShareCardFrame(ctx, shareCanvas.width, shareSnapshot, shareMode, sharePreviewFrame, 12);
+}
+
+function setShareMode(mode: ShareCardMode) {
+  shareMode = mode;
+  sharePreviewFrame = 0;
+  shareDialog.querySelectorAll<HTMLButtonElement>("[data-share-mode]").forEach((btn) => {
+    btn.setAttribute("aria-pressed", String(btn.dataset.shareMode === mode));
+  });
+  drawSharePreview();
+}
+
+function triggerBlobDownload(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+function openShareExpDialog(defaultMode?: ShareCardMode) {
+  const journalDialog = element<HTMLDialogElement>("journal");
+  if (journalDialog.open) journalDialog.close();
+  shareSnapshot = buildShareSnapshot();
+  const initialMode = defaultMode ?? (shareSnapshot.dailyComplete ? "daily" : "overall");
+  setShareMode(initialMode);
+  shareStatus.textContent = "1080×1080 crisp PNG or looping animated GIF for social media.";
+  shareNativeBtn.hidden = !(
+    typeof navigator.share === "function" && typeof navigator.canShare === "function"
+  );
+  stopSharePreview();
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    sharePreviewTimer = window.setInterval(() => {
+      sharePreviewFrame = (sharePreviewFrame + 1) % 12;
+      drawSharePreview();
+    }, 180);
+  }
+  shareDialog.showModal();
+}
+
+shareDialog.addEventListener("close", stopSharePreview);
+shareDialog.querySelectorAll<HTMLButtonElement>("[data-share-mode]").forEach((btn) => {
+  btn.onclick = () => setShareMode(btn.dataset.shareMode as ShareCardMode);
+});
+
+element("share-download-png").onclick = async () => {
+  if (!shareSnapshot) return;
+  shareStatus.textContent = "Rendering 1080×1080 PNG…";
+  try {
+    const blob = await renderShareCardPng(shareSnapshot, shareMode, 1080);
+    triggerBlobDownload(blob, `gdm-exp-${shareMode}.png`);
+    shareStatus.textContent = `Saved gdm-exp-${shareMode}.png (${Math.round(blob.size / 1024)} KB)`;
+  } catch {
+    shareStatus.textContent = "Could not export PNG in this browser.";
+  }
+};
+
+element("share-download-gif").onclick = () => {
+  if (!shareSnapshot) return;
+  const gifBtn = element<HTMLButtonElement>("share-download-gif");
+  gifBtn.disabled = true;
+  shareStatus.textContent = "Encoding animated GIF…";
+  window.setTimeout(() => {
+    try {
+      const blob = renderShareCardGif(shareSnapshot!, shareMode, 480, 12, 14);
+      triggerBlobDownload(blob, `gdm-exp-${shareMode}.gif`);
+      shareStatus.textContent = `Saved gdm-exp-${shareMode}.gif (${Math.round(blob.size / 1024)} KB)`;
+    } catch {
+      shareStatus.textContent = "Could not encode GIF in this browser.";
+    } finally {
+      gifBtn.disabled = false;
+    }
+  }, 24);
+};
+
+shareNativeBtn.onclick = async () => {
+  if (!shareSnapshot) return;
+  try {
+    const blob = await renderShareCardPng(shareSnapshot, shareMode, 1080);
+    const file = new File([blob], `gdm-exp-${shareMode}.png`, { type: "image/png" });
+    if (navigator.canShare?.({ files: [file] })) {
+      await navigator.share({
+        title: "Guitar Discipline Machine // GDM-01",
+        text: `LV ${shareSnapshot.overallLevel} · ${shareSnapshot.totalExp} EXP on Guitar Discipline Machine`,
+        files: [file],
+      });
+      shareStatus.textContent = "Shared!";
+    } else {
+      triggerBlobDownload(blob, `gdm-exp-${shareMode}.png`);
+      shareStatus.textContent = "Saved PNG (native file sharing not supported on this device).";
+    }
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") return;
+    shareStatus.textContent = "Share canceled or unavailable — use Download PNG/GIF.";
+  }
+};
+
+element("open-share-exp").onclick = () => openShareExpDialog();
+element("menu-share-exp").onclick = () => openShareExpDialog();
+element("journal-share-exp").onclick = () => openShareExpDialog();
 
 const accountPanel = document.querySelector<HTMLElement>(
   "[data-account-config]",
