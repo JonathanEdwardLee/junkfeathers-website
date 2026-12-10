@@ -1,6 +1,6 @@
 import { lessonBooks, type Lesson } from "./gdc-lessons";
 import { getTuning, intervalLabel, keys, pitchClass, scales, scaleChords, spellNotes, type Scale } from "./gdc-scales";
-import { regions, makeExercise, type Pattern, type ShapeId } from "./gdc-exercises";
+import { regions, shapes, makeExercise, type Pattern, type ShapeId } from "./gdc-exercises";
 import { attachTuner } from "./gdm-tuner";
 import {
   drawShareCardFrame,
@@ -665,34 +665,39 @@ function lessonMeter(label: string, seconds: number, target: number) {
   readout.textContent = duration(seconds) + " / " + duration(target);
   return [meter, readout];
 }
+const shapeLabels = new Map<string, string>(shapes.map((s) => [s.id, s.label]));
+
 function loadLesson(lesson: Lesson) {
   if (running || starting) return;
   activeLesson = lesson;
   select("key").value = String(keys.indexOf(lesson.key));
   select("scale").value = lesson.scale;
   select("position").value = lesson.region;
-  select("shape").value = "auto";
-  select("tuning").value = "standard";
-  input("root-anchor").checked = false;
-  select("meter").value = "4/4";
-  select("direction").value = "Up and down";
+  select("shape").value = lesson.shape ?? "auto";
+  select("tuning").value = lesson.tuning ?? "standard";
+  input("root-anchor").checked = Boolean(lesson.rootAnchor);
+  input("show-picking").checked = Boolean(lesson.showPicking);
+  select("meter").value = lesson.meter ?? "4/4";
+  select("direction").value = lesson.direction ?? "Up and down";
   select("phrase").value = lesson.pattern;
   select("division").value = String(lesson.pulses);
-  input("groove").value = "0";
-  select("subdivision").value = "1";
-  select("gap-click").value = "off";
+  input("groove").value = String(lesson.groove ?? 0);
+  select("subdivision").value = String(lesson.subdivision ?? 1);
+  select("gap-click").value = lesson.gapClick ?? "off";
   input("poly-on").checked = false;
   syncPolyrhythm();
   input("chords").checked = Boolean(lesson.backing);
   input("ramp").checked = false;
   syncRamp();
   select("preset").value = "custom";
-  lesson.backing?.forEach((degree, i) => select("chord" + i).value = String(degree));
+  lesson.backing?.forEach((degree, i) => (select("chord" + i).value = String(degree)));
   if (fullScaleOpen()) element("scale-map").hidePopover();
+  tuner.refreshStrings();
   setTempo(lesson.bpm);
   resetAccents();
   arrange();
   input("chords").dispatchEvent(new Event("change", { bubbles: true }));
+  savePreferences();
   lessonDialog.close();
   showLoadedLesson();
   write("status", lesson.title + " · Press Start");
@@ -712,29 +717,61 @@ function renderLessons() {
       const card = document.createElement("button");
       card.type = "button";
       card.className = "lesson-book";
+      const head = document.createElement("div");
+      head.className = "lesson-book-head";
       const cover = document.createElement("span");
       cover.className = "lesson-book-icon";
       cover.setAttribute("aria-hidden", "true");
       const name = document.createElement("strong");
       name.textContent = book.name;
+      const count = document.createElement("span");
+      count.className = "lesson-book-count";
+      count.textContent = book.lessons.length + " chapters";
+      head.append(cover, name, count);
+      const tagline = document.createElement("small");
+      tagline.className = "lesson-book-tagline";
+      tagline.textContent = book.tagline;
       const completed = book.lessons.reduce((sum, lesson) =>
         sum + Math.min(totals.get(lesson.id) ?? 0, lesson.minutes * 60), 0);
       const target = book.lessons.reduce((sum, lesson) => sum + lesson.minutes * 60, 0);
       const [meter, readout] = lessonMeter(book.name + " book progress", completed, target);
-      card.append(cover, name, meter, readout);
+      card.append(head, tagline, meter, readout);
       card.onclick = () => { selectedBook = index; renderLessons(); element("lesson-back").focus(); };
       return card;
     }));
     return;
   }
   const book = lessonBooks[selectedBook];
-  write("lesson-book-title", book.name);
+  write("lesson-book-title", book.name + " · " + book.lessons.length + " chapters");
   element("lesson-list").replaceChildren(...book.lessons.map((lesson) => {
     const item = document.createElement("li");
+    const headingRow = document.createElement("div");
+    headingRow.className = "lesson-chapter-head";
     const heading = document.createElement("h4");
     heading.textContent = lesson.title;
+    headingRow.append(heading);
+    if (lesson.level) {
+      const badge = document.createElement("span");
+      badge.className = "lesson-level";
+      badge.textContent = lesson.level;
+      headingRow.append(badge);
+    }
     const settings = document.createElement("small");
-    settings.textContent = [lesson.key + " " + lesson.scale, lesson.bpm + " BPM"].join(" · ");
+    settings.className = "lesson-meta";
+    settings.textContent = [
+      lesson.key + " " + lesson.scale,
+      lesson.shape && lesson.shape !== "auto" ? shapeLabels.get(lesson.shape) : "",
+      lesson.tuning && lesson.tuning !== "standard" ? getTuning(lesson.tuning).label : "",
+      lesson.meter && lesson.meter !== "4/4" ? lesson.meter : "",
+      lesson.bpm + " BPM",
+      lesson.groove ? "Groove " + lesson.groove + "%" : "",
+      lesson.gapClick && lesson.gapClick !== "off"
+        ? "Gap " + lesson.gapClick.replace("-", "+")
+        : "",
+      lesson.rootAnchor ? "Root-to-root" : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
     const cue = document.createElement("p");
     cue.textContent = lesson.cue;
     const transfer = document.createElement("p");
@@ -745,7 +782,7 @@ function renderLessons() {
     button.textContent = button.disabled ? "Stop practice to load" : "Load lesson";
     button.setAttribute("aria-label", button.textContent + " · " + lesson.title);
     button.onclick = () => loadLesson(lesson);
-    item.append(heading, settings, cue, transfer,
+    item.append(headingRow, settings, cue, transfer,
       ...lessonMeter(lesson.title + " progress", totals.get(lesson.id) ?? 0, lesson.minutes * 60), button);
     return item;
   }));
@@ -771,6 +808,14 @@ type Exercise = {
   lesson?: string;
   scale: string;
   region: string;
+  shape?: ShapeId;
+  tuning?: string;
+  fretRange?: [number, number];
+  rootAnchor?: boolean;
+  subdivision?: number;
+  groove?: number;
+  gapClick?: string;
+  loopedBar?: number;
   lastFret: number;
   pattern: string;
   direction: string;
@@ -786,20 +831,81 @@ type Session = {
   segments?: Segment[];
   began?: string;
 };
+
+function sequenceFretRange(): [number, number] | undefined {
+  let min = Infinity;
+  let max = -Infinity;
+  for (const n of sequence) {
+    if (!n) continue;
+    if (n.fret < min) min = n.fret;
+    if (n.fret > max) max = n.fret;
+  }
+  return Number.isFinite(min) ? [min, max] : undefined;
+}
+
+function neckZonesForRange(minFret: number, maxFret: number): number[] {
+  const zones: number[] = [];
+  if (minFret <= 7) zones.push(0);
+  if (maxFret >= 8 && minFret <= 14) zones.push(1);
+  if (maxFret >= 15) zones.push(2);
+  return zones.length ? zones : [0];
+}
+
+function regionLabelForFrets(minFret: number, maxFret: number): string {
+  const zones = neckZonesForRange(minFret, maxFret);
+  if (zones.length === 3) return "Full neck";
+  if (zones.length === 2) {
+    return zones[0] === 0 && zones[1] === 1
+      ? "Upper + middle"
+      : zones[0] === 1 && zones[1] === 2
+        ? "Middle + lower"
+        : "Full neck";
+  }
+  return zones[0] === 0 ? "Upper" : zones[0] === 1 ? "Middle" : "Lower";
+}
+
 function exerciseSettings(): Exercise {
   const freeform = fullScaleOpen();
   const lesson = activeLesson;
-  const matchesLesson = lesson &&
+  const currentShape = (select("shape").value || "auto") as ShapeId;
+  const currentTuningId = select("tuning").value || "standard";
+  const lastFret = number("last-fret");
+  const fretRange: [number, number] | undefined = freeform
+    ? [0, lastFret]
+    : sequenceFretRange();
+  const regionLabel = freeform
+    ? "Full neck"
+    : currentShape !== "auto" && fretRange
+      ? regionLabelForFrets(fretRange[0], fretRange[1])
+      : select("position").selectedOptions[0].text;
+  const sub = number("subdivision");
+  const groove = number("groove");
+  const gap = select("gap-click").value;
+  const matchesLesson =
+    lesson &&
     pitchClass(select("key").selectedOptions[0].text) === pitchClass(lesson.key) &&
-    select("scale").value === lesson.scale && select("meter").value === "4/4" &&
-    (freeform || (select("position").value === lesson.region &&
-      select("phrase").value === lesson.pattern && select("direction").value === "Up and down" &&
-      number("division") === lesson.pulses));
+    select("scale").value === lesson.scale &&
+    select("meter").value === (lesson.meter ?? "4/4") &&
+    currentTuningId === (lesson.tuning ?? "standard") &&
+    (freeform ||
+      (currentShape === (lesson.shape ?? "auto") &&
+        (currentShape.startsWith("box") || select("position").value === lesson.region) &&
+        select("phrase").value === lesson.pattern &&
+        select("direction").value === (lesson.direction ?? "Up and down") &&
+        number("division") === lesson.pulses));
   return {
     ...(matchesLesson ? { lesson: lesson.id } : {}),
     scale: keys[pitchClass(select("key").selectedOptions[0].text)] + " " + select("scale").value,
-    region: freeform ? "Full neck" : select("position").selectedOptions[0].text,
-    lastFret: number("last-fret"),
+    region: regionLabel,
+    ...(freeform ? {} : { shape: currentShape }),
+    tuning: currentTuningId,
+    ...(fretRange ? { fretRange } : {}),
+    ...(input("root-anchor").checked && !freeform ? { rootAnchor: true } : {}),
+    ...(sub > 1 ? { subdivision: sub } : {}),
+    ...(groove > 0 ? { groove } : {}),
+    ...(gap !== "off" ? { gapClick: gap } : {}),
+    ...(!freeform && loopedBar !== null ? { loopedBar } : {}),
+    lastFret,
     pattern: freeform ? "Freeform" : select("phrase").disabled ? "Scale steps" : select("phrase").value,
     direction: freeform ? "" : select("direction").value,
     bpm: bounded("bpm"),
@@ -860,6 +966,8 @@ element("open-journal").onclick = () => {
   updateTime();
   journalScaleTimes.clear();
   const meters = new Map<string, number>();
+  const tuningTimes = new Map<string, number>();
+  const shapeTimes = new Map<string, number>();
   const neckAreas = ["Upper", "Middle", "Lower"];
   const neckTimes = [0, 0, 0];
   let fastest: Exercise | undefined;
@@ -896,27 +1004,55 @@ element("open-journal").onclick = () => {
       if (seconds > 0) {
         if (e.scale) journalScaleTimes.set(e.scale, (journalScaleTimes.get(e.scale) || 0) + seconds);
         if (e.meter) meters.set(e.meter, (meters.get(e.meter) || 0) + seconds);
+        const tuningId = e.tuning || "standard";
+        tuningTimes.set(tuningId, (tuningTimes.get(tuningId) || 0) + seconds);
+        if (e.pattern !== "Freeform") {
+          const shapeId = e.shape || "auto";
+          shapeTimes.set(shapeId, (shapeTimes.get(shapeId) || 0) + seconds);
+        }
         const rate = e.bpm * e.notesPerPulse;
         if (e.scale && rate > fastestRate) {
           fastestRate = rate;
           fastest = e;
         }
-        const region = (e.region || "").toLowerCase();
-        const areas = neckAreas.map((area, index) => region.startsWith("full neck") ||
-          region.includes(area.toLowerCase()) ? index : -1).filter((index) => index >= 0);
+        let areas: number[];
+        if (Array.isArray(e.fretRange) && e.fretRange.length === 2) {
+          areas = neckZonesForRange(e.fretRange[0], e.fretRange[1]);
+        } else {
+          const region = (e.region || "").toLowerCase();
+          areas = neckAreas
+            .map((area, index) =>
+              region.startsWith("full neck") || region.includes(area.toLowerCase())
+                ? index
+                : -1,
+            )
+            .filter((index) => index >= 0);
+        }
         for (const area of areas) neckTimes[area] += seconds / areas.length;
       }
       const line = document.createElement("p");
+      const shapeText = e.shape ? shapeLabels.get(e.shape) : "";
+      const tuningText = e.tuning && e.tuning !== "standard" ? getTuning(e.tuning).label : "";
+      const fretText =
+        Array.isArray(e.fretRange) && e.fretRange.length === 2 && e.pattern !== "Freeform"
+          ? `frets ${e.fretRange[0]}–${e.fretRange[1]}`
+          : "";
       line.textContent = [
         duration(seconds),
         e.scale,
         lessons.find((lesson) => lesson.id === e.lesson)?.title,
+        shapeText,
+        tuningText,
         e.region,
-        "neck limit " + e.lastFret,
+        fretText || "neck limit " + e.lastFret,
         e.pattern,
         e.direction,
+        e.rootAnchor ? "Root-to-root" : "",
+        e.loopedBar !== undefined ? "Loop Bar " + (e.loopedBar + 1) : "",
         e.bpm + " BPM",
         e.meter,
+        e.groove ? "Groove " + e.groove + "%" : "",
+        e.gapClick ? "Gap " + e.gapClick.replace("-", "+") : "",
         e.notesPerPulse ? e.notesPerPulse + " notes/pulse" : "",
         e.notesPerBar ? e.notesPerBar + " notes/bar" : "",
       ].filter(Boolean).join(" · ");
@@ -930,6 +1066,11 @@ element("open-journal").onclick = () => {
   const topMeter = [...meters].sort((a, b) => b[1] - a[1])[0];
   write("journal-meter", topMeter ? topMeter[0] + " · " + duration(topMeter[1]) : "—");
   write("journal-speed", fastest ? fastest.scale + " · " + fastestRate + " notes/min" : "—");
+  const topTuning = [...tuningTimes].sort((a, b) => b[1] - a[1])[0];
+  write(
+    "journal-tuning",
+    topTuning ? getTuning(topTuning[0]).label + " · " + duration(topTuning[1]) : "—",
+  );
   const neck = element("journal-neck");
   neck.replaceChildren();
   const neckTotal = neckTimes.reduce((sum, value) => sum + value, 0);
@@ -948,6 +1089,26 @@ element("open-journal").onclick = () => {
     area.append(label, share, meter);
     neck.append(area);
   });
+  const shapeBox = element("journal-shapes");
+  shapeBox.replaceChildren();
+  const shapeTotal = [...shapeTimes.values()].reduce((sum, v) => sum + v, 0);
+  shapes.forEach(({ id, label }) => {
+    const secs = shapeTimes.get(id) || 0;
+    const pct = shapeTotal ? (100 * secs) / shapeTotal : 0;
+    const cell = document.createElement("div");
+    cell.className = secs > 0 ? "shape-stat" : "shape-stat is-neglected";
+    const name = document.createElement("strong");
+    name.textContent = label;
+    const val = document.createElement("span");
+    val.textContent = secs > 0 ? duration(secs) : "Unpracticed";
+    const meter = document.createElement("meter");
+    meter.max = 100;
+    meter.value = pct;
+    meter.setAttribute("aria-label", label + " practice share");
+    meter.hidden = !shapeTotal;
+    cell.append(name, val, meter);
+    shapeBox.append(cell);
+  });
   element<HTMLDialogElement>("journal").showModal();
 };
 let session: Session | null = null;
@@ -959,12 +1120,22 @@ let storedAt = 0;
 let priorSeconds = 0;
 let history: Session[] = [];
 const savedScaleTimes = new Map<string, number>();
+const savedShapeTimes = new Map<string, number>();
 function addScaleTimes(totals: Map<string, number>, entry: Session) {
   const segments = entry.segments || [];
   segments.forEach((segment, i) => {
     const seconds = (segments[i + 1]?.start ?? entry.seconds) - segment.start;
     const scale = segment.exercise.scale;
     if (seconds > 0) totals.set(scale, (totals.get(scale) || 0) + seconds);
+  });
+}
+function addShapeTimes(totals: Map<string, number>, entry: Session) {
+  const segments = entry.segments || [];
+  segments.forEach((segment, i) => {
+    const seconds = (segments[i + 1]?.start ?? entry.seconds) - segment.start;
+    if (seconds <= 0 || segment.exercise.pattern === "Freeform") return;
+    const shapeId = segment.exercise.shape || "auto";
+    totals.set(shapeId, (totals.get(shapeId) || 0) + seconds);
   });
 }
 let storageOK = true;
@@ -995,7 +1166,11 @@ function loadHistory() {
     storageOK = false;
   }
   savedScaleTimes.clear();
-  for (const entry of history) addScaleTimes(savedScaleTimes, entry);
+  savedShapeTimes.clear();
+  for (const entry of history) {
+    addScaleTimes(savedScaleTimes, entry);
+    addShapeTimes(savedShapeTimes, entry);
+  }
   priorSeconds = history.reduce((sum, s) => sum + s.seconds, 0);
   displaySecond = -1;
 }
@@ -1106,12 +1281,14 @@ function chart(practiceAdvanced = false) {
       : "of " + number("daily-goal") + " min",
   );
   const chartArea = element("history");
-  const showScales = select("exp-chart").value === "scales";
+  const showScales = range === "scales";
+  const showShapes = range === "shapes";
+  const showRankBars = showScales || showShapes;
   chartArea.dataset.period = range;
-  chartArea.classList.toggle("scale-bars", showScales);
+  chartArea.classList.toggle("scale-bars", showRankBars);
   chartArea.classList.toggle(
     "empty-week",
-    !showScales && week.every((day) => day.seconds === 0),
+    !showRankBars && week.every((day) => day.seconds === 0),
   );
   if (showScales) {
     const times = new Map(savedScaleTimes);
@@ -1130,6 +1307,26 @@ function chart(practiceAdvanced = false) {
     }
     if (!top.length)
       chartArea.textContent = "Play a scale to see its time here.";
+    return;
+  }
+  if (showShapes) {
+    const times = new Map(savedShapeTimes);
+    if (session) addShapeTimes(times, session);
+    const practicedCount = [...times.values()].filter((v) => v > 0).length;
+    const top = [...times].sort((a, b) => b[1] - a[1]).slice(0, 3);
+    write("week-summary", `Scale shapes · ${practicedCount}/${shapes.length} practiced`);
+    chartArea.replaceChildren();
+    for (const [id, seconds] of top) {
+      const row = document.createElement("div");
+      const label = document.createElement("span");
+      label.textContent = (shapeLabels.get(id) ?? id) + " · " + duration(seconds);
+      const bar = document.createElement("i");
+      bar.style.width = (100 * seconds) / top[0][1] + "%";
+      row.append(label, bar);
+      chartArea.append(row);
+    }
+    if (!top.length)
+      chartArea.textContent = "Practice a box or 3NPS shape to track coverage.";
     return;
   }
   write(
