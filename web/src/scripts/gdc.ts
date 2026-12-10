@@ -258,7 +258,6 @@ function arrange() {
   const high = Math.min(region.high, lastFret);
   const currentShape = select("shape").value as ShapeId;
   const currentTuning = activeTuning();
-  select("phrase").disabled = select("direction").value === "JunkBlock";
   sequence = makeExercise(
     key,
     degrees,
@@ -684,17 +683,22 @@ function loadLesson(lesson: Lesson) {
   input("groove").value = String(lesson.groove ?? 0);
   select("subdivision").value = String(lesson.subdivision ?? 1);
   select("gap-click").value = lesson.gapClick ?? "off";
-  input("poly-on").checked = false;
-  syncPolyrhythm();
+  input("poly-on").checked = Boolean(lesson.polyCount);
+  if (lesson.polyCount) input("poly-count").value = String(lesson.polyCount);
   input("chords").checked = Boolean(lesson.backing);
-  input("ramp").checked = false;
-  syncRamp();
+  const useRamp = Boolean(lesson.rampStep && lesson.rampTarget);
+  input("ramp").checked = useRamp;
+  if (lesson.rampStep) input("increment").value = String(lesson.rampStep);
+  if (lesson.rampTarget) input("target").value = String(lesson.rampTarget);
+  if (lesson.rampLoops) input("loops").value = String(lesson.rampLoops);
   select("preset").value = "custom";
   lesson.backing?.forEach((degree, i) => (select("chord" + i).value = String(degree)));
   if (fullScaleOpen()) element("scale-map").hidePopover();
   tuner.refreshStrings();
   setTempo(lesson.bpm);
   resetAccents();
+  syncPolyrhythm();
+  syncRamp();
   arrange();
   input("chords").dispatchEvent(new Event("change", { bubbles: true }));
   savePreferences();
@@ -768,6 +772,8 @@ function renderLessons() {
       lesson.gapClick && lesson.gapClick !== "off"
         ? "Gap " + lesson.gapClick.replace("-", "+")
         : "",
+      lesson.polyCount ? `Poly ${lesson.polyCount}:${(accents[lesson.meter ?? "4/4"] ?? accents["4/4"]).length}` : "",
+      lesson.rampTarget ? `Ramp →${lesson.rampTarget}` : "",
       lesson.rootAnchor ? "Root-to-root" : "",
     ]
       .filter(Boolean)
@@ -2053,6 +2059,9 @@ shortcutMenu.addEventListener("keydown", (event) => {
   shortcutMenu.querySelector("summary")?.focus();
 });
 element("menu-support").addEventListener("click", () => void showPracticeWelcome(true));
+element("menu-beta-test").addEventListener("click", () => {
+  document.dispatchEvent(new CustomEvent("jf:open-beta-tester"));
+});
 
 async function toggle() {
   if (running) {
@@ -2432,7 +2441,13 @@ function savePreferences() {
 }
 try {
   const values = JSON.parse(localStorage.getItem("gdc.settings.v1") || "{}");
-  if (values.direction === "Junk 01" || values.direction === "Junk 02") values.direction = "JunkBlock";
+  if (
+    values.direction === "JunkBlock" ||
+    values.direction === "Junk 01" ||
+    values.direction === "Junk 02"
+  ) {
+    values.direction = "Up and down";
+  }
   if (values.count === "4") values.count = "1";
   activeLesson = lessons.find((lesson) => lesson.id === values.lesson);
   showLoadedLesson();
@@ -2690,7 +2705,7 @@ function openShareExpDialog(defaultMode?: ShareCardMode) {
   shareSnapshot = buildShareSnapshot();
   const initialMode = defaultMode ?? (shareSnapshot.dailyComplete ? "daily" : "overall");
   setShareMode(initialMode);
-  shareStatus.textContent = "1080×1080 crisp PNG or looping animated GIF for social media.";
+  shareStatus.textContent = "PNG (1080×1080) works best on Facebook & Instagram · GIF loops on Reddit, Discord & X.";
   shareNativeBtn.hidden = !(
     typeof navigator.share === "function" && typeof navigator.canShare === "function"
   );

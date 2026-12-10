@@ -253,24 +253,6 @@ export function makeExercise(
   lastFret = 24,
   rootAnchor = false,
 ): Note[] {
-  if (direction === "JunkBlock") {
-    const firstFret = Math.max(1, low);
-    const lastStart = Math.max(firstFret, high - 4);
-    const windows = Array.from({ length: lastStart - firstFret + 1 }, (_, i) => firstFret + i);
-    const result: Note[] = [];
-    for (const start of [...windows, ...windows.slice(1, -1).reverse()]) {
-      const climb: Note[] = [];
-      for (const [string, open] of tuningMidi.entries()) {
-        for (let fret = start; fret <= Math.min(start + 4, high); fret++) {
-          const midi = open + fret;
-          if (isInScale(midi, key, degrees)) climb.push({ string, fret, midi });
-        }
-      }
-      result.push(...climb, ...climb.slice(0, -1).reverse());
-    }
-    return result;
-  }
-
   let ascending: Note[];
   if (shape === "3nps") {
     ascending = build3Nps(key, degrees, low, high, tuningMidi, lastFret);

@@ -73,6 +73,20 @@ const subscribeBetaMode = import.meta.env.PUBLIC_REACH_BETA_MODE !== 'false';
       </button>
 
       <button
+        class="communication-channel communication-channel--active"
+        type="button"
+        aria-expanded="false"
+        aria-controls="contact-channel-panel"
+        data-beta-channel-toggle
+      >
+        <span class="channel-indicator" aria-hidden="true"></span>
+        <span class="channel-copy">
+          <strong>BETA TEST NEXT APP</strong>
+          <small>PLAY STORE TESTERS</small>
+        </span>
+      </button>
+
+      <button
         class:list={[
           'communication-channel',
           subscribeBetaMode ? 'communication-channel--active' : 'communication-channel--inactive',
@@ -135,6 +149,7 @@ const subscribeBetaMode = import.meta.env.PUBLIC_REACH_BETA_MODE !== 'false';
     const frequency = shell.querySelector<HTMLOutputElement>('[data-frequency-output]');
     const controlLights = Array.from(shell.querySelectorAll<HTMLElement>('[data-control-light]'));
     const contactToggle = shell.querySelector<HTMLButtonElement>('[data-contact-channel-toggle]');
+    const betaToggle = shell.querySelector<HTMLButtonElement>('[data-beta-channel-toggle]');
     const contactPanel = shell.querySelector<HTMLElement>('[data-contact-form-root]');
     const subscribeToggle = shell.querySelector<HTMLButtonElement>('[data-subscribe-channel-toggle]');
     const subscribePanel = shell.querySelector<HTMLElement>('[data-subscribe-form-root]');
@@ -152,16 +167,37 @@ const subscribeBetaMode = import.meta.env.PUBLIC_REACH_BETA_MODE !== 'false';
       });
     };
 
-    tuner.addEventListener('input', updateTuner);
-
-    toggle.addEventListener('click', () => {
-      const open = toggle.getAttribute('aria-expanded') !== 'true';
+    const setChannelsOpen = (open: boolean) => {
       toggle.setAttribute('aria-expanded', String(open));
       panel.hidden = !open;
       shell.classList.toggle('is-open', open);
       label.textContent = open ? 'CLOSE CHANNELS' : 'OPEN CHANNELS';
       status.textContent = open ? 'CHANNELS OPEN' : 'STANDBY';
       updateTuner();
+    };
+
+    const openBetaTesterFlow = (scrollIntoView = false) => {
+      if (!contactPanel) return;
+      if (toggle.getAttribute('aria-expanded') !== 'true') {
+        setChannelsOpen(true);
+      }
+      contactPanel.hidden = false;
+      contactToggle?.setAttribute('aria-expanded', 'true');
+      betaToggle?.setAttribute('aria-expanded', 'true');
+      subscribeToggle?.setAttribute('aria-expanded', 'false');
+      if (subscribePanel) subscribePanel.hidden = true;
+      status.textContent = 'BETA TESTER READY';
+      document.dispatchEvent(new CustomEvent('jf:beta-tester-prefill'));
+      if (scrollIntoView) {
+        shell.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    };
+
+    tuner.addEventListener('input', updateTuner);
+
+    toggle.addEventListener('click', () => {
+      const open = toggle.getAttribute('aria-expanded') !== 'true';
+      setChannelsOpen(open);
 
       if (open) {
         document.dispatchEvent(new CustomEvent('jf:analytics-intent', {
@@ -175,6 +211,7 @@ const subscribeBetaMode = import.meta.env.PUBLIC_REACH_BETA_MODE !== 'false';
 
       const contactOpen = contactToggle.getAttribute('aria-expanded') !== 'true';
       contactToggle.setAttribute('aria-expanded', String(contactOpen));
+      betaToggle?.setAttribute('aria-expanded', 'false');
       contactPanel.hidden = !contactOpen;
       status.textContent = contactOpen ? 'CONTACT READY' : 'CHANNELS OPEN';
 
@@ -183,6 +220,10 @@ const subscribeBetaMode = import.meta.env.PUBLIC_REACH_BETA_MODE !== 'false';
         if (subscribePanel) subscribePanel.hidden = true;
         document.dispatchEvent(new CustomEvent('jf:contact-open'));
       }
+    });
+
+    betaToggle?.addEventListener('click', () => {
+      openBetaTesterFlow(false);
     });
 
     subscribeToggle?.addEventListener('click', () => {
@@ -195,9 +236,14 @@ const subscribeBetaMode = import.meta.env.PUBLIC_REACH_BETA_MODE !== 'false';
 
       if (subscribeOpen) {
         contactToggle?.setAttribute('aria-expanded', 'false');
+        betaToggle?.setAttribute('aria-expanded', 'false');
         if (contactPanel) contactPanel.hidden = true;
         document.dispatchEvent(new CustomEvent('jf:subscribe-open'));
       }
+    });
+
+    document.addEventListener('jf:open-beta-tester', () => {
+      openBetaTesterFlow(true);
     });
   });
 </script>
@@ -607,7 +653,7 @@ const subscribeBetaMode = import.meta.env.PUBLIC_REACH_BETA_MODE !== 'false';
     }
 
     .channel-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .channel-toggle {
