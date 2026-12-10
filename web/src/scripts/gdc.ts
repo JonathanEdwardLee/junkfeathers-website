@@ -48,6 +48,7 @@ const accents: Record<string, number[]> = {
   "6/8": [2, 1, 1, 3, 1, 1],
   "5/4": [2, 1, 1, 3, 1],
   "7/8": [2, 1, 3, 1, 3, 1, 1],
+  "12/8": [2, 1, 1, 3, 1, 1, 3, 1, 1, 3, 1, 1],
 };
 const states = ["Mute", "Base", "Accent", "Secondary"];
 let pattern: number[] = [];
@@ -311,8 +312,33 @@ function drawTab(active: number, bar = 0) {
     )
     .forEach((node) => node.classList.add("current"));
 }
+function syncMeterButtons() {
+  const current = select("meter").value;
+  document.querySelectorAll<HTMLButtonElement>("[data-meter-btn]").forEach((btn) => {
+    btn.setAttribute("aria-pressed", String(btn.dataset.meterBtn === current));
+  });
+}
+function syncChronosBadges() {
+  const groove = number("groove");
+  write("groove-value", groove + "%");
+  const badges: string[] = [];
+  const sub = number("subdivision");
+  if (sub === 2) badges.push("SUB 1/8");
+  else if (sub === 3) badges.push("SUB 1/3");
+  else if (sub === 4) badges.push("SUB 1/16");
+  if (groove > 0) badges.push("SWING " + groove + "%");
+  const gap = select("gap-click").value;
+  if (gap !== "off") badges.push("GAP " + gap.replace("-", "+"));
+  if (input("poly-on").checked)
+    badges.push("POLY " + bounded("poly-count") + ":" + (pattern.length || 4));
+  if (input("ramp").checked)
+    badges.push("RAMP →" + bounded("target"));
+  write("chronos-badges", badges.join(" · "));
+}
 function resetAccents() {
-  pattern = [...accents[select("meter").value]];
+  pattern = [...(accents[select("meter").value] ?? accents["4/4"])];
+  syncMeterButtons();
+  write("chronos-bar", "BAR 01 · 1/" + pattern.length);
   const group = element("pulses");
   group.replaceChildren();
   pattern.forEach((_, i) => {
@@ -332,6 +358,7 @@ function resetAccents() {
     button.style.setProperty("--pulse-offset", (i - (pattern.length - 1) / 2) * 18 + "px");
     group.append(button);
   });
+  syncChronosBadges();
 }
 function placePulse(node: HTMLElement, index: number, count: number, radius: number) {
   const angle = 2 * Math.PI * index / count - Math.PI / 2;
@@ -347,6 +374,7 @@ function syncPolyrhythm() {
   input("poly-count").disabled = !enabled;
   write("poly-value", String(count));
   ring.replaceChildren();
+  syncChronosBadges();
   if (!enabled) return;
   for (let i = 0; i < count; i++) {
     const dot = document.createElement("i");
@@ -360,48 +388,38 @@ input("poly-count").addEventListener("input", syncPolyrhythm);
 
 const gdcRoot = document.querySelector<HTMLElement>(".gdc")!;
 const rack = element("rack");
-const mobileDeck = matchMedia("(max-width: 899px)");
-const modeTabs = Array.from(
-  document.querySelectorAll<HTMLButtonElement>("[data-focus-tab]"),
-);
-let mobilePanel = "Technique";
+const compactViewport = matchMedia("(max-width: 760px)");
 
 function focus(name: string) {
-  if (name !== "Balanced") mobilePanel = name;
-  const effectiveMobile = name === "Balanced" ? mobilePanel : name;
   rack.dataset.focus = name;
-  rack.dataset.mobilePanel = effectiveMobile;
-  const isMobile = mobileDeck.matches;
+  const narrow = compactViewport.matches;
 
   rack.querySelectorAll<HTMLElement>("section").forEach((panel) => {
     const id = panel.dataset.panel!;
-    const active = isMobile ? id === effectiveMobile : id === name;
-    const compact = !isMobile && !active && name !== "Balanced";
-    const timingRow = panel.querySelector<HTMLElement>(".row");
-    const panelTray = panel.querySelector<HTMLElement>(".tray");
-    if (timingRow && panelTray) {
-      if (compact) panelTray.querySelector("header")!.after(timingRow);
-      else panelTray.before(timingRow);
-    }
+    const active = id === name;
+    const compact = !active && name !== "Balanced";
     panel.classList.toggle("large", active);
     panel.classList.toggle("compact", compact);
-    panel.classList.toggle("mobile-active", id === effectiveMobile);
+
     const tray = panel.querySelector<HTMLElement>(".tray");
     if (tray) {
       if (tray.matches(":popover-open")) tray.hidePopover();
-      if (id === "EXP" || compact) tray.setAttribute("popover", "auto");
+      const usePopover =
+        id === "EXP" ||
+        compact ||
+        (id === "Timing" && !active) ||
+        (narrow && !active) ||
+        (matchMedia("(max-width: 480px)").matches && id === "Technique");
+      if (usePopover) tray.setAttribute("popover", "auto");
       else tray.removeAttribute("popover");
     }
+
     const button = panel.querySelector<HTMLButtonElement>("button.focus")!;
-    button.setAttribute("aria-pressed", String(!isMobile && active));
+    button.setAttribute("aria-pressed", String(active));
     button.title = (active ? "Restore " : "Enlarge ") + id;
     button.setAttribute("aria-label", (active ? "Restore " : "Enlarge ") + id);
   });
 
-  const pressedTab = isMobile ? effectiveMobile : name;
-  modeTabs.forEach((tab) => {
-    tab.setAttribute("aria-pressed", String(tab.dataset.focusTab === pressedTab));
-  });
   element("balance").setAttribute("aria-pressed", String(name === "Balanced"));
 
   try {
@@ -415,9 +433,6 @@ rack.querySelectorAll<HTMLElement>("section").forEach((panel) => {
       panel.classList.contains("large") ? "Balanced" : panel.dataset.panel!,
     );
 });
-modeTabs.forEach((tab) => {
-  tab.onclick = () => focus(tab.dataset.focusTab!);
-});
 element("balance").onclick = () => focus("Balanced");
 try {
   const saved = localStorage.getItem("gdc.layout");
@@ -428,7 +443,7 @@ try {
   focus("Balanced");
 }
 
-mobileDeck.addEventListener("change", () =>
+compactViewport.addEventListener("change", () =>
   focus(rack.dataset.focus || "Balanced"),
 );
 
@@ -473,6 +488,8 @@ function loadLesson(lesson: Lesson) {
   select("phrase").value = lesson.pattern;
   select("division").value = String(lesson.pulses);
   input("groove").value = "0";
+  select("subdivision").value = "1";
+  select("gap-click").value = "off";
   input("poly-on").checked = false;
   syncPolyrhythm();
   input("chords").checked = Boolean(lesson.backing);
@@ -1028,20 +1045,85 @@ let running = false;
 let starting = false;
 let generation = 0;
 let timer = 0;
+let visualFrame = 0;
 let nextTime = 0;
 let pulse = 0;
 let lead = 0;
-const timers = new Set<number>();
-function at(time: number, fn: () => void) {
-  const token = window.setTimeout(
-    () => {
-      timers.delete(token);
-      if (running) fn();
-    },
-    Math.max(0, (time - context!.currentTime) * 1000),
-  );
-  timers.add(token);
+let noiseBuffer: AudioBuffer | null = null;
+type VisualEvent = { time: number; fn: () => void };
+let visualQueue: VisualEvent[] = [];
+
+function clearVisualQueue() {
+  visualQueue = [];
+  if (visualFrame) {
+    window.cancelAnimationFrame(visualFrame);
+    visualFrame = 0;
+  }
 }
+
+function pumpVisualQueue() {
+  if (!running || !context) {
+    visualFrame = 0;
+    return;
+  }
+  const now = context.currentTime + 0.008;
+  while (visualQueue.length && visualQueue[0].time <= now) {
+    const next = visualQueue.shift()!;
+    next.fn();
+  }
+  visualFrame = window.requestAnimationFrame(pumpVisualQueue);
+}
+
+function at(time: number, fn: () => void) {
+  let idx = visualQueue.length;
+  while (idx > 0 && visualQueue[idx - 1].time > time) idx--;
+  visualQueue.splice(idx, 0, { time, fn });
+  if (!visualFrame && running) {
+    visualFrame = window.requestAnimationFrame(pumpVisualQueue);
+  }
+}
+
+function getNoiseBuffer(ctx: AudioContext) {
+  if (noiseBuffer && noiseBuffer.sampleRate === ctx.sampleRate) return noiseBuffer;
+  const length = Math.max(1, Math.floor(ctx.sampleRate * 0.04));
+  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < length; i++) {
+    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (length * 0.24));
+  }
+  noiseBuffer = buffer;
+  return buffer;
+}
+
+function noiseBurst(
+  channel: string,
+  time: number,
+  duration: number,
+  filterType: BiquadFilterType,
+  freq: number,
+  q: number,
+  gain: number,
+) {
+  const ctx = context!;
+  const source = ctx.createBufferSource();
+  source.buffer = getNoiseBuffer(ctx);
+  const filter = ctx.createBiquadFilter();
+  filter.type = filterType;
+  filter.frequency.setValueAtTime(freq, time);
+  filter.Q.setValueAtTime(q, time);
+  const env = ctx.createGain();
+  env.gain.setValueAtTime(Math.max(0.0001, gain), time);
+  env.gain.exponentialRampToValueAtTime(0.0001, time + duration);
+  source.connect(filter).connect(env).connect(channelGains.get(channel)!);
+  source.start(time);
+  source.stop(time + duration + 0.004);
+  source.onended = () => {
+    source.disconnect();
+    filter.disconnect();
+    env.disconnect();
+  };
+}
+
 function tone(
   channel: string,
   time: number,
@@ -1050,91 +1132,232 @@ function tone(
   type: OscillatorType,
   gain: number,
   endHz = hz,
+  filterFreq?: number,
 ) {
   const ctx = context!,
     oscillator = ctx.createOscillator(),
     envelope = ctx.createGain();
   oscillator.type = type;
   oscillator.frequency.setValueAtTime(hz, time);
-  oscillator.frequency.exponentialRampToValueAtTime(endHz, time + length);
+  if (endHz !== hz) {
+    oscillator.frequency.exponentialRampToValueAtTime(Math.max(20, endHz), time + length);
+  }
   envelope.gain.setValueAtTime(0.0001, time);
-  envelope.gain.exponentialRampToValueAtTime(gain, time + 0.002);
+  envelope.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain), time + 0.002);
   envelope.gain.exponentialRampToValueAtTime(0.0001, time + length);
-  oscillator.connect(envelope).connect(channelGains.get(channel)!);
+  let tail: AudioNode = envelope;
+  let filter: BiquadFilterNode | undefined;
+  if (filterFreq) {
+    filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(filterFreq, time);
+    envelope.connect(filter);
+    tail = filter;
+  }
+  oscillator.connect(envelope);
+  tail.connect(channelGains.get(channel)!);
   oscillator.start(time);
-  oscillator.stop(time + length + 0.002);
+  oscillator.stop(time + length + 0.004);
   oscillator.onended = () => {
     oscillator.disconnect();
     envelope.disconnect();
+    filter?.disconnect();
   };
 }
-const voices: [number, number, OscillatorType, number][] = [
-  [1460, 580, "sine", 0.045],
-  [1700, 220, "sawtooth", 0.019],
-  [840, 840, "sine", 0.065],
-  [2400, 1200, "triangle", 0.022],
-  [580, 350, "square", 0.035],
-  [810, 810, "square", 0.075],
-  [420, 310, "triangle", 0.045],
-];
+
+function playClickVoice(index: number, time: number, gain: number) {
+  switch (index) {
+    case 0: // Wood block — hollow dual-sine resonance + crisp wood knock
+      tone("click-audio", time, 1120, 0.036, "sine", gain * 0.95, 760);
+      tone("click-audio", time, 1680, 0.018, "triangle", gain * 0.45, 1180);
+      noiseBurst("click-audio", time, 0.012, "bandpass", 2400, 3.2, gain * 0.55);
+      break;
+    case 1: // Tape clack — Orpheus mechanical transient snap
+      noiseBurst("click-audio", time, 0.015, "bandpass", 3200, 2.4, gain * 0.95);
+      tone("click-audio", time, 940, 0.018, "triangle", gain * 0.55, 240);
+      break;
+    case 2: // Soft beep — smooth rounded sine ping
+      tone("click-audio", time, 880, 0.055, "sine", gain * 0.85, 860);
+      break;
+    case 3: // Rim click — sharp woody stick transient
+      tone("click-audio", time, 1880, 0.02, "triangle", gain * 0.72, 1120);
+      noiseBurst("click-audio", time, 0.011, "highpass", 3600, 1.2, gain * 0.8);
+      break;
+    case 4: // Analog pulse — punchy filtered synth pulse
+      tone("click-audio", time, 620, 0.032, "square", gain * 0.65, 360, 1750);
+      break;
+    case 5: { // Cowbell — classic 808-style bandpass metallic ping
+      const ctx = context!;
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(1120, time);
+      filter.Q.setValueAtTime(2.6, time);
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0.0001, time);
+      env.gain.exponentialRampToValueAtTime(gain * 0.9, time + 0.002);
+      env.gain.exponentialRampToValueAtTime(0.0001, time + 0.085);
+      const o1 = ctx.createOscillator();
+      const o2 = ctx.createOscillator();
+      o1.type = "square";
+      o2.type = "square";
+      o1.frequency.setValueAtTime(540, time);
+      o2.frequency.setValueAtTime(810, time);
+      o1.connect(filter);
+      o2.connect(filter);
+      filter.connect(env).connect(channelGains.get("click-audio")!);
+      o1.start(time);
+      o2.start(time);
+      o1.stop(time + 0.09);
+      o2.stop(time + 0.09);
+      o1.onended = () => {
+        o1.disconnect();
+        o2.disconnect();
+        filter.disconnect();
+        env.disconnect();
+      };
+      break;
+    }
+    default: // Low tick — warm woody bass thud
+      tone("click-audio", time, 340, 0.042, "sine", gain * 0.95, 175);
+      noiseBurst("click-audio", time, 0.01, "bandpass", 1100, 2.0, gain * 0.35);
+      break;
+  }
+}
+
 function click(time: number, level: number) {
   if (!level || !input("click-audio").checked) return;
   const index = select(level > 1 ? "accent" : "base").selectedIndex;
-  const gain = level === 2 ? 0.27 : level === 3 ? 0.21 : 0.16;
+  const gain = level === 2 ? 0.3 : level === 3 ? 0.23 : 0.17;
   playClickVoice(index, time, gain);
 }
-function playClickVoice(index: number, time: number, gain: number) {
-  const [hz, end, type, len] = voices[index];
-  tone("click-audio", time, hz, len, type, gain, end);
-  if (index === 5) tone("click-audio", time, 540, 0.06, "square", gain * 0.48);
+
+function playChordBar(time: number, midiNotes: number[], barLength: number) {
+  const ctx = context!;
+  const bus = channelGains.get("chords")!;
+  const duration = Math.min(3.6, Math.max(0.35, barLength * 0.94));
+  const perVoice = 0.09 / Math.max(1, Math.sqrt(midiNotes.length / 3));
+  midiNotes.forEach((midi, idx) => {
+    const onset = time + idx * 0.014;
+    const osc = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const env = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(440 * 2 ** ((midi - 69) / 12), onset);
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(1600, onset);
+    filter.frequency.exponentialRampToValueAtTime(680, onset + duration);
+    env.gain.setValueAtTime(0.0001, onset);
+    env.gain.exponentialRampToValueAtTime(perVoice, onset + 0.022);
+    env.gain.exponentialRampToValueAtTime(perVoice * 0.45, onset + duration * 0.65);
+    env.gain.exponentialRampToValueAtTime(0.0001, onset + duration);
+    osc.connect(filter).connect(env).connect(bus);
+    osc.start(onset);
+    osc.stop(onset + duration + 0.01);
+    osc.onended = () => {
+      osc.disconnect();
+      filter.disconnect();
+      env.disconnect();
+    };
+  });
 }
+
+/**
+ * Musical subdivision offset within a single main beat [0, 1).
+ * Keeps main beat pulses strictly rock-solid and swings offbeat 8ths/16ths.
+ */
+function subdivisionOffset(index: number, count: number, groovePct: number) {
+  if (count <= 1 || index === 0) return 0;
+  if (count === 2) return 0.5 + (groovePct / 100) * 0.25;
+  if (count === 4) {
+    const base = index / 4;
+    return index % 2 === 1 ? base + (groovePct / 100) * 0.125 : base;
+  }
+  return index / count;
+}
+
+function isGapSilentBar(bar: number) {
+  const mode = select("gap-click").value;
+  if (mode === "off") return false;
+  const [playBars, silentBars] = mode.split("-").map(Number);
+  if (!playBars || !silentBars) return false;
+  return bar % (playBars + silentBars) >= playBars;
+}
+
 function setTempo(value: number) {
-  const clamped = String(Math.min(300, Math.max(30, value)));
+  const clamped = String(Math.min(300, Math.max(30, Math.round(value))));
   input("bpm").value = clamped;
-  write("tempo", clamped);
-  const deckBpm = document.querySelector<HTMLElement>("[data-deck-bpm]");
-  if (deckBpm) deckBpm.textContent = clamped;
+  input("tempo").value = clamped;
+  const deckBpm = document.querySelector<HTMLInputElement>("[data-deck-bpm]");
+  if (deckBpm) deckBpm.value = clamped;
   rhythm();
+  syncChronosBadges();
 }
+
 function advanceRamp(repetitions: number) {
   if (input("ramp").checked && repetitions % bounded("loops") === 0 &&
       bounded("bpm") < bounded("target")) {
     setTempo(Math.min(bounded("target"), bounded("bpm") + bounded("increment")));
   }
 }
+
 function schedule() {
   const ctx = context!;
-  if (nextTime < ctx.currentTime - 0.05) {
-    stop("Playback interrupted · restart");
-    return;
+  if (nextTime < ctx.currentTime - 0.15) {
+    nextTime = ctx.currentTime + 0.04;
   }
-  while (nextTime < ctx.currentTime + 0.1) {
+  while (nextTime < ctx.currentTime + 0.12) {
     const beat = 60 / bounded("bpm");
-    const groove = number("groove") / 200;
+    const groovePct = number("groove");
     const index = pulse % pattern.length;
-    const following = (index + 1) % pattern.length;
-    const span = beat * (1 + ((following % 2) - (index % 2)) * groove);
     const time = nextTime;
-    click(time, lead ? 1 : pattern[index]);
+    const gapSilent = !lead && isGapSilentBar(barNumber);
+    const barDisplay = barNumber + 1;
+    const totalPulses = pattern.length;
+
+    if (!gapSilent) {
+      click(time, lead ? (index === 0 ? 2 : 1) : pattern[index]);
+    }
+
+    const subCount = lead ? 1 : number("subdivision");
+    if (!lead && !gapSilent && subCount > 1 && input("click-audio").checked) {
+      for (let s = 1; s < subCount; s++) {
+        const subOnset = time + beat * subdivisionOffset(s, subCount, groovePct);
+        playClickVoice(6, subOnset, 0.095);
+      }
+    }
+
+    const leadSnapshot = lead;
     at(time, () => {
-      element("tempo")
-        .closest<HTMLElement>(".clock-face")!
-        .style.setProperty("--swing", ++gearStep * 30 + "deg");
+      const face = element("tempo").closest<HTMLElement>(".clock-face")!;
+      face.style.setProperty("--swing", ++gearStep * 30 + "deg");
+      face.classList.toggle("gap-silent", gapSilent);
       [...element("pulses").children].forEach((node, i) =>
         node.classList.toggle("lit", i === index),
       );
+      write(
+        "chronos-bar",
+        leadSnapshot
+          ? "COUNT · " + leadSnapshot
+          : (gapSilent ? "GAP " : "BAR ") +
+              String(barDisplay).padStart(2, "0") +
+              " · " +
+              (index + 1) +
+              "/" +
+              totalPulses,
+      );
     });
+
     if (!lead && input("poly-on").checked) {
       const count = bounded("poly-count");
       const ring = element("poly-pulses");
-      const first = index + (index % 2) * groove;
-      const last = first + span / beat;
+      const first = index;
+      const last = index + 1;
       for (let i = 0; i < count; i++) {
-        const position = i * pattern.length / count;
+        const position = (i * pattern.length) / count;
         if (position < first - 1e-8 || position >= last - 1e-8) continue;
         const onset = time + Math.max(0, (position - first) * beat);
-        if (input("click-audio").checked)
-          playClickVoice(select("poly-voice").selectedIndex, onset, 0.12);
+        if (!gapSilent && input("click-audio").checked)
+          playClickVoice(select("poly-voice").selectedIndex, onset, 0.13);
         const dot = ring.children[i];
         at(onset, () => {
           ring.querySelector(".lit")?.classList.remove("lit");
@@ -1142,6 +1365,7 @@ function schedule() {
         });
       }
     }
+
     if (lead) {
       const remaining = lead--;
       at(time, () => write("status", "Count-in · " + remaining));
@@ -1159,18 +1383,12 @@ function schedule() {
       const divisions = number("division");
       const chords = progression();
       const slot = barNumber % chords.length;
-      if (input("chords").checked) {
-        for (const midi of triads[chords[slot]])
-          tone(
-            "chords",
-            time,
-            440 * 2 ** ((midi - 69) / 12),
-            span * 0.92,
-            "sine",
-            0.105,
-          );
+      if (index === 0) {
+        if (input("chords").checked && triads[chords[slot]]) {
+          playChordBar(time, triads[chords[slot]], beat * pattern.length);
+        }
+        at(time, () => showChords(slot));
       }
-      if (index === 0) at(time, () => showChords(slot));
       const playingBar = barNumber;
       const freeform = exercise.pattern === "Freeform";
       if (index === pattern.length - 1) {
@@ -1181,20 +1399,33 @@ function schedule() {
       for (let i = 0; i < divisions; i++) {
         const pos = cursor,
           note = sequence[pos],
-          onset = time + (span * i) / divisions;
+          offsetFrac = subdivisionOffset(i, divisions, groovePct),
+          nextFrac =
+            i + 1 < divisions
+              ? subdivisionOffset(i + 1, divisions, groovePct)
+              : 1,
+          noteSpan = beat * Math.max(0.1, nextFrac - offsetFrac),
+          onset = time + beat * offsetFrac;
         if (note && input("guide").checked && exercise.pattern !== "Freeform")
           tone(
             "guide",
             onset,
             440 * 2 ** ((note.midi - 69) / 12),
-            Math.min(0.42, (span / divisions) * 0.78),
+            Math.min(0.42, noteSpan * 0.8),
             "triangle",
             0.23,
           );
         const loop = iteration + 1;
         at(onset, () => {
           drawTab(index * divisions + i, playingBar);
-          write("status", !note && !freeform ? "Rest · reset your hand" : "Playing · loop " + loop);
+          write(
+            "status",
+            gapSilent
+              ? "Gap click · hold time"
+              : !note && !freeform
+                ? "Rest · reset your hand"
+                : "Playing · loop " + loop,
+          );
         });
         if (++cursor === sequence.length) {
           cursor = 0;
@@ -1203,11 +1434,12 @@ function schedule() {
         }
       }
     }
-    nextTime += span;
+    nextTime += beat;
     pulse++;
   }
   updateTime();
 }
+
 function stop(message = "Stopped") {
   generation++;
   starting = false;
@@ -1215,8 +1447,7 @@ function stop(message = "Stopped") {
   updateTime(true);
   running = false;
   window.clearInterval(timer);
-  timers.forEach(clearTimeout);
-  timers.clear();
+  clearVisualQueue();
   for (const bus of channelGains.values()) bus.disconnect();
   channelGains.clear();
   master?.disconnect();
@@ -1228,9 +1459,10 @@ function stop(message = "Stopped") {
   write("play", "▶ Start");
   gdcRoot.classList.remove("is-running");
   write("status", message);
-  element("tempo")
-    .closest<HTMLElement>(".clock-face")!
-    .style.setProperty("--swing", "0deg");
+  const face = element("tempo").closest<HTMLElement>(".clock-face")!;
+  face.style.setProperty("--swing", "0deg");
+  face.classList.remove("gap-silent");
+  write("chronos-bar", "BAR 01 · 1/" + (pattern.length || 4));
   drawTab(-1);
   showChords();
   element("pulses").querySelector(".lit")?.classList.remove("lit");
@@ -1338,7 +1570,7 @@ async function toggle() {
     freeformRampBars = 0;
     barNumber = 0;
     pulse = 0;
-    lead = number("count");
+    lead = number("count") * pattern.length;
     started = context.currentTime + 0.06;
     storedAt = 0;
     nextTime = started;
@@ -1388,7 +1620,47 @@ document.querySelectorAll<HTMLButtonElement>("[data-bpm-step]").forEach((btn) =>
     savePreferences();
   };
 });
-input("bpm").onchange = () => setTempo(bounded("bpm"));
+function bindEditableBpm(field: HTMLInputElement | null) {
+  if (!field) return;
+  field.addEventListener("focus", () => field.select());
+  field.addEventListener("click", () => field.select());
+  const commit = () => {
+    const raw = Number(field.value);
+    setTempo(Number.isFinite(raw) && field.value.trim() !== "" ? raw : bounded("bpm"));
+    savePreferences();
+  };
+  field.addEventListener("change", commit);
+  field.addEventListener("blur", commit);
+  field.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      commit();
+      field.blur();
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      field.value = String(bounded("bpm"));
+      field.blur();
+    }
+  });
+}
+bindEditableBpm(input("tempo"));
+bindEditableBpm(document.querySelector<HTMLInputElement>("[data-deck-bpm]"));
+input("bpm").addEventListener("input", () => setTempo(bounded("bpm")));
+input("bpm").addEventListener("change", () => {
+  setTempo(bounded("bpm"));
+  savePreferences();
+});
+document.querySelectorAll<HTMLButtonElement>("[data-meter-btn]").forEach((btn) => {
+  btn.onclick = () => {
+    const target = btn.dataset.meterBtn!;
+    if (select("meter").value === target) return;
+    select("meter").value = target;
+    select("meter").dispatchEvent(new Event("change", { bubbles: true }));
+  };
+});
+input("groove").addEventListener("input", syncChronosBadges);
+select("subdivision").addEventListener("change", syncChronosBadges);
+select("gap-click").addEventListener("change", syncChronosBadges);
 select("theory-key").onchange = () => {
   select("key").value = select("theory-key").value;
   select("key").dispatchEvent(new Event("change", { bubbles: true }));
@@ -1410,8 +1682,7 @@ for (const id of [
   "meter",
 ]) {
   select(id).onchange = () => {
-    timers.forEach(clearTimeout);
-    timers.clear();
+    clearVisualQueue();
     pulse = 0;
     if (id === "meter") resetAccents();
     arrange();
@@ -1436,6 +1707,7 @@ for (let i = 0; i < 4; i++)
 for (const id of ["target", "loops", "increment"])
   input(id).onchange = () => {
     input(id).value = String(bounded(id));
+    syncChronosBadges();
   };
 document.addEventListener("keydown", (event) => {
   if (event.metaKey || event.ctrlKey || event.altKey) return;
@@ -1525,7 +1797,7 @@ const preferences = Array.from(
   document
     .querySelector(".gdc")!
     .querySelectorAll<HTMLInputElement | HTMLSelectElement>(
-      "input[id], select[id]",
+      "input[id]:not(#tempo), select[id]",
     ),
 );
 function savePreferences() {
@@ -1546,6 +1818,7 @@ function savePreferences() {
 try {
   const values = JSON.parse(localStorage.getItem("gdc.settings.v1") || "{}");
   if (values.direction === "Junk 01" || values.direction === "Junk 02") values.direction = "JunkBlock";
+  if (values.count === "4") values.count = "1";
   activeLesson = lessons.find((lesson) => lesson.id === values.lesson);
   showLoadedLesson();
   // Import the old five-fret preference into the nearest overlapping region.
@@ -1581,7 +1854,10 @@ window.addEventListener("pagehide", savePreferences);
 setTempo(bounded("bpm"));
 resetAccents();
 const rampPower = element("ramp-power");
-const syncRamp = () => rampPower.setAttribute("aria-pressed", String(input("ramp").checked));
+const syncRamp = () => {
+  rampPower.setAttribute("aria-pressed", String(input("ramp").checked));
+  syncChronosBadges();
+};
 rampPower.onclick = () => input("ramp").click();
 input("ramp").addEventListener("change", syncRamp);
 syncRamp();
