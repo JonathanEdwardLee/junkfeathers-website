@@ -1,16 +1,17 @@
 ---
-import {regions,patterns} from '../scripts/gdc-exercises';
+import { regions, patterns, shapes } from '../scripts/gdc-exercises';
 import { ORPHEUS_PLAY_STORE_URL } from '../data/appShowcase';
 import PracticeGuide from '../components/PracticeGuide.astro';
 import Layout from '../layouts/Layout.astro';
 import '../styles/gdc.css';
 import firebaseConfig from '../data/gdm-firebase.json';
 const accountConfig = JSON.stringify(firebaseConfig);
-const voices = ['Wood block','Tape clack','Soft beep','Rim click','Analog pulse','Cowbell','Low tick'];
+const voices = ['Wood block','Tape clack','Soft beep','Rim click','Analog pulse','Cowbell','Low tick','Kick','Snare'];
 const panels = ['Timing','Technique','Theory','EXP'];
 const audioChannels: Record<string,[string,string]> = { Timing:['click-audio','Chronos click'], Technique:['guide','Scale audio'], Theory:['chords','Chord backing'] };
-import { keys, scales, numerals as degrees } from '../scripts/gdc-scales';
-const modes = Object.keys(scales);
+import { keys, standardKeyCount, scaleGroups, tunings, numerals as degrees } from '../scripts/gdc-scales';
+const standardKeys = keys.slice(0, standardKeyCount);
+const enharmonicKeys = keys.slice(standardKeyCount);
 ---
 <Layout title="Free Guitar Practice Tools &amp; Metronome | Junkfeathers Tech" description="Guitar Discipline Machine GDM-01. Practice scales with playable tabs, increase your speed, explore chord progressions and track your musical development. Completely free.">
 <article class="gdc">
@@ -101,12 +102,16 @@ const modes = Object.keys(scales);
 {panel==='Technique' && <><div class="exercise-head"><h3 id="exercise"></h3><button id="full-scale" type="button" popovertarget="scale-map">Full Scale</button><button id="choose-neck" type="button" aria-haspopup="dialog" aria-controls="neck-dialog">Choose neck region</button></div><small id="technique-notes"></small><small id="rhythm"></small><div id="tab" aria-label="Current and upcoming bars of standard guitar tablature"></div>
 
 <div id="controls-Technique" class="tray"><header><h3>Scale practice</h3><button popovertarget="controls-Technique">Close</button></header><div class="controls">
-<label>Key<select id="key">{keys.map((k,i)=><option value={i} selected={i===4}>{k}</option>)}</select></label>
-<label>Scale<select id="scale">{modes.map(s=><option>{s}</option>)}</select></label>
-<select hidden aria-label="Practice region" id="position">{regions.map(r=><option value={r.id}>{r.label}</option>)}</select><label>Pattern<select id="phrase">{Object.keys(patterns).map(p=><option value={p}>{p === "Diatonic thirds" ? "Skip one note" : p === "Triad outlines" ? "Skip-note groups" : p}</option>)}</select></label><label>Sequence<select id="direction"><option>Up and down</option><option>Ascending</option><option>Descending</option><option>JunkBlock</option></select></label>
-<label>Notes per pulse<select id="division">{[1,2,3,4].map(n=><option>{n}</option>)}</select></label>
-</div></div></>}
-{panel==='Theory' && <><div class="harmony-head"><div><h3 id="keyname"></h3><small id="relative"></small><small id="tonic"></small></div><label>Key<select id="theory-key">{keys.map((k,i)=><option value={i} selected={i===4}>{k}</option>)}</select></label><label>Scale<select id="theory-mode">{modes.map(s=><option>{s}</option>)}</select></label></div><div id="keyboard" aria-label="Scale and chord tones" role="img">{Array.from({length:24},(_,i)=><i data-pitch={i%12} class={[1,3,6,8,10].includes(i%12)?'black':'white'}></i>)}</div><table><caption>Scale harmony</caption><tbody id="harmony"></tbody></table><div id="changes" aria-label="Chord progression"></div>
+<label>Key<select id="key"><optgroup label="Standard">{standardKeys.map((k,i)=><option value={i} selected={i===4}>{k}</option>)}</optgroup><optgroup label="Enharmonic">{enharmonicKeys.map((k,i)=><option value={i+standardKeyCount}>{k}</option>)}</optgroup></select></label>
+<label>Scale<select id="scale">{scaleGroups.map(g=><optgroup label={g.label}>{g.scales.map(s=><option>{s}</option>)}</optgroup>)}</select></label>
+<label>Shape<select id="shape">{shapes.map(s=><option value={s.id}>{s.label}</option>)}</select></label>
+<label>Tuning<select id="tuning">{tunings.map(t=><option value={t.id}>{t.label}</option>)}</select></label>
+<select hidden aria-label="Practice region" id="position">{regions.map(r=><option value={r.id}>{r.label}</option>)}</select>
+<label>Pattern<select id="phrase">{Object.keys(patterns).map(p=><option value={p}>{p === "Diatonic thirds" ? "Skip one note" : p === "Triad outlines" ? "Skip-note groups" : p}</option>)}</select></label>
+<label>Sequence<select id="direction"><option>Up and down</option><option>Ascending</option><option>Descending</option><option>JunkBlock</option></select></label>
+<label>Notes/pulse<select id="division">{[1,2,3,4].map(n=><option>{n}</option>)}</select></label>
+</div><div class="technique-flags"><label class="flag-check"><input type="checkbox" id="root-anchor" /><span>Root to root</span></label><label class="flag-check"><input type="checkbox" id="show-picking" /><span>Pick ∏/V</span></label><button type="button" id="clear-bar-loop" hidden>Unlock bar loop</button></div></div></>}
+{panel==='Theory' && <><div class="harmony-head"><div><h3 id="keyname"></h3><small id="relative"></small><small id="tonic"></small></div><label>Key<select id="theory-key"><optgroup label="Standard">{standardKeys.map((k,i)=><option value={i} selected={i===4}>{k}</option>)}</optgroup><optgroup label="Enharmonic">{enharmonicKeys.map((k,i)=><option value={i+standardKeyCount}>{k}</option>)}</optgroup></select></label><label>Scale<select id="theory-mode">{scaleGroups.map(g=><optgroup label={g.label}>{g.scales.map(s=><option>{s}</option>)}</optgroup>)}</select></label></div><div id="keyboard" aria-label="Scale and chord tones" role="img">{Array.from({length:24},(_,i)=><i data-pitch={i%12} class={[1,3,6,8,10].includes(i%12)?'black':'white'}></i>)}</div><table><caption>Scale harmony</caption><tbody id="harmony"></tbody></table><div id="changes" aria-label="Chord progression"></div>
 <div id="controls-Theory" class="tray"><header><h3>Chord progression</h3><button popovertarget="controls-Theory">Close</button></header><label>Preset<select id="preset"><option value="0,3,4,0">I · IV · V · I</option><option value="0,4,5,3">I · V · VI · IV</option><option value="1,4,0,-1">II · V · I</option><option value="0,3,4,-1">I · IV · V</option><option value="custom">Custom</option></select></label><div class="controls">{[0,3,4,0].map((v,i)=><label>Slot {i+1}<select id={'chord'+i}>{i>0 && <option value="-1">Skip</option>}{degrees.map((d,j)=><option value={j} selected={j===v}>{d}</option>)}</select></label>)}</div></div></>}
 {panel==='EXP' && <><div class="tray" id="controls-EXP" popover="auto"><header><h3>EXP settings</h3><button popovertarget="controls-EXP">Close</button></header>
 <label>Daily practice target<select id="daily-goal">{[5,10,15,20,30,45,60].map(n=><option value={n} selected={n===15}>{n} min</option>)}</select></label>
@@ -118,9 +123,21 @@ const modes = Object.keys(scales);
 <div id="gdm-celebration" class="gdm-celebration" aria-hidden="true"></div>
 <span id="goal-announcement" class="gdm-announcement" role="status"></span>
 <section id="scale-map" popover="manual" aria-labelledby="scale-map-title">
-<header><h2 id="scale-map-title"></h2><button type="button" popovertarget="scale-map" popovertargetaction="hide">Close</button></header>
+<header>
+  <div class="scale-map-head-left">
+    <h2 id="scale-map-title"></h2>
+    <span id="map-chord-badge" class="map-chord-badge" aria-live="polite"></span>
+  </div>
+  <div class="scale-map-tools" role="group" aria-label="Fretboard display options">
+    <button type="button" class="map-toggle" data-map-labels="notes" aria-pressed="true">Notes</button>
+    <button type="button" class="map-toggle" data-map-labels="intervals" aria-pressed="false">Intervals</button>
+    <button type="button" class="map-toggle" data-map-labels="dots" aria-pressed="false">Dots</button>
+    <button type="button" class="map-toggle" id="map-chord-tones" aria-pressed="true" title="Highlight active backing chord tones live on fretboard">Chord tones</button>
+    <button type="button" popovertarget="scale-map" popovertargetaction="hide">Close</button>
+  </div>
+</header>
 <div class="scale-map-scroll" tabindex="0" role="region" aria-label="Full guitar fretboard"><table id="scale-frets"></table></div>
-<p>Play freely with Timing. EXP logs time on this scale while the map is open.</p>
+<p>Click any fret to hear it. Play freely with Timing — active chord tones highlight live as chords change.</p>
 </section>
 <dialog id="lesson-library" aria-labelledby="lesson-library-title">
 <header><h2 id="lesson-library-title">Lesson Books</h2><div class="lesson-actions">

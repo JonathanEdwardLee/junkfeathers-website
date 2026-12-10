@@ -1,6 +1,6 @@
 import { lessonBooks, type Lesson } from "./gdc-lessons";
-import { keys, pitchClass, scales, scaleChords, spellNotes, tuning } from "./gdc-scales";
-import { regions, makeExercise, type Pattern } from "./gdc-exercises";
+import { getTuning, intervalLabel, keys, pitchClass, scales, scaleChords, spellNotes, type Scale } from "./gdc-scales";
+import { regions, makeExercise, type Pattern, type ShapeId } from "./gdc-exercises";
 function element<T extends HTMLElement = HTMLElement>(id: string) {
   return document.getElementById(id) as T;
 }
@@ -62,6 +62,43 @@ let barNumber = 0;
 let displayedBar = 0;
 let displayedNote = -1;
 let gearStep = 0;
+let currentKeyPitch = 4;
+let mapLabelMode: "notes" | "intervals" | "dots" = "notes";
+let showChordTonesOnMap = true;
+let activeChordPitches: number[] = [];
+let activeChordRoot = -1;
+let activeChordLabel = "";
+let loopedBar: number | null = null;
+let lastMapArgs: [string, number, Scale, string[]] | null = null;
+
+function activeTuning() {
+  return getTuning(select("tuning")?.value || "standard");
+}
+
+function syncBarLoopUi() {
+  const clearBtn = element<HTMLButtonElement>("clear-bar-loop");
+  if (clearBtn) {
+    clearBtn.hidden = loopedBar === null;
+    if (loopedBar !== null) clearBtn.textContent = "Unlock Bar " + (loopedBar + 1);
+  }
+}
+
+function syncMapChordHighlights() {
+  const badge = element("map-chord-badge");
+  if (badge) {
+    badge.textContent =
+      showChordTonesOnMap && activeChordLabel ? "CHORD · " + activeChordLabel : "";
+  }
+  const table = element("scale-frets");
+  if (!table) return;
+  table.querySelectorAll<HTMLTableCellElement>("td[data-pitch]").forEach((cell) => {
+    const pitch = Number(cell.dataset.pitch);
+    const inChord = showChordTonesOnMap && activeChordPitches.includes(pitch);
+    cell.classList.toggle("chord-tone", inChord);
+    cell.classList.toggle("chord-root", inChord && pitch === activeChordRoot);
+  });
+}
+
 function progression() {
   const slots = [0, 1, 2, 3].map((i) => number("chord" + i))
     .filter((i) => i >= 0 && i < triads.length);
@@ -71,6 +108,9 @@ function showChords(active = -1) {
   const strip = element("changes");
   const degree = progression()[Math.max(0, active)];
   const pitches = triads[degree]?.map((n) => n % 12) ?? [];
+  activeChordPitches = pitches;
+  activeChordRoot = pitches[0] ?? -1;
+  activeChordLabel = chordNames[degree] ?? "";
   element("keyboard")
     .querySelectorAll<HTMLElement>("i")
     .forEach((key) => {
@@ -80,13 +120,14 @@ function showChords(active = -1) {
       );
     });
   strip.replaceChildren(
-    ...progression().map((degree, i) => {
+    ...progression().map((deg, i) => {
       const chip = document.createElement("span");
-      chip.textContent = chordNames[degree];
+      chip.textContent = chordNames[deg];
       if (i === active) chip.className = "current";
       return chip;
     }),
   );
+  syncMapChordHighlights();
 }
 function rhythm() {
   write(
@@ -103,6 +144,7 @@ function arrange() {
   select("theory-key").value = select("key").value;
   const name = select("key").selectedOptions[0].text;
   const key = pitchClass(name);
+  currentKeyPitch = key;
   const mode = select("scale").value;
   const scale = scales[mode];
   const degrees = scale.steps;
@@ -118,7 +160,7 @@ function arrange() {
   const notes = spellNotes(name, scale);
   write("tonic", notes.join(" · "));
   write("technique-notes", notes.join(" · "));
-  drawScaleMap(name + " " + mode, key, degrees, notes);
+  drawScaleMap(name + " " + mode, key, scale, notes);
   const body = element<HTMLTableSectionElement>("harmony");
   body.replaceChildren();
   write("keyname", name + " " + mode);
@@ -159,7 +201,10 @@ function arrange() {
   }
   const region =
     regions.find((r) => r.id === select("position").value) ?? regions[0];
-  const high = Math.min(region.high, number("last-fret"));
+  const lastFret = number("last-fret");
+  const high = Math.min(region.high, lastFret);
+  const currentShape = select("shape").value as ShapeId;
+  const currentTuning = activeTuning();
   select("phrase").disabled = select("direction").value === "JunkBlock";
   sequence = makeExercise(
     key,
@@ -168,13 +213,23 @@ function arrange() {
     high,
     select("direction").value,
     select("phrase").value as Pattern,
+    currentShape,
+    currentTuning.midi,
+    lastFret,
+    input("root-anchor").checked,
   );
   if (["Ascending", "Descending"].includes(select("direction").value)) {
     const notesPerBar = pattern.length * number("division");
     const padding = (notesPerBar - sequence.length % notesPerBar) % notesPerBar;
     sequence.push(...Array<null>(padding + notesPerBar).fill(null));
   }
-  write("choose-neck", region.label + " · " + region.low + "–" + high);
+  const shapeLabel = select("shape").selectedOptions[0]?.text ?? "";
+  write(
+    "choose-neck",
+    currentShape.startsWith("box")
+      ? shapeLabel
+      : region.label + " · " + region.low + "–" + high,
+  );
   write("neck-range", region.label + " · frets " + region.low + "–" + high);
   const highlight = element("neck-highlight");
   highlight.setAttribute("y", String(44 + region.low * 8.9));
@@ -187,7 +242,10 @@ function arrange() {
     .forEach((b) =>
       b.setAttribute("aria-pressed", String(b.dataset.region === region.id)),
     );
-  write("exercise", name + " " + mode);
+  const tuningTag = currentTuning.id === "standard" ? "" : " · " + currentTuning.label;
+  write("exercise", name + " " + mode + tuningTag);
+  loopedBar = null;
+  syncBarLoopUi();
   cursor = 0;
   iteration = 0;
   barNumber = 0;
@@ -196,8 +254,11 @@ function arrange() {
   showChords();
   rhythm();
 }
-function drawScaleMap(title: string, key: number, degrees: number[], notes: string[]) {
-  write("scale-map-title", title + " · Full Scale");
+function drawScaleMap(title: string, key: number, scale: Scale, notes: string[]) {
+  lastMapArgs = [title, key, scale, notes];
+  const currentTuning = activeTuning();
+  const tuningTag = currentTuning.id === "standard" ? "" : " · " + currentTuning.label;
+  write("scale-map-title", title + tuningTag + " · Full Scale");
   const table = element<HTMLTableElement>("scale-frets");
   table.replaceChildren();
   const header = table.createTFoot().insertRow();
@@ -215,7 +276,7 @@ function drawScaleMap(title: string, key: number, degrees: number[], notes: stri
   let width = 40;
   for (let fret = 0; fret <= lastFret; fret++) {
     const column = document.createElement("col");
-    const size = fret === 0 ? 38 : Math.round(26 + 26 * 2 ** (-fret / 12));
+    const size = fret === 0 ? 38 : Math.round(28 + 26 * 2 ** (-fret / 12));
     column.style.width = size + "px";
     columns.append(column);
     width += size;
@@ -227,21 +288,44 @@ function drawScaleMap(title: string, key: number, degrees: number[], notes: stri
     addHeading(header, String(fret), "col");
     if (markers.has(fret)) header.lastElementChild!.classList.add("marked-fret");
   }
-  ["e", "B", "G", "D", "A", "E"].forEach((string, index) => {
+  const degrees = scale.steps;
+  const stringsHighToLow = [...currentTuning.strings].reverse();
+  const midiHighToLow = [...currentTuning.midi].reverse();
+  stringsHighToLow.forEach((stringName, index) => {
     const row = body.insertRow();
-    addHeading(row, string, "row");
+    addHeading(row, stringName, "row");
     for (let fret = 0; fret <= lastFret; fret++) {
-      const degree = degrees.indexOf((tuning[tuning.length - 1 - index] + fret - key + 12) % 12);
+      const midi = midiHighToLow[index] + fret;
+      const pitch = midi % 12;
+      const degree = degrees.indexOf(((midi - key) % 12 + 12) % 12);
       const cell = row.insertCell();
+      cell.dataset.pitch = String(pitch);
       if (markers.has(fret)) cell.classList.add("marked-fret");
       if (degree >= 0) {
-        const label = document.createElement("span");
-        label.textContent = notes[degree];
-        cell.append(label);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "fret-btn";
+        const interval = intervalLabel(degrees[degree], scale, degree);
+        btn.textContent =
+          mapLabelMode === "intervals"
+            ? interval
+            : mapLabelMode === "dots"
+              ? degree === 0 ? "◉" : "●"
+              : notes[degree];
+        btn.title = `${notes[degree]} (${interval}) · ${stringName} string, fret ${fret}`;
+        btn.setAttribute("aria-label", `Play ${notes[degree]} (${interval}) on ${stringName} string fret ${fret}`);
+        btn.onclick = () => {
+          void auditionMidi(midi);
+          btn.classList.remove("pluck-lit");
+          void btn.offsetWidth;
+          btn.classList.add("pluck-lit");
+        };
+        cell.append(btn);
         if (degree === 0) cell.classList.add("root-note");
       }
     }
   });
+  syncMapChordHighlights();
 }
 function fullScaleOpen() {
   return element("scale-map").matches(":popover-open");
@@ -263,6 +347,11 @@ function drawTab(active: number, bar = 0) {
   const slots = grid.closest("section")!.classList.contains("large") ? 6 : 3;
   if (grid.children.length !== slots) grid.replaceChildren();
   const currentSlot = bar % slots;
+  const currentTuning = activeTuning();
+  const stringCount = currentTuning.strings.length;
+  const stringsHighToLow = [...currentTuning.strings].reverse();
+  const showPicking = input("show-picking")?.checked ?? false;
+
   for (let slot = 0; slot < slots; slot++) {
     let measure = grid.children[slot] as HTMLElement | undefined;
     if (!measure) {
@@ -276,27 +365,72 @@ function drawTab(active: number, bar = 0) {
       currentSlot +
       slot +
       (currentSlot === slots - 1 && slot === 0 ? slots : 0);
-    if (measure.dataset.bar !== String(absoluteBar)) {
-      measure.dataset.bar = String(absoluteBar);
+    const barKey = `${absoluteBar}:${currentTuning.id}:${showPicking ? 1 : 0}:${loopedBar === absoluteBar ? 1 : 0}`;
+    if (measure.dataset.bar !== barKey) {
+      measure.dataset.bar = barKey;
+      measure.classList.toggle("is-looped", loopedBar === absoluteBar);
       measure.replaceChildren();
-      const heading = document.createElement("small");
+      const heading = document.createElement("button");
+      heading.type = "button";
+      heading.className = "measure-head";
       const isRestBar = Array.from({ length: columns }, (_, i) =>
         sequence[(absoluteBar * columns + i) % sequence.length]).every((note) => note === null);
-      heading.textContent = "Bar " + (absoluteBar + 1) + (isRestBar ? " · Rest" : "");
+      heading.textContent =
+        "Bar " +
+        (absoluteBar + 1) +
+        (isRestBar ? " · Rest" : "") +
+        (loopedBar === absoluteBar ? " · LOOP" : "");
+      heading.title = loopedBar === absoluteBar ? "Click to unlock bar loop" : "Click to loop this bar";
+      heading.onclick = () => {
+        if (loopedBar === absoluteBar) {
+          loopedBar = null;
+        } else {
+          loopedBar = absoluteBar;
+          cursor = (absoluteBar * columns) % sequence.length;
+          barNumber = absoluteBar;
+        }
+        syncBarLoopUi();
+        element("tab").replaceChildren();
+        drawTab(displayedNote, loopedBar ?? displayedBar);
+      };
       measure.append(heading);
-      ["e", "B", "G", "D", "A", "E"].forEach((label, row) => {
+
+      if (showPicking) {
+        const pickLine = document.createElement("div");
+        pickLine.className = "tab-line pick-line";
+        pickLine.style.gridTemplateColumns =
+          "1.6ch repeat(" + columns + ", minmax(1.3ch,1fr))";
+        pickLine.append("");
+        for (let i = 0; i < columns; i++) {
+          const seqIndex = (absoluteBar * columns + i) % sequence.length;
+          const note = sequence[seqIndex];
+          const stroke = document.createElement("span");
+          stroke.textContent = note ? ((absoluteBar * columns + i) % 2 === 0 ? "∏" : "V") : "";
+          if (i % division === 0) stroke.className = "pulse-edge";
+          pickLine.append(stroke);
+        }
+        measure.append(pickLine);
+      }
+
+      stringsHighToLow.forEach((label, row) => {
         const line = document.createElement("div");
         line.className = "tab-line";
         line.style.gridTemplateColumns =
-          "1ch repeat(" + columns + ", minmax(1.3ch,1fr))";
+          "1.6ch repeat(" + columns + ", minmax(1.3ch,1fr))";
         line.append(label);
+        const stringIdx = stringCount - 1 - row;
         for (let i = 0; i < columns; i++) {
           const col = slot * columns + i;
           const note = sequence[(absoluteBar * columns + i) % sequence.length];
           const cell = document.createElement("span");
-          cell.textContent = note?.string === 5 - row ? String(note.fret) : "";
+          if (note?.string === stringIdx) {
+            cell.textContent = String(note.fret);
+            if ((((note.midi - currentKeyPitch) % 12) + 12) % 12 === 0) {
+              cell.classList.add("is-root");
+            }
+          }
           cell.dataset.col = String(col);
-          if (i % division === 0) cell.className = "pulse-edge";
+          if (i % division === 0) cell.classList.add("pulse-edge");
           line.append(cell);
         }
         measure.append(line);
@@ -483,6 +617,9 @@ function loadLesson(lesson: Lesson) {
   select("key").value = String(keys.indexOf(lesson.key));
   select("scale").value = lesson.scale;
   select("position").value = lesson.region;
+  select("shape").value = "auto";
+  select("tuning").value = "standard";
+  input("root-anchor").checked = false;
   select("meter").value = "4/4";
   select("direction").value = "Up and down";
   select("phrase").value = lesson.pattern;
@@ -1083,16 +1220,92 @@ function at(time: number, fn: () => void) {
   }
 }
 
+const pluckCache = new Map<string, AudioBuffer>();
+
 function getNoiseBuffer(ctx: AudioContext) {
   if (noiseBuffer && noiseBuffer.sampleRate === ctx.sampleRate) return noiseBuffer;
-  const length = Math.max(1, Math.floor(ctx.sampleRate * 0.04));
+  const length = Math.max(1, Math.floor(ctx.sampleRate * 0.2));
   const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
   const data = buffer.getChannelData(0);
   for (let i = 0; i < length; i++) {
-    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (length * 0.24));
+    data[i] = Math.random() * 2 - 1;
   }
   noiseBuffer = buffer;
   return buffer;
+}
+
+function getPluckBuffer(ctx: AudioContext, midi: number) {
+  const key = `${ctx.sampleRate}:${midi}`;
+  const cached = pluckCache.get(key);
+  if (cached) return cached;
+  const freq = 440 * 2 ** ((midi - 69) / 12);
+  const sr = ctx.sampleRate;
+  const duration = 0.85;
+  const totalSamples = Math.floor(sr * duration);
+  const period = Math.max(2, Math.round(sr / freq));
+  const buffer = ctx.createBuffer(1, totalSamples, sr);
+  const out = buffer.getChannelData(0);
+
+  // Karplus-Strong plucked guitar string excitation + damped averaging loop.
+  const ring = new Float32Array(period);
+  let last = 0;
+  for (let i = 0; i < period; i++) {
+    // Slightly filtered pick burst for warm acoustic/electric guitar attack
+    const white = Math.random() * 2 - 1;
+    last = 0.55 * white + 0.45 * last;
+    ring[i] = last;
+  }
+  const decay = 0.9945;
+  let ptr = 0;
+  for (let i = 0; i < totalSamples; i++) {
+    const cur = ring[ptr];
+    const next = ring[(ptr + 1) % period];
+    const filtered = decay * 0.5 * (cur + next);
+    out[i] = cur;
+    ring[ptr] = filtered;
+    ptr = (ptr + 1) % period;
+  }
+  if (pluckCache.size > 96) pluckCache.clear();
+  pluckCache.set(key, buffer);
+  return buffer;
+}
+
+function playPluckedString(
+  ctx: AudioContext,
+  destination: AudioNode,
+  time: number,
+  midi: number,
+  length: number,
+  gain: number,
+) {
+  const source = ctx.createBufferSource();
+  source.buffer = getPluckBuffer(ctx, midi);
+  const filter = ctx.createBiquadFilter();
+  filter.type = "lowpass";
+  filter.frequency.setValueAtTime(3400, time);
+  filter.frequency.exponentialRampToValueAtTime(1150, time + Math.min(0.6, length));
+  const env = ctx.createGain();
+  const stopAfter = Math.min(0.82, Math.max(0.14, length));
+  env.gain.setValueAtTime(Math.max(0.0001, gain), time);
+  env.gain.setValueAtTime(Math.max(0.0001, gain), time + Math.max(0.02, stopAfter - 0.05));
+  env.gain.exponentialRampToValueAtTime(0.0001, time + stopAfter);
+  source.connect(filter).connect(env).connect(destination);
+  source.start(time);
+  source.stop(time + stopAfter + 0.01);
+  source.onended = () => {
+    source.disconnect();
+    filter.disconnect();
+    env.disconnect();
+  };
+}
+
+async function auditionMidi(midi: number) {
+  try {
+    context ??= new AudioContext();
+    if (context.state === "suspended") await context.resume();
+    const dest = channelGains.get("guide") ?? master ?? context.destination;
+    playPluckedString(context, dest, context.currentTime + 0.005, midi, 0.72, 0.42);
+  } catch {}
 }
 
 function noiseBurst(
@@ -1116,7 +1329,7 @@ function noiseBurst(
   env.gain.exponentialRampToValueAtTime(0.0001, time + duration);
   source.connect(filter).connect(env).connect(channelGains.get(channel)!);
   source.start(time);
-  source.stop(time + duration + 0.004);
+  source.stop(time + duration + 0.006);
   source.onended = () => {
     source.disconnect();
     filter.disconnect();
@@ -1186,35 +1399,66 @@ function playClickVoice(index: number, time: number, gain: number) {
     case 4: // Analog pulse — punchy filtered synth pulse
       tone("click-audio", time, 620, 0.032, "square", gain * 0.65, 360, 1750);
       break;
-    case 5: { // Cowbell — classic 808-style bandpass metallic ping
+    case 5: { // Cowbell — realistic metallic percussion partials + woody stick impact
       const ctx = context!;
       const filter = ctx.createBiquadFilter();
       filter.type = "bandpass";
-      filter.frequency.setValueAtTime(1120, time);
-      filter.Q.setValueAtTime(2.6, time);
+      filter.frequency.setValueAtTime(1240, time);
+      filter.Q.setValueAtTime(3.1, time);
       const env = ctx.createGain();
       env.gain.setValueAtTime(0.0001, time);
-      env.gain.exponentialRampToValueAtTime(gain * 0.9, time + 0.002);
-      env.gain.exponentialRampToValueAtTime(0.0001, time + 0.085);
+      env.gain.exponentialRampToValueAtTime(gain * 1.15, time + 0.002);
+      env.gain.exponentialRampToValueAtTime(gain * 0.28, time + 0.032);
+      env.gain.exponentialRampToValueAtTime(0.0001, time + 0.125);
       const o1 = ctx.createOscillator();
       const o2 = ctx.createOscillator();
       o1.type = "square";
-      o2.type = "square";
-      o1.frequency.setValueAtTime(540, time);
-      o2.frequency.setValueAtTime(810, time);
+      o2.type = "triangle";
+      o1.frequency.setValueAtTime(545, time);
+      o2.frequency.setValueAtTime(815, time);
       o1.connect(filter);
       o2.connect(filter);
       filter.connect(env).connect(channelGains.get("click-audio")!);
       o1.start(time);
       o2.start(time);
-      o1.stop(time + 0.09);
-      o2.stop(time + 0.09);
+      o1.stop(time + 0.13);
+      o2.stop(time + 0.13);
       o1.onended = () => {
         o1.disconnect();
         o2.disconnect();
         filter.disconnect();
         env.disconnect();
       };
+      noiseBurst("click-audio", time, 0.01, "bandpass", 3200, 2.5, gain * 0.55);
+      break;
+    }
+    case 7: { // Kick — punchy studio acoustic kick with beater transient
+      const ctx = context!;
+      const osc = ctx.createOscillator();
+      const env = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(160, time);
+      osc.frequency.exponentialRampToValueAtTime(54, time + 0.042);
+      osc.frequency.exponentialRampToValueAtTime(38, time + 0.14);
+      env.gain.setValueAtTime(0.0001, time);
+      env.gain.exponentialRampToValueAtTime(gain * 1.65, time + 0.003);
+      env.gain.exponentialRampToValueAtTime(gain * 0.6, time + 0.055);
+      env.gain.exponentialRampToValueAtTime(0.0001, time + 0.15);
+      osc.connect(env).connect(channelGains.get("click-audio")!);
+      osc.start(time);
+      osc.stop(time + 0.16);
+      osc.onended = () => {
+        osc.disconnect();
+        env.disconnect();
+      };
+      noiseBurst("click-audio", time, 0.012, "bandpass", 2400, 1.8, gain * 0.45);
+      break;
+    }
+    case 8: { // Snare — resonant drum shell + crisp snare-wire noise tail
+      tone("click-audio", time, 205, 0.072, "triangle", gain * 0.95, 132);
+      tone("click-audio", time, 340, 0.032, "sine", gain * 0.45, 210);
+      noiseBurst("click-audio", time, 0.13, "highpass", 1750, 0.9, gain * 1.05);
+      noiseBurst("click-audio", time, 0.055, "bandpass", 3500, 1.5, gain * 0.65);
       break;
     }
     default: // Low tick — warm woody bass thud
@@ -1381,6 +1625,7 @@ function schedule() {
           segments.push({ start: Math.max(0, time - started), exercise });
       });
       const divisions = number("division");
+      const notesPerBar = pattern.length * divisions;
       const chords = progression();
       const slot = barNumber % chords.length;
       if (index === 0) {
@@ -1389,16 +1634,20 @@ function schedule() {
         }
         at(time, () => showChords(slot));
       }
-      const playingBar = barNumber;
       const freeform = exercise.pattern === "Freeform";
+      const activeBar = !freeform && loopedBar !== null ? loopedBar : barNumber;
       if (index === pattern.length - 1) {
         barNumber++;
         if (freeform && input("ramp").checked) advanceRamp(++freeformRampBars);
       }
       if (!freeform || !input("ramp").checked) freeformRampBars = 0;
       for (let i = 0; i < divisions; i++) {
-        const pos = cursor,
-          note = sequence[pos],
+        const barCol = index * divisions + i;
+        const pos =
+          !freeform && loopedBar !== null
+            ? (loopedBar * notesPerBar + barCol) % sequence.length
+            : cursor;
+        const note = sequence[pos],
           offsetFrac = subdivisionOffset(i, divisions, groovePct),
           nextFrac =
             i + 1 < divisions
@@ -1406,28 +1655,37 @@ function schedule() {
               : 1,
           noteSpan = beat * Math.max(0.1, nextFrac - offsetFrac),
           onset = time + beat * offsetFrac;
-        if (note && input("guide").checked && exercise.pattern !== "Freeform")
-          tone(
-            "guide",
+        if (note && input("guide").checked && !freeform) {
+          playPluckedString(
+            ctx,
+            channelGains.get("guide")!,
             onset,
-            440 * 2 ** ((note.midi - 69) / 12),
-            Math.min(0.42, noteSpan * 0.8),
-            "triangle",
-            0.23,
+            note.midi,
+            Math.min(0.65, noteSpan * 1.15),
+            0.34,
           );
+        }
         const loop = iteration + 1;
+        const lockedBar = loopedBar;
         at(onset, () => {
-          drawTab(index * divisions + i, playingBar);
+          drawTab(barCol, activeBar);
           write(
             "status",
             gapSilent
               ? "Gap click · hold time"
-              : !note && !freeform
-                ? "Rest · reset your hand"
-                : "Playing · loop " + loop,
+              : lockedBar !== null && !freeform
+                ? "Looping Bar " + (lockedBar + 1)
+                : !note && !freeform
+                  ? "Rest · reset your hand"
+                  : "Playing · loop " + loop,
           );
         });
-        if (++cursor === sequence.length) {
+        if (!freeform && loopedBar !== null) {
+          if (barCol === notesPerBar - 1) {
+            iteration++;
+            advanceRamp(iteration);
+          }
+        } else if (++cursor === sequence.length) {
           cursor = 0;
           iteration++;
           if (!freeform) advanceRamp(iteration);
@@ -1674,6 +1932,8 @@ select("daily-goal").onchange = () => chart();
 for (const id of [
   "key",
   "scale",
+  "shape",
+  "tuning",
   "position",
   "phrase",
   "last-fret",
@@ -1688,6 +1948,35 @@ for (const id of [
     arrange();
   };
 }
+input("root-anchor").addEventListener("change", () => {
+  clearVisualQueue();
+  pulse = 0;
+  arrange();
+});
+input("show-picking").addEventListener("change", () => {
+  element("tab").replaceChildren();
+  drawTab(displayedNote, displayedBar);
+});
+element("clear-bar-loop").onclick = () => {
+  loopedBar = null;
+  syncBarLoopUi();
+  element("tab").replaceChildren();
+  drawTab(displayedNote, displayedBar);
+};
+document.querySelectorAll<HTMLButtonElement>("[data-map-labels]").forEach((btn) => {
+  btn.onclick = () => {
+    mapLabelMode = btn.dataset.mapLabels as "notes" | "intervals" | "dots";
+    document.querySelectorAll<HTMLButtonElement>("[data-map-labels]").forEach((b) => {
+      b.setAttribute("aria-pressed", String(b === btn));
+    });
+    if (lastMapArgs) drawScaleMap(...lastMapArgs);
+  };
+});
+element("map-chord-tones").onclick = () => {
+  showChordTonesOnMap = !showChordTonesOnMap;
+  element("map-chord-tones").setAttribute("aria-pressed", String(showChordTonesOnMap));
+  syncMapChordHighlights();
+};
 select("preset").onchange = () => {
   if (select("preset").value === "custom") return;
   select("preset").value.split(",").forEach((value, i) => {
