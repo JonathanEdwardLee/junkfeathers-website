@@ -23,6 +23,14 @@ const contactConfigured = siteKey.length > 0;
     {betaMode && <small>TURNSTILE TEST KEY // LOCAL BETA</small>}
   </header>
 
+  <div class="contact-beta-callout" data-beta-callout>
+    <div class="contact-beta-copy">
+      <strong>HELP BETA TEST THE NEXT APP?</strong>
+      <p>Send your Google Play email to join the closed Android tester group for upcoming Junkfeathers apps.</p>
+    </div>
+    <button type="button" class="contact-beta-btn" data-beta-prefill>PRE-FILL BETA REQUEST</button>
+  </div>
+
   <form data-contact-form novalidate>
     <div class="contact-field">
       <label for="contact-name">NAME <small>OPTIONAL</small></label>
@@ -30,7 +38,7 @@ const contactConfigured = siteKey.length > 0;
     </div>
 
     <div class="contact-field">
-      <label for="contact-email">EMAIL <small>REQUIRED</small></label>
+      <label for="contact-email"><span data-contact-email-label>EMAIL</span> <small>REQUIRED</small></label>
       <input
         id="contact-email"
         name="email"
@@ -304,8 +312,33 @@ const contactConfigured = siteKey.length > 0;
       }
     });
 
+    const betaCallout = root.querySelector<HTMLElement>('[data-beta-callout]');
+    const betaPrefillBtn = root.querySelector<HTMLButtonElement>('[data-beta-prefill]');
+    const emailLabel = root.querySelector<HTMLElement>('[data-contact-email-label]');
+    const BETA_TEMPLATE =
+      "Hi Jon — I'd like to help beta test the next Junkfeathers Android app! Please add my Google Play email above to the closed tester list.";
+
+    const applyBetaTesterTemplate = () => {
+      if (!message.value.trim() || message.value.trim() === BETA_TEMPLATE) {
+        message.value = BETA_TEMPLATE;
+        messageCount.value = `${message.value.length} / 5000`;
+      }
+      if (emailLabel) emailLabel.textContent = 'GOOGLE PLAY EMAIL';
+      betaCallout?.classList.add('is-active');
+      email.focus();
+    };
+
+    betaPrefillBtn?.addEventListener('click', applyBetaTesterTemplate);
+
     document.addEventListener('jf:contact-open', () => {
       if (!root.hidden) void renderVerification();
+    });
+
+    document.addEventListener('jf:beta-tester-prefill', () => {
+      if (!root.hidden) {
+        void renderVerification();
+        applyBetaTesterTemplate();
+      }
     });
   });
 </script>
@@ -350,6 +383,63 @@ const contactConfigured = siteKey.length > 0;
   }
 
   .contact-form-header > small { margin-top: 0.45rem; }
+
+  .contact-beta-callout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    margin-top: 0.75rem;
+    padding: 0.65rem 0.75rem;
+    border: 1px dashed #666;
+    background: #080808;
+  }
+
+  .contact-beta-callout.is-active {
+    border-style: solid;
+    border-color: #fff;
+  }
+
+  .contact-beta-copy {
+    flex: 1 1 220px;
+    min-width: 0;
+  }
+
+  .contact-beta-copy strong {
+    display: block;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    color: #fff;
+  }
+
+  .contact-beta-copy p {
+    margin: 0.2rem 0 0;
+    font-size: 0.68rem;
+    line-height: 1.4;
+    color: #b8b8b8;
+  }
+
+  .contact-beta-btn {
+    min-height: 36px;
+    padding: 0.4rem 0.65rem;
+    border: 1px solid #fff;
+    border-radius: 0;
+    background: #050505;
+    color: #fff;
+    font-family: monospace;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+  }
+
+  .contact-beta-btn:hover,
+  .contact-beta-btn:focus,
+  .contact-beta-callout.is-active .contact-beta-btn {
+    background: #fff;
+    color: #000;
+  }
 
   form {
     display: grid;
