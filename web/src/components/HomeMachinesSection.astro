@@ -1,0 +1,525 @@
+---
+import { ORPHEUS_PLAY_STORE_URL } from '../data/appShowcase';
+
+// =============================================================================
+// ORPHEUS DECK 2.0 YOUTUBE DEMO SLOT (10-second drop-in)
+// Once published, paste the YouTube URL or 11-character video ID below, e.g.:
+//   const ORPHEUS_V2_DEMO_YOUTUBE_URL = 'https://www.youtube.com/watch?v=YOUR_ID';
+//   const ORPHEUS_V2_DEMO_YOUTUBE_URL = 'https://youtu.be/YOUR_ID';
+//   const ORPHEUS_V2_DEMO_YOUTUBE_URL = 'YOUR_ID';
+// Leave empty ('') to keep the video slot hidden until the demo is live.
+// =============================================================================
+const ORPHEUS_V2_DEMO_YOUTUBE_URL = '';
+const ORPHEUS_V2_DEMO_TITLE = 'Orpheus Deck 2.0 Demo';
+
+function extractYouTubeId(input: string): string | null {
+  const trimmed = input.trim();
+  if (!trimmed) return null;
+  if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
+  try {
+    const parsed = new URL(trimmed);
+    const host = parsed.hostname.replace(/^www\./, '');
+    if (host === 'youtu.be') {
+      const id = parsed.pathname.split('/').filter(Boolean)[0] ?? '';
+      return /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : null;
+    }
+    if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com') {
+      const v = parsed.searchParams.get('v');
+      if (v && /^[a-zA-Z0-9_-]{11}$/.test(v)) return v;
+      const parts = parsed.pathname.split('/').filter(Boolean);
+      const markerIndex = parts.findIndex((p) => p === 'embed' || p === 'shorts' || p === 'live');
+      if (markerIndex !== -1) {
+        const id = parts[markerIndex + 1] ?? '';
+        return /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : null;
+      }
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+const demoVideoId = extractYouTubeId(ORPHEUS_V2_DEMO_YOUTUBE_URL);
+const demoWatchUrl = demoVideoId ? `https://www.youtube.com/watch?v=${demoVideoId}` : '';
+---
+
+<section class="home-machines" aria-labelledby="home-machines-heading">
+  <header class="machines-header">
+    <p class="machines-status">ACTIVE HARDWARE // MUSIC MACHINES</p>
+    <h2 id="home-machines-heading">MACHINES</h2>
+  </header>
+
+  <div class="machines-grid">
+    <article class="machine-card machine-card--orpheus" aria-labelledby="machine-orpheus-title">
+      <div class="machine-card__head">
+        <p class="machine-card__tag">V2.0 — NOW LIVE ON ANDROID</p>
+        <h3 id="machine-orpheus-title">ORPHEUS DECK</h3>
+      </div>
+
+      <p class="machine-card__summary">
+        Pocket 4-track cassette-style DAW with native low-latency audio, WAV export, no ads, and
+        local-first privacy.
+      </p>
+
+      <ul class="machine-specs" aria-label="Orpheus Deck 2.0 features">
+        <li>Non-destructive CUT + AUTO CUT</li>
+        <li>LEVEL, TONE + Auto EQ, SPACE Reverb</li>
+        <li>PAN + Auto Pan, ECHO, 4-voice PITCH</li>
+        <li>LOFI (Bloom / Wobble / Bitcrush / Dust)</li>
+      </ul>
+
+      <p class="machine-pricing">
+        <strong>FREE TO TRY</strong>
+        <span aria-hidden="true">//</span>
+        <span>PRO UNLOCK: $3.33/MO OR $14.99 ONE-TIME LIFETIME</span>
+      </p>
+
+      <div class="machine-actions">
+        <a
+          class="machine-primary-btn"
+          href={ORPHEUS_PLAY_STORE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Get Orpheus Deck on Android via Google Play (opens in a new tab)"
+          data-analytics-event="orpheus_get_click"
+        >
+          <span>Get Orpheus Deck on Android</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a class="machine-secondary-link" href="/orpheus-deck/">
+          ORPHEUS DECK SPECS &amp; SCREENS →
+        </a>
+      </div>
+
+      {demoVideoId && (
+        <div
+          class="demo-slot"
+          data-home-demo-slot
+          data-video-id={demoVideoId}
+          data-video-title={ORPHEUS_V2_DEMO_TITLE}
+        >
+          <div class="demo-slot__bar">
+            <span>ORPHEUS 2.0 DEMO</span>
+            <a
+              href={demoWatchUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Watch Orpheus Deck 2.0 demo on YouTube (opens in a new tab)"
+            >
+              OPEN ON YOUTUBE ↗
+            </a>
+          </div>
+          <div class="demo-slot__stage" data-home-demo-stage>
+            <button
+              type="button"
+              class="demo-slot__load"
+              data-home-demo-load
+              aria-label={`Load privacy-enhanced YouTube player for ${ORPHEUS_V2_DEMO_TITLE}`}
+            >
+              <span aria-hidden="true">▶</span>
+              <span>LOAD DEMO VIDEO</span>
+            </button>
+          </div>
+        </div>
+      )}
+    </article>
+
+    <article class="machine-card machine-card--gdm" aria-labelledby="machine-gdm-title">
+      <div class="machine-card__head">
+        <p class="machine-card__tag">GDM-01 // FREE IN BROWSER</p>
+        <h3 id="machine-gdm-title">GUITAR DISCIPLINE MACHINE</h3>
+      </div>
+
+      <div class="gdm-neck" aria-hidden="true">
+        <i></i>
+      </div>
+
+      <p class="machine-card__summary">
+        Free browser-based guitar practice machine with playable scale tabs, a built-in metronome,
+        chord backing, and a practice journal.
+      </p>
+
+      <div class="machine-actions">
+        <a class="machine-primary-btn" href="/guitar-practice/">
+          <span>Play Guitar Discipline Machine Free in Browser</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </article>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-home-demo-slot]').forEach((slot) => {
+    const button = slot.querySelector<HTMLButtonElement>('[data-home-demo-load]');
+    const stage = slot.querySelector<HTMLElement>('[data-home-demo-stage]');
+    const videoId = slot.dataset.videoId;
+    const videoTitle = slot.dataset.videoTitle ?? 'Orpheus Deck 2.0 Demo';
+
+    if (!button || !stage || !videoId) return;
+
+    button.addEventListener('click', () => {
+      if (slot.dataset.playerLoaded === 'true') return;
+      const frame = document.createElement('iframe');
+      frame.className = 'demo-slot__frame';
+      frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?rel=0`;
+      frame.title = `${videoTitle} — YouTube video player`;
+      frame.loading = 'lazy';
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      frame.allow =
+        'accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      frame.allowFullscreen = true;
+
+      slot.dataset.playerLoaded = 'true';
+      stage.replaceChildren(frame);
+      frame.focus();
+    });
+  });
+</script>
+
+<style>
+  .home-machines {
+    --hm-white: #fff;
+    --hm-strong: #bfbfbf;
+    --hm-mid: #858585;
+    --hm-dim: #4a4a4a;
+    --hm-line: #2a2a2a;
+    position: relative;
+    width: min(100% - 1rem, 780px);
+    margin: 0 auto clamp(2rem, 6vw, 3.5rem);
+    overflow: hidden;
+    border: 3px solid var(--hm-white);
+    background: #020202;
+    box-shadow: 7px 7px 0 #1c1c1c;
+    color: var(--hm-white);
+    font-family: monospace;
+  }
+
+  .home-machines::before,
+  .home-machines::after {
+    position: absolute;
+    z-index: 2;
+    top: 7px;
+    width: 5px;
+    height: 5px;
+    border: 1px solid var(--hm-white);
+    border-radius: 50%;
+    background: var(--hm-white);
+    content: '';
+  }
+
+  .home-machines::before { left: 7px; }
+  .home-machines::after { right: 7px; }
+
+  .machines-header {
+    display: grid;
+    gap: 0.35rem;
+    padding: clamp(0.95rem, 4vw, 1.35rem) clamp(0.85rem, 4vw, 1.5rem);
+    border-bottom: 1px solid var(--hm-line);
+    background: #050505;
+  }
+
+  .machines-status {
+    margin: 0;
+    color: var(--hm-mid);
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .machines-header h2 {
+    margin: 0;
+    font-size: clamp(1.35rem, 6vw, 2.2rem);
+    line-height: 1;
+    letter-spacing: 0.1em;
+  }
+
+  .machines-grid {
+    display: grid;
+    gap: 1rem;
+    padding: clamp(0.85rem, 4vw, 1.35rem);
+  }
+
+  .machine-card {
+    display: grid;
+    align-content: start;
+    gap: 0.85rem;
+    min-width: 0;
+    padding: clamp(0.9rem, 3.5vw, 1.25rem);
+    border: 2px solid var(--hm-mid);
+    background:
+      linear-gradient(rgba(255, 255, 255, 0.012) 50%, transparent 50%),
+      #050505;
+    background-size: 100% 4px;
+  }
+
+  .machine-card--orpheus {
+    border-color: var(--hm-white);
+  }
+
+  .machine-card__head {
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  .machine-card__tag {
+    margin: 0;
+    color: var(--hm-mid);
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .machine-card--orpheus .machine-card__tag {
+    color: var(--hm-white);
+  }
+
+  .machine-card h3 {
+    margin: 0;
+    font-size: clamp(1.15rem, 5vw, 1.55rem);
+    line-height: 1.1;
+    letter-spacing: 0.06em;
+  }
+
+  .machine-card__summary {
+    margin: 0;
+    color: var(--hm-strong);
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .machine-specs {
+    margin: 0;
+    padding: 0.7rem 0.75rem;
+    list-style: none;
+    display: grid;
+    gap: 0.4rem;
+    border: 1px solid var(--hm-line);
+    background: #030303;
+  }
+
+  .machine-specs li {
+    position: relative;
+    padding-left: 0.95rem;
+    color: var(--hm-strong);
+    font-size: 0.84rem;
+    line-height: 1.4;
+  }
+
+  .machine-specs li::before {
+    position: absolute;
+    left: 0;
+    top: 0.58em;
+    width: 0.42rem;
+    height: 1px;
+    background: var(--hm-mid);
+    content: '';
+  }
+
+  .machine-pricing {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.55rem;
+    padding: 0.55rem 0.75rem;
+    border: 1px dashed var(--hm-dim);
+    background: #030303;
+    color: var(--hm-strong);
+    font-size: 0.76rem;
+    letter-spacing: 0.06em;
+    line-height: 1.4;
+  }
+
+  .machine-pricing strong {
+    color: var(--hm-white);
+  }
+
+  .machine-actions {
+    display: grid;
+    gap: 0.65rem;
+    margin-top: 0.15rem;
+  }
+
+  .machine-primary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    width: 100%;
+    min-height: 52px;
+    padding: 0.85rem 1rem;
+    border: 3px solid var(--hm-white);
+    background: var(--hm-white);
+    color: #000;
+    font-family: monospace;
+    font-size: 0.86rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.3;
+    text-align: center;
+    text-decoration: none;
+    text-transform: uppercase;
+    overflow-wrap: break-word;
+  }
+
+  .machine-primary-btn:hover,
+  .machine-primary-btn:focus {
+    background: #000;
+    color: var(--hm-white);
+    border-color: var(--hm-white);
+  }
+
+  .machine-primary-btn:focus-visible {
+    outline: 2px solid var(--hm-white) !important;
+    outline-offset: 4px;
+  }
+
+  .machine-secondary-link {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.4rem 0;
+    border-bottom: 1px dashed var(--hm-dim);
+    color: var(--hm-mid);
+    font-size: 0.74rem;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+  }
+
+  .machine-secondary-link:hover,
+  .machine-secondary-link:focus {
+    color: var(--hm-white);
+    border-bottom-color: var(--hm-white);
+  }
+
+  .gdm-neck {
+    position: relative;
+    height: 46px;
+    overflow: hidden;
+    border: 2px inset #777;
+    background:
+      repeating-linear-gradient(0deg, transparent 0 calc(16.66% - 1px), #888 calc(16.66% - 1px) 16.66%),
+      repeating-linear-gradient(90deg, #101010 0 calc(9% - 2px), #555 calc(9% - 2px) 9%);
+  }
+
+  .gdm-neck i {
+    position: absolute;
+    top: 49%;
+    left: 12%;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 6px #eee;
+    animation: gdm-fingering 2.4s steps(1) infinite;
+  }
+
+  @keyframes gdm-fingering {
+    25% { left: 32%; top: 31%; }
+    50% { left: 52%; top: 66%; }
+    75% { left: 72%; top: 31%; }
+  }
+
+  .demo-slot {
+    display: grid;
+    gap: 0.5rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--hm-line);
+  }
+
+  .demo-slot__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 0.75rem;
+    color: var(--hm-mid);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+  }
+
+  .demo-slot__bar a {
+    color: var(--hm-strong);
+    border-bottom: 1px dashed var(--hm-dim);
+    text-decoration: none;
+  }
+
+  .demo-slot__bar a:hover,
+  .demo-slot__bar a:focus {
+    color: var(--hm-white);
+    border-bottom-color: var(--hm-white);
+  }
+
+  .demo-slot__stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border: 1px solid var(--hm-dim);
+    background: #000;
+  }
+
+  .demo-slot__load {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 48px;
+    padding: 0.7rem 0.95rem;
+    border: 2px solid var(--hm-white);
+    background: #000;
+    color: var(--hm-white);
+    font: inherit;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+  }
+
+  .demo-slot__load:hover,
+  .demo-slot__load:focus {
+    background: var(--hm-white);
+    color: #000;
+  }
+
+  :global(.demo-slot__frame) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  @media (min-width: 600px) {
+    .home-machines {
+      width: min(100% - 2rem, 780px);
+    }
+  }
+
+  @media (max-width: 350px) {
+    .home-machines {
+      width: calc(100% - 0.75rem);
+      border-width: 2px;
+    }
+
+    .machines-grid {
+      padding: 0.65rem;
+    }
+
+    .machine-card {
+      padding: 0.75rem;
+    }
+
+    .machine-primary-btn {
+      padding: 0.75rem 0.65rem;
+      font-size: 0.78rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gdm-neck i {
+      animation: none;
+    }
+  }
+</style>
