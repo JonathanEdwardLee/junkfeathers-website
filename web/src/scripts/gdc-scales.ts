@@ -2,19 +2,59 @@ export const keys = [
   "C", "D♭", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B",
   "C♯", "D♯", "G♭", "G♯", "A♯", "C♭", "B♯", "E♯", "F♭",
 ];
-export const tuning = [40, 45, 50, 55, 59, 64];
+export const standardKeyCount = 12;
+
+export type GuitarTuning = {
+  id: string;
+  label: string;
+  midi: number[];
+  strings: string[];
+};
+
+export const tunings: GuitarTuning[] = [
+  { id: "standard", label: "E Standard", midi: [40, 45, 50, 55, 59, 64], strings: ["E", "A", "D", "G", "B", "e"] },
+  { id: "drop-d", label: "Drop D", midi: [38, 45, 50, 55, 59, 64], strings: ["D", "A", "D", "G", "B", "e"] },
+  { id: "eb", label: "E♭ Standard", midi: [39, 44, 49, 54, 58, 63], strings: ["E♭", "A♭", "D♭", "G♭", "B♭", "e♭"] },
+  { id: "d-std", label: "D Standard", midi: [38, 43, 48, 53, 57, 62], strings: ["D", "G", "C", "F", "A", "d"] },
+  { id: "drop-c", label: "Drop C", midi: [36, 43, 48, 53, 57, 62], strings: ["C", "G", "C", "F", "A", "d"] },
+  { id: "dadgad", label: "DADGAD", midi: [38, 45, 50, 55, 57, 62], strings: ["D", "A", "D", "G", "A", "d"] },
+  { id: "open-g", label: "Open G", midi: [38, 43, 50, 55, 59, 62], strings: ["D", "G", "D", "G", "B", "d"] },
+  { id: "7-std", label: "7-String (B Std)", midi: [35, 40, 45, 50, 55, 59, 64], strings: ["B", "E", "A", "D", "G", "B", "e"] },
+];
+
+export function getTuning(id: string): GuitarTuning {
+  return tunings.find((t) => t.id === id) ?? tunings[0];
+}
+
+export const tuning = tunings[0].midi;
 export const numerals = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 const letters = "CDEFGAB";
 const natural = [0, 2, 4, 5, 7, 9, 11];
+const intervalNames = ["R", "♭2", "2", "♭3", "3", "4", "♭5", "5", "♭6", "6", "♭7", "7"];
+
+export function intervalLabel(semitones: number, scale?: Scale, degreeIndex?: number) {
+  const semi = ((semitones % 12) + 12) % 12;
+  if (semi === 0) return "R";
+  if (scale && degreeIndex !== undefined) {
+    const letterStep = scale.letters?.[degreeIndex] ?? degreeIndex;
+    if (semi === 6 && letterStep === 3) return "♯4";
+    if (semi === 8 && letterStep === 4) return "♯5";
+    if (semi === 3 && letterStep === 1) return "♯2";
+  }
+  return intervalNames[semi];
+}
+
 export function pitchClass(name: string) {
   return (natural[letters.indexOf(name[0])] + (name.includes("♯") ? 1 : name.includes("♭") ? -1 : 0) + 12) % 12;
 }
-type Scale = {
+
+export type Scale = {
   steps: number[];
   letters?: number[];
   backing?: string;
   hint?: string;
 };
+
 export const scales: Record<string, Scale> = {
   Major: { steps: [0, 2, 4, 5, 7, 9, 11], hint: "Also called Ionian" },
   "Natural minor": { steps: [0, 2, 3, 5, 7, 8, 10], hint: "Also called Aeolian" },
@@ -48,6 +88,37 @@ export const scales: Record<string, Scale> = {
   "Hirajōshi (guitar)": { steps: [0, 2, 3, 7, 8], letters: [0, 1, 2, 4, 5], hint: "Equal-tempered guitar adaptation" },
   "In Sen (guitar)": { steps: [0, 1, 5, 7, 10], letters: [0, 1, 3, 4, 6], hint: "Equal-tempered guitar adaptation" },
 };
+
+export const scaleGroups: { label: string; scales: string[] }[] = [
+  {
+    label: "Core",
+    scales: ["Major", "Natural minor", "Harmonic minor", "Jazz melodic minor"],
+  },
+  {
+    label: "Pentatonic & Blues",
+    scales: ["Minor pentatonic", "Major pentatonic", "Minor blues"],
+  },
+  {
+    label: "Modes",
+    scales: ["Dorian", "Phrygian", "Lydian", "Mixolydian", "Locrian", "Phrygian dominant"],
+  },
+  {
+    label: "Melodic & Harmonic Minor Modes",
+    scales: [
+      "Dorian ♭2", "Lydian augmented", "Lydian dominant", "Mixolydian ♭6",
+      "Locrian ♮2", "Altered", "Locrian ♮6", "Ionian augmented",
+      "Dorian ♯4", "Lydian ♯2", "Ultralocrian",
+    ],
+  },
+  {
+    label: "Symmetrical & World",
+    scales: [
+      "Whole tone", "Diminished (whole–half)", "Diminished (half–whole)",
+      "Hungarian minor", "Double harmonic major", "Hirajōshi (guitar)", "In Sen (guitar)",
+    ],
+  },
+];
+
 export function spellNotes(name: string, scale: Scale) {
   const key = pitchClass(name);
   return scale.steps.map((interval, index) => {
