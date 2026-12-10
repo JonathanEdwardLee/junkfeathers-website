@@ -14,9 +14,44 @@ const modes = Object.keys(scales);
 ---
 <Layout title="Free Guitar Practice Tools &amp; Metronome | Junkfeathers Tech" description="Guitar Discipline Machine GDM-01. Practice scales with playable tabs, increase your speed, explore chord progressions and track your musical development. Completely free.">
 <article class="gdc">
-<header class="gdc-head"><div><small>GUITAR DISCIPLINE MACHINE / GDM–01</small><h1>Become Most Excellent at Guitar</h1></div>
-<div class="transport"><button id="play">▶ Start</button><output id="status" tabindex="0"><span id="status-message">Ready</span></output><button id="balance" class="panel-icon" aria-label="Balanced view" title="Balanced view"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor"><path d="M2 2h6v6H2z M12 2h6v6h-6z M2 12h6v6H2z M12 12h6v6h-6z"/></svg></button><details id="gdm-menu"><summary class="panel-icon" aria-label="GDM menu" title="GDM menu"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor"><path d="M3 5h14M3 10h14M3 15h14"/></svg></summary><nav aria-label="GDM shortcuts"><a href="#guide-heading">Guide</a><button type="button" id="menu-support">Support GDM</button><a href="#contact-machine">Contact</a><a href={ORPHEUS_PLAY_STORE_URL} data-analytics-event="orpheus_get_click">Orpheus Deck on Google Play</a><a href="https://snorkleprawn.com">SnorklePrawn</a></nav></details></div><div class="account-bay" data-account-config={accountConfig}><button id="gdm-login" title="Sign in to save practice history. Optional for practice." disabled>Sign in</button></div></header>
-<div id="rack" data-focus="Balanced">
+<header class="gdc-head">
+  <div class="gdc-brand">
+    <small class="gdc-kicker">GUITAR DISCIPLINE MACHINE // GDM–01</small>
+    <div class="gdc-title-row">
+      <h1>Become Most Excellent at Guitar</h1>
+      <output id="status" tabindex="0"><span id="status-message">Ready</span></output>
+    </div>
+  </div>
+  <div class="gdc-utility">
+    <div class="account-bay" data-account-config={accountConfig}><button id="gdm-login" title="Sign in to save practice history. Optional for practice." disabled>Sign in</button></div>
+    <button id="balance" class="panel-icon" aria-label="Balanced view" title="Balanced 4-panel view (0)"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 2h6v6H2z M12 2h6v6h-6z M2 12h6v6H2z M12 12h6v6h-6z"/></svg></button>
+    <details id="gdm-menu"><summary class="panel-icon" aria-label="GDM menu" title="GDM menu"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 5h14M3 10h14M3 15h14"/></svg></summary><nav aria-label="GDM shortcuts"><a href="#guide-heading">Guide</a><button type="button" id="menu-support">Support GDM</button><a href="#contact-machine">Contact</a><a href={ORPHEUS_PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" data-analytics-event="orpheus_get_click">Orpheus Deck 2.0 on Google Play ↗</a><a href="https://snorkleprawn.com" target="_blank" rel="noopener noreferrer">SnorklePrawn ↗</a><div class="gdm-menu-keys" aria-label="Keyboard shortcuts"><strong>KEYS</strong><span>Space / P · Start/Stop</span><span>↑ / ↓ · BPM (±5 Shift)</span><span>T · Tap · M · Click</span><span>G · Guide · C · Chords</span><span>F · Full Scale · 1–4 / 0 · View</span></div></nav></details>
+  </div>
+</header>
+
+<div class="gdm-deck" role="region" aria-label="Transport and quick controls">
+  <button id="play" class="deck-pad deck-pad--play" type="button" title="Start or stop practice (Space / P)">▶ Start</button>
+  <div class="deck-bpm" aria-label="Quick tempo controls">
+    <button type="button" class="deck-step" data-bpm-step="-1" aria-label="Decrease tempo by 1 BPM" title="Decrease BPM (↓, Shift for −5)">−</button>
+    <span class="deck-bpm-readout"><strong data-deck-bpm>80</strong><small>BPM</small></span>
+    <button type="button" class="deck-step" data-bpm-step="1" aria-label="Increase tempo by 1 BPM" title="Increase BPM (↑, Shift for +5)">+</button>
+  </div>
+  <button type="button" class="deck-pad" data-deck-tap title="Tap tempo (T)"><span>TAP</span><i class="deck-led" aria-hidden="true"></i></button>
+  <button type="button" class="deck-pad" data-deck-click aria-pressed="true" title="Toggle Chronos click (M)"><span>CLICK</span><i class="deck-led" aria-hidden="true"></i></button>
+  <button type="button" class="deck-pad" popovertarget="scale-map" title="Open Full Scale fretboard map (F)"><span>MAP</span><i class="deck-led" aria-hidden="true"></i></button>
+</div>
+
+<nav class="gdm-mode-rail" aria-label="GDM modules">
+  <button type="button" class="mode-tab mode-tab--all" data-focus-tab="Balanced" aria-pressed="true" title="Balanced view (0)"><span>ALL</span><i aria-hidden="true"></i></button>
+  {panels.map((panel, index) => (
+    <button type="button" class="mode-tab" data-focus-tab={panel} aria-pressed="false" title={`${panel} module (${index + 1})`}>
+      <span>{panel}</span>
+      <i aria-hidden="true"></i>
+    </button>
+  ))}
+</nav>
+
+<div id="rack" data-focus="Balanced" data-mobile-panel="Technique">
 {panels.map(panel=><section data-panel={panel} aria-label={panel}>
 <header><h2>{panel}</h2><div>{panel === 'EXP' && <button id="open-lessons" class="panel-icon lesson-book-button" type="button" aria-haspopup="dialog" aria-label="Lesson books" title="Lesson books"><span aria-hidden="true"></span></button>}<button popovertarget={'controls-'+panel} class="panel-icon" title={panel+' settings'} aria-label={panel+' settings'}><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="m10 2-.6 2.5-2 .9-2.2-1.2-2 3.4 1.9 1.7-.2 2.2L3 13l1.5 3.7 2.5-.4 1.7 1.5.2 2.5 3.9.7 1.1-2.3 2.1-.6 2.1 1.4 2.5-3.1-1.6-1.9.4-2.2 2.2-1.2-1.1-3.8-2.5.1-1.5-1.6.1-2.5-3.8-1.1-1.4 2-1.4-.2ZM15.5 11.7a3.6 3.6 0 1 1-7.2 0 3.6 3.6 0 0 1 7.2 0Z"/></svg></button> {audioChannels[panel] && <div class="sound-control"><button class="sound-button panel-icon" type="button" popovertarget={'mix-'+panel} title={audioChannels[panel][1]+' volume and mute'} aria-label={audioChannels[panel][1]+' volume and mute'}><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3z"/><g fill="none" stroke="currentColor" stroke-width="2"><path class="sound-on" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="sound-off" d="m15 9 6 6m0-6-6 6"/></g></svg></button><div class="sound-pop" id={'mix-'+panel} popover="auto" aria-label={audioChannels[panel][1]+' controls'}><input type="range" aria-label={audioChannels[panel][1]+' volume'} id={audioChannels[panel][0]+'-level'} min="0" max="100" value="100"/><input type="checkbox" id={audioChannels[panel][0]} hidden checked={panel!=='Theory'}/><button type="button" data-mute-for={audioChannels[panel][0]} aria-pressed={panel==='Theory'}>Mute</button></div></div>} <button class="focus panel-icon" aria-pressed="false" title={'Enlarge '+panel} aria-label={'Enlarge '+panel}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path class="expand-mark" d="M4 10V4h6m4 0h6v6M4 14v6h6m10-6v6h-6"/><path class="restore-mark" d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></svg></button></div></header>
 {panel==='Timing' && <>
