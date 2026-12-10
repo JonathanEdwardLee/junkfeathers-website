@@ -9,8 +9,8 @@ import { ORPHEUS_PLAY_STORE_URL } from '../data/appShowcase';
 //   const ORPHEUS_V2_DEMO_YOUTUBE_URL = 'YOUR_ID';
 // Leave empty ('') to keep the video slot hidden until the demo is live.
 // =============================================================================
-const ORPHEUS_V2_DEMO_YOUTUBE_URL = '';
-const ORPHEUS_V2_DEMO_TITLE = 'Orpheus Deck 2.0 Demo';
+const ORPHEUS_V2_DEMO_YOUTUBE_URL = 'https://www.youtube.com/watch?v=Hjx4ZeG2-UM';
+const ORPHEUS_V2_DEMO_TITLE = 'Orpheus Deck 2.0 — Instrumental Recording with O-FX';
 
 function extractYouTubeId(input: string): string | null {
   const trimmed = input.trim();
@@ -99,12 +99,12 @@ const demoWatchUrl = demoVideoId ? `https://www.youtube.com/watch?v=${demoVideoI
           data-video-title={ORPHEUS_V2_DEMO_TITLE}
         >
           <div class="demo-slot__bar">
-            <span>ORPHEUS 2.0 DEMO</span>
+            <span>ORPHEUS 2.0 // INSTRUMENTAL O-FX DEMO</span>
             <a
               href={demoWatchUrl}
               target="_blank"
               rel="noopener noreferrer"
-              title="Watch Orpheus Deck 2.0 demo on YouTube (opens in a new tab)"
+              title="Watch Orpheus Deck 2.0 instrumental demo on YouTube (opens in a new tab)"
             >
               OPEN ON YOUTUBE ↗
             </a>
@@ -117,7 +117,7 @@ const demoWatchUrl = demoVideoId ? `https://www.youtube.com/watch?v=${demoVideoI
               aria-label={`Load privacy-enhanced YouTube player for ${ORPHEUS_V2_DEMO_TITLE}`}
             >
               <span aria-hidden="true">▶</span>
-              <span>LOAD DEMO VIDEO</span>
+              <span>LOAD INSTRUMENTAL DEMO</span>
             </button>
           </div>
         </div>

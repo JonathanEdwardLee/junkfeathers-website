@@ -1257,11 +1257,25 @@ body:has(.gdc) .main-navigation a {
   cursor: pointer;
 }
 
+.gdc #bpm-memory,
+.gdc #share-drill,
 .gdc #clear-bar-loop {
-  margin-left: auto;
   min-height: 24px;
   padding: 0.15rem 0.45rem;
   font-size: 0.64rem;
+}
+
+.gdc #bpm-memory {
+  border-style: dashed;
+  border-color: var(--gdm-fg);
+  color: var(--gdm-fg);
+}
+
+.gdc #share-drill {
+  margin-left: auto;
+}
+
+.gdc #clear-bar-loop {
   border-color: var(--gdm-fg);
 }
 
@@ -1605,14 +1619,20 @@ body:has(.gdc) .main-navigation a {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.35rem;
+}
+
+.gdc .exp-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
 }
 
 .gdc .exp-stat {
-  padding: 0.28rem 0.55rem;
+  padding: 0.28rem 0.5rem;
   border: 1px solid var(--gdm-dim);
   background: var(--gdm-bg);
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   letter-spacing: 0.08em;
 }
 
@@ -2012,6 +2032,254 @@ body:has(.gdc) .main-navigation a {
 .gdc #journal details { border-top: 1px solid var(--gdm-line); padding-block: 0.45rem; }
 .gdc #journal summary { cursor: pointer; }
 
+.gdc .dialog-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* Chromatic Tuner Dialog */
+.gdc #tuner-dialog {
+  width: min(440px, 94vw);
+}
+
+.gdc .tuner-display {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.9rem 0.85rem;
+  border: 1px solid var(--gdm-dim);
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.015) 50%, transparent 50%),
+    var(--gdm-bg);
+  background-size: 100% 4px;
+}
+
+.gdc .tuner-readout {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  text-align: center;
+}
+
+.gdc #tuner-note {
+  font-size: clamp(2.4rem, 7vw, 3.5rem);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.gdc #tuner-hz {
+  font-size: 0.78rem;
+  color: var(--gdm-mid);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
+
+.gdc #tuner-cents {
+  font-size: 0.76rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gdm-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.gdc .tuner-meter {
+  display: grid;
+  gap: 0.28rem;
+}
+
+.gdc .tuner-scale {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.62rem;
+  color: var(--gdm-mid);
+  letter-spacing: 0.06em;
+  font-style: normal;
+}
+
+.gdc .tuner-scale i {
+  font-style: normal;
+}
+
+.gdc .tuner-scale b {
+  color: var(--gdm-fg);
+}
+
+.gdc .tuner-track {
+  position: relative;
+  height: 22px;
+  border: 1px solid var(--gdm-dim);
+  background: #0a0a0a;
+  overflow: hidden;
+}
+
+.gdc .tuner-center {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: var(--gdm-mid);
+}
+
+.gdc #tuner-needle {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 50%;
+  width: 4px;
+  transform: translateX(-50%);
+  background: var(--gdm-fg);
+  transition: left 60ms linear;
+}
+
+.gdc .tuner-meter.in-tune .tuner-track {
+  border-color: var(--gdm-fg);
+  background: #1a1a1a;
+  box-shadow: inset 0 0 0 1px var(--gdm-fg);
+}
+
+.gdc .tuner-meter.in-tune #tuner-needle {
+  width: 8px;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.85);
+}
+
+.gdc .tuner-controls {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.7rem;
+}
+
+.gdc #tuner-mic-toggle {
+  width: 100%;
+  min-height: 38px;
+  font-size: 0.78rem;
+}
+
+.gdc #tuner-mic-toggle[aria-pressed="true"] {
+  background: var(--gdm-fg);
+  color: var(--gdm-bg);
+  border-color: var(--gdm-fg);
+}
+
+.gdc #tuner-status {
+  color: var(--gdm-mid);
+  font-size: 0.7rem;
+  text-align: center;
+}
+
+.gdc .tuner-ref-box {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--gdm-line);
+}
+
+.gdc .tuner-ref-head {
+  color: var(--gdm-mid);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.gdc .tuner-ref-head strong {
+  color: var(--gdm-fg);
+}
+
+.gdc .tuner-strings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(46px, 1fr));
+  gap: 0.35rem;
+}
+
+.gdc .tuner-string-btn {
+  display: grid;
+  place-items: center;
+  gap: 0.08rem;
+  min-height: 44px;
+  padding: 0.3rem 0.2rem;
+  border: 1px solid var(--gdm-dim);
+  background: var(--gdm-surface);
+  color: var(--gdm-fg);
+}
+
+.gdc .tuner-string-btn strong {
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.gdc .tuner-string-btn small {
+  font-size: 0.6rem;
+  color: var(--gdm-mid);
+}
+
+.gdc .tuner-string-btn.active-ref {
+  background: var(--gdm-fg);
+  color: var(--gdm-bg);
+  border-color: var(--gdm-fg);
+}
+
+.gdc .tuner-string-btn.active-ref small {
+  color: var(--gdm-bg);
+}
+
+/* Share EXP Trophy Card Dialog */
+.gdc #share-exp-dialog {
+  width: min(460px, 94vw);
+}
+
+.gdc .share-mode-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.3rem;
+  margin-bottom: 0.65rem;
+}
+
+.gdc .share-preview-wrap {
+  display: grid;
+  place-items: center;
+  padding: 0.45rem;
+  border: 1px solid var(--gdm-line);
+  background: #050505;
+}
+
+.gdc #share-card-preview {
+  display: block;
+  width: min(100%, 340px);
+  height: auto;
+  aspect-ratio: 1;
+  border: 1px solid var(--gdm-dim);
+}
+
+.gdc .share-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.65rem;
+}
+
+.gdc .share-card-actions button {
+  flex: 1 1 120px;
+  min-height: 36px;
+}
+
+.gdc .share-card-actions .share-primary {
+  background: var(--gdm-fg);
+  color: var(--gdm-bg);
+  border-color: var(--gdm-fg);
+}
+
+.gdc #share-card-status {
+  display: block;
+  margin-top: 0.45rem;
+  color: var(--gdm-mid);
+  font-size: 0.7rem;
+  text-align: center;
+}
+
 /* Welcome Dialog */
 .gdc #practice-welcome { width: min(27rem, 92vw); }
 .gdc #practice-welcome p { line-height: 1.5; color: var(--gdm-strong); }
@@ -2381,6 +2649,36 @@ body:has(.gdc) .main-navigation a {
 
   .gdc section.large #tab {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gdc .gdc-utility {
+    gap: 0.2rem;
+  }
+
+  .gdc .exp-foot {
+    gap: 0.2rem;
+  }
+
+  .gdc .exp-stat {
+    padding: 0.16rem 0.3rem;
+    font-size: 0.6rem;
+  }
+
+  .gdc .exp-actions {
+    gap: 0.18rem;
+  }
+
+  .gdc .exp-foot button {
+    min-height: 24px;
+    padding: 0.12rem 0.28rem;
+    font-size: 0.56rem;
+    letter-spacing: 0.03em;
+  }
+
+  .gdc .share-mode-bar .map-toggle {
+    padding: 0.18rem 0.2rem;
+    font-size: 0.58rem;
+    letter-spacing: 0.03em;
   }
 }
 

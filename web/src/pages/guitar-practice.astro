@@ -25,8 +25,9 @@ const enharmonicKeys = keys.slice(standardKeyCount);
   </div>
   <div class="gdc-utility">
     <div class="account-bay" data-account-config={accountConfig}><button id="gdm-login" title="Sign in to save practice history. Optional for practice." disabled>Sign in</button></div>
+    <button id="open-tuner" class="panel-icon" type="button" aria-haspopup="dialog" aria-label="Chromatic tuner" title="Chromatic guitar tuner (U)"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6.5 2v6.5a3.5 3.5 0 0 0 7 0V2M10 12v6M7.5 18h5"/></svg></button>
     <button id="balance" class="panel-icon" aria-label="Balanced view" title="Balanced 4-panel view (0)"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 2h6v6H2z M12 2h6v6h-6z M2 12h6v6H2z M12 12h6v6h-6z"/></svg></button>
-    <details id="gdm-menu"><summary class="panel-icon" aria-label="GDM menu" title="GDM menu"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 5h14M3 10h14M3 15h14"/></svg></summary><nav aria-label="GDM shortcuts"><a href="#guide-heading">Guide</a><button type="button" id="menu-support">Support GDM</button><a href="#contact-machine">Contact</a><a href={ORPHEUS_PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" data-analytics-event="orpheus_get_click">Orpheus Deck 2.0 on Google Play ↗</a><a href="https://snorkleprawn.com" target="_blank" rel="noopener noreferrer">SnorklePrawn ↗</a><div class="gdm-menu-keys" aria-label="Keyboard shortcuts"><strong>KEYS</strong><span>Space / P · Start/Stop</span><span>↑ / ↓ · BPM (±5 Shift)</span><span>T · Tap · M · Click</span><span>G · Guide · C · Chords</span><span>F · Full Scale · 1–4 / 0 · View</span></div></nav></details>
+    <details id="gdm-menu"><summary class="panel-icon" aria-label="GDM menu" title="GDM menu"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 5h14M3 10h14M3 15h14"/></svg></summary><nav aria-label="GDM shortcuts"><button type="button" id="menu-share-drill">Copy drill link</button><button type="button" id="menu-share-exp">Share EXP card (PNG/GIF)</button><a href="#guide-heading">Guide</a><button type="button" id="menu-support">Support GDM</button><a href="#contact-machine">Contact</a><a href={ORPHEUS_PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" data-analytics-event="orpheus_get_click">Orpheus Deck 2.0 on Google Play ↗</a><a href="https://snorkleprawn.com" target="_blank" rel="noopener noreferrer">SnorklePrawn ↗</a><div class="gdm-menu-keys" aria-label="Keyboard shortcuts"><strong>KEYS</strong><span>Space / P · Start/Stop</span><span>↑ / ↓ · BPM (±5 Shift)</span><span>T · Tap · M · Click · U · Tuner</span><span>G · Guide · C · Chords</span><span>F · Full Scale · 1–4 / 0 · View</span></div></nav></details>
   </div>
 </header>
 
@@ -110,7 +111,7 @@ const enharmonicKeys = keys.slice(standardKeyCount);
 <label>Pattern<select id="phrase">{Object.keys(patterns).map(p=><option value={p}>{p === "Diatonic thirds" ? "Skip one note" : p === "Triad outlines" ? "Skip-note groups" : p}</option>)}</select></label>
 <label>Sequence<select id="direction"><option>Up and down</option><option>Ascending</option><option>Descending</option><option>JunkBlock</option></select></label>
 <label>Notes/pulse<select id="division">{[1,2,3,4].map(n=><option>{n}</option>)}</select></label>
-</div><div class="technique-flags"><label class="flag-check"><input type="checkbox" id="root-anchor" /><span>Root to root</span></label><label class="flag-check"><input type="checkbox" id="show-picking" /><span>Pick ∏/V</span></label><button type="button" id="clear-bar-loop" hidden>Unlock bar loop</button></div></div></>}
+</div><div class="technique-flags"><label class="flag-check"><input type="checkbox" id="root-anchor" /><span>Root to root</span></label><label class="flag-check"><input type="checkbox" id="show-picking" /><span>Pick ∏/V</span></label><button type="button" id="bpm-memory" hidden title="Jump to your last practiced BPM for this scale and shape"></button><button type="button" id="share-drill" title="Copy shareable link for this exact drill">Copy drill</button><button type="button" id="clear-bar-loop" hidden>Unlock bar loop</button></div></div></>}
 {panel==='Theory' && <><div class="harmony-head"><div><h3 id="keyname"></h3><small id="relative"></small><small id="tonic"></small></div><label>Key<select id="theory-key"><optgroup label="Standard">{standardKeys.map((k,i)=><option value={i} selected={i===4}>{k}</option>)}</optgroup><optgroup label="Enharmonic">{enharmonicKeys.map((k,i)=><option value={i+standardKeyCount}>{k}</option>)}</optgroup></select></label><label>Scale<select id="theory-mode">{scaleGroups.map(g=><optgroup label={g.label}>{g.scales.map(s=><option>{s}</option>)}</optgroup>)}</select></label></div><div id="keyboard" aria-label="Scale and chord tones" role="img">{Array.from({length:24},(_,i)=><i data-pitch={i%12} class={[1,3,6,8,10].includes(i%12)?'black':'white'}></i>)}</div><table><caption>Scale harmony</caption><tbody id="harmony"></tbody></table><div id="changes" aria-label="Chord progression"></div>
 <div id="controls-Theory" class="tray"><header><h3>Chord progression</h3><button popovertarget="controls-Theory">Close</button></header><label>Preset<select id="preset"><option value="0,3,4,0">I · IV · V · I</option><option value="0,4,5,3">I · V · VI · IV</option><option value="1,4,0,-1">II · V · I</option><option value="0,3,4,-1">I · IV · V</option><option value="custom">Custom</option></select></label><div class="controls">{[0,3,4,0].map((v,i)=><label>Slot {i+1}<select id={'chord'+i}>{i>0 && <option value="-1">Skip</option>}{degrees.map((d,j)=><option value={j} selected={j===v}>{d}</option>)}</select></label>)}</div></div></>}
 {panel==='EXP' && <><div class="tray" id="controls-EXP" popover="auto"><header><h3>EXP settings</h3><button popovertarget="controls-EXP">Close</button></header>
@@ -118,7 +119,7 @@ const enharmonicKeys = keys.slice(standardKeyCount);
 <label>Chart<select id="exp-chart"><option value="week">Last seven days</option><option value="month">Last 30 days</option><option value="year">Last 12 months</option><option value="scales">Most practiced scales</option></select></label></div>
 <div class="display goal-meter"><small>Daily quest</small><strong id="daily-time">0:00</strong><span id="goal-label"></span><progress id="daily-progress" aria-label="Daily target"></progress></div>
 <small id="week-summary"></small><div id="history"></div>
-<div class="exp-foot"><span class="exp-stat"><b id="points">0</b> EXP</span><button id="open-journal" aria-haspopup="dialog">Practice journal</button></div><small id="practice"></small></>}
+<div class="exp-foot"><span class="exp-stat"><b id="points">0</b> EXP</span><div class="exp-actions"><button type="button" id="open-share-exp" aria-haspopup="dialog" title="Export shareable EXP card (PNG or animated GIF)">Share EXP</button><button id="open-journal" aria-haspopup="dialog">Journal</button></div></div><small id="practice"></small></>}
 </section>)}</div>
 <div id="gdm-celebration" class="gdm-celebration" aria-hidden="true"></div>
 <span id="goal-announcement" class="gdm-announcement" role="status"></span>
@@ -153,7 +154,7 @@ const enharmonicKeys = keys.slice(standardKeyCount);
 <button type="button" id="lesson-clear" hidden>Clear loaded lesson</button>
 </dialog>
 <dialog id="journal" aria-labelledby="journal-title">
-<header><h2 id="journal-title">Personal stats</h2><form method="dialog"><button>Close</button></form></header>
+<header><h2 id="journal-title">Personal stats</h2><div class="dialog-head-actions"><button type="button" id="journal-share-exp">Share EXP card</button><form method="dialog"><button>Close</button></form></div></header>
 <div class="journal-stats">
 <div><small>Fastest logged scale</small><strong id="journal-speed">—</strong></div>
 <div><small>Most played meter</small><strong id="journal-meter">—</strong></div>
@@ -167,6 +168,45 @@ const enharmonicKeys = keys.slice(standardKeyCount);
 <div id="journal-neck"></div>
 </section>
 <h3>Session log</h3><div id="session-list"></div>
+</dialog>
+<dialog id="tuner-dialog" aria-labelledby="tuner-title">
+<header><h2 id="tuner-title">Chromatic Tuner</h2><form method="dialog"><button>Close</button></form></header>
+<div class="tuner-display">
+  <div class="tuner-readout">
+    <strong id="tuner-note">—</strong>
+    <span id="tuner-hz">— Hz</span>
+    <output id="tuner-cents" aria-live="polite">Pluck a string</output>
+  </div>
+  <div id="tuner-meter" class="tuner-meter" aria-hidden="true">
+    <span class="tuner-scale"><i>♭50</i><i>−25</i><b>0</b><i>+25</i><i>♯50</i></span>
+    <div class="tuner-track"><span class="tuner-center"></span><i id="tuner-needle"></i></div>
+  </div>
+</div>
+<div class="tuner-controls">
+  <button type="button" id="tuner-mic-toggle" aria-pressed="false">Start Mic Tuner</button>
+  <small id="tuner-status" role="status">Mic off · click any string below for reference pitch</small>
+</div>
+<div class="tuner-ref-box">
+  <small class="tuner-ref-head">Reference pitches · <strong id="tuner-tuning-name">E Standard</strong></small>
+  <div id="tuner-strings" class="tuner-strings"></div>
+</div>
+</dialog>
+<dialog id="share-exp-dialog" aria-labelledby="share-exp-title">
+<header><h2 id="share-exp-title">Share EXP Card</h2><form method="dialog"><button>Close</button></form></header>
+<div class="share-mode-bar" role="group" aria-label="Card type">
+  <button type="button" class="map-toggle" data-share-mode="overall" aria-pressed="true">Overall EXP</button>
+  <button type="button" class="map-toggle" data-share-mode="daily" aria-pressed="false">Daily Quest</button>
+  <button type="button" class="map-toggle" data-share-mode="scale" aria-pressed="false">Scale Mastery</button>
+</div>
+<div class="share-preview-wrap">
+  <canvas id="share-card-preview" width="540" height="540" aria-label="Preview of your shareable EXP achievement card"></canvas>
+</div>
+<div class="share-card-actions">
+  <button type="button" id="share-download-png" class="share-primary">Download PNG</button>
+  <button type="button" id="share-download-gif">Download GIF</button>
+  <button type="button" id="share-native-btn" hidden>Share</button>
+</div>
+<small id="share-card-status" role="status">1080×1080 crisp PNG or looping animated GIF for social media.</small>
 </dialog>
 <dialog id="neck-dialog" aria-labelledby="neck-title">
 <header><h2 id="neck-title">Practice region</h2><form method="dialog"><button>Done</button></form></header>
