@@ -1424,6 +1424,7 @@ function updateTime(force = false) {
 }
 let context: AudioContext | null = null;
 let master: GainNode | null = null;
+let limiter: DynamicsCompressorNode | null = null;
 const channelGains = new Map<string, GainNode>();
 function channelLevel(id: string) {
   return input(id).checked ? number(id + "-level") / 100 : 0;
@@ -1564,7 +1565,7 @@ async function auditionMidi(midi: number) {
     context ??= new AudioContext();
     if (context.state === "suspended") await context.resume();
     const dest = channelGains.get("guide") ?? master ?? context.destination;
-    playPluckedString(context, dest, context.currentTime + 0.005, midi, 0.72, 0.42);
+    playPluckedString(context, dest, context.currentTime + 0.005, midi, 0.72, 0.26);
   } catch {}
 }
 
@@ -1731,7 +1732,7 @@ function playClickVoice(index: number, time: number, gain: number) {
 function click(time: number, level: number) {
   if (!level || !input("click-audio").checked) return;
   const index = select(level > 1 ? "accent" : "base").selectedIndex;
-  const gain = level === 2 ? 0.3 : level === 3 ? 0.23 : 0.17;
+  const gain = level === 2 ? 0.68 : level === 3 ? 0.52 : 0.42;
   playClickVoice(index, time, gain);
 }
 
@@ -1739,7 +1740,7 @@ function playChordBar(time: number, midiNotes: number[], barLength: number) {
   const ctx = context!;
   const bus = channelGains.get("chords")!;
   const duration = Math.min(3.6, Math.max(0.35, barLength * 0.94));
-  const perVoice = 0.09 / Math.max(1, Math.sqrt(midiNotes.length / 3));
+  const perVoice = 0.055 / Math.max(1, Math.sqrt(midiNotes.length / 3));
   midiNotes.forEach((midi, idx) => {
     const onset = time + idx * 0.014;
     const osc = ctx.createOscillator();
@@ -1827,7 +1828,7 @@ function schedule() {
     if (!lead && !gapSilent && subCount > 1 && input("click-audio").checked) {
       for (let s = 1; s < subCount; s++) {
         const subOnset = time + beat * subdivisionOffset(s, subCount, groovePct);
-        playClickVoice(6, subOnset, 0.095);
+        playClickVoice(6, subOnset, 0.24);
       }
     }
 
@@ -1862,7 +1863,7 @@ function schedule() {
         if (position < first - 1e-8 || position >= last - 1e-8) continue;
         const onset = time + Math.max(0, (position - first) * beat);
         if (!gapSilent && input("click-audio").checked)
-          playClickVoice(select("poly-voice").selectedIndex, onset, 0.13);
+          playClickVoice(select("poly-voice").selectedIndex, onset, 0.34);
         const dot = ring.children[i];
         at(onset, () => {
           ring.querySelector(".lit")?.classList.remove("lit");
@@ -1923,7 +1924,7 @@ function schedule() {
             onset,
             note.midi,
             Math.min(0.65, noteSpan * 1.15),
-            0.34,
+            0.16,
           );
         }
         const loop = iteration + 1;
@@ -1970,6 +1971,9 @@ function stop(message = "Stopped") {
   for (const bus of channelGains.values()) bus.disconnect();
   channelGains.clear();
   master?.disconnect();
+  limiter?.disconnect();
+  master = null;
+  limiter = null;
   session = null;
   storageKey = "";
   window.dispatchEvent(new Event("gdm-session-finished"));
@@ -2078,8 +2082,14 @@ async function toggle() {
     await context.resume();
     if (attempt !== generation || document.hidden) return;
     master = context.createGain();
-    master.gain.value = 0.55;
-    master.connect(context.destination);
+    master.gain.value = 0.72;
+    limiter = context.createDynamicsCompressor();
+    limiter.threshold.value = -6;
+    limiter.knee.value = 12;
+    limiter.ratio.value = 6;
+    limiter.attack.value = 0.002;
+    limiter.release.value = 0.08;
+    master.connect(limiter).connect(context.destination);
     for (const id of ["click-audio", "guide", "chords"]) {
       const bus = context.createGain();
       bus.gain.value = channelLevel(id);
