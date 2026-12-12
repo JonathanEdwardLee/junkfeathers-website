@@ -1,6 +1,6 @@
-import {stage,colors} from './stage.js?v=5'
-import {events,timings,chord,notes} from './music.js?v=3'
-import {bus,channel,sing} from './sound.js?v=5'
+import {stage,colors} from './stage.js?v=6'
+import {events,timings,chord,notes} from './music.js?v=6'
+import {bus,channel,sing} from './sound.js?v=6'
 
 const $=id=>document.getElementById(id)
 export function scene(canvas,s,mix){
