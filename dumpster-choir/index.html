@@ -4,29 +4,33 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="description" content="Make a song with six pixel raccoons. Paint a melody, stack harmonies and record a vertical music video in your browser.">
 <title>Dumpster Choir • Junkfeathers Tech</title>
-<link rel="stylesheet" href="panel.css?v=6">
+<link rel="stylesheet" href="panel.css?v=100">
 </head>
 <body>
 <main>
-<header><span>JUNKFEATHERS TECH<br>DC–01 / PREVIEW 06</span><h1>DUMPSTER CHOIR</h1><button id="show" aria-pressed="false">Stage view</button></header>
+<header><span>JUNKFEATHERS TECH<br>DC–01 / V1.0</span><h1>DUMPSTER CHOIR</h1><button id="show" aria-pressed="false">Stage view</button></header>
 <div class="stage">
 <canvas width="480" height="114" id="stage" title="Tap a raccoon to sleep or wake" aria-label="Six singing raccoons. Tap to sleep or wake or use the mixer buttons below."></canvas>
 <div id="singers"></div>
 <dialog id="channel" aria-labelledby="partTitle">
 <div class="strip"><strong id="partTitle"></strong><button id="closeMix">Done</button></div>
-<div id="mixer"></div><button id="flat">Reset part</button>
+<div id="mixer"></div>
+<div id="mixHint" role="status"></div>
+<div class="tools"><button id="audition" class="hot">Hear voice</button><button id="wake">Wake</button><button id="flat">Reset part</button></div>
+<p class="small">Hear voice plays a short sample even when asleep or muted. Reset part restores the choir voice, 85% level and center pan.</p>
 </dialog>
 </div>
 <div class="transport">
 <button class="hot" id="roll"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><rect x="2" y="2" width="20" height="20" rx="4" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="7" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg> Roll section</button>
-<button id="play">▶ Play</button><button id="stop">↤ Reset</button>
+<button id="play">▶ Play</button><button id="stop">↤ Rewind</button>
 <button id="all">Full mix</button><button id="undo">↶ Undo</button><button id="redo">↷ Redo</button>
 <label>Volume<input type="range" id="volume" value="65" aria-label="Volume"></label>
 </div>
 
 <div class="strip score">
-<span id="status">Tap a part to switch it on or off.</span><div id="sections"></div>
+<span id="status">Press Play, then tap a raccoon to join in.</span><div id="sections"></div>
 <div class="order"><select aria-label="Playback order" id="order"><option value="">Loop section</option><option>AB</option><option>ABC</option><option>AABA</option><option>ABABCB</option><option value="custom">Custom</option></select><button id="arrange">Arrange</button></div>
 </div>
 <dialog id="song" aria-labelledby="songTitle">
@@ -40,11 +44,22 @@
 <div id="display"></div>
 
 <div id="scroll"><canvas id="grid" width="960" height="350" tabindex="0" aria-label="Lead piano roll. Arrow keys move, space toggles a note, delete removes." ></canvas></div>
+<div class="quick">
+<button id="help">How to play</button><button id="files">Save / Export</button>
+<button id="surprise" title="Replace all unlocked sections and start playback. Undo to restore.">✦ Surprise me<small>New song</small></button>
+</div>
+<dialog id="helpBox" aria-labelledby="quickTitle">
+<div class="strip"><strong id="quickTitle">HOW TO PLAY</strong><button id="closeHelp">Done</button></div>
+<p><b>1 / Press Play.</b> Tap a raccoon or its name to wake it up. M mutes a voice. S lets you hear it alone. Tap S again to bring the others back.</p>
+<p><b>2 / Give them voices.</b> Open a gear and try Bom bom on Bass or Shoo bop on Alto. Follow choir puts a singer back under the group controls.</p>
+<p><b>3 / Make a song.</b> Tap the grid to edit Lead. Roll section rewrites the current four bars. Surprise Me replaces the whole song and mix, except locked parts and individual voice choices. Undo works until you leave or reload.</p>
+<p><b>4 / Keep it.</b> Save a song file to edit later. Export WAV for audio, MIDI for notes, or Record video for a vertical clip.</p>
+</dialog>
 <div id="desk">
 <details open><summary><i id="choirLight"></i>01 / Singers <span id="vocalData"></span></summary>
 <section id="voices"></section>
-<div class="jam"><button class="hot" id="surprise" aria-describedby="scope">✦ Surprise me</button>
-<div><strong id="feel"></strong><span id="scope">New song &amp; mix across A, B and C · Respects locks · Undo to restore</span></div></div>
+<div class="jam">
+<div><strong id="feel"></strong><span id="scope">Colored gear = individual voice. Select Follow choir to use the group sound.</span></div></div>
 <div class="tools"><button id="demo">Lead only</button><button id="melody"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><rect x="2" y="2" width="20" height="20" rx="4" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="7" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg> Melody</button><button id="mutate">Vary</button><button id="clear">Clear lead</button><button id="copy">Copy to B</button><label><input type="checkbox" id="lockLead"> Lock lead</label><label><input type="checkbox" id="paintMode"> Touch paint</label></div></details>
 <details open><summary><i id="backLight"></i>02 / Chords <span id="backData"></span></summary>
 <section id="settings"></section>
@@ -59,16 +74,26 @@
 <div class="strip"><span>Select a part to rehearse. Each pass lowers the guide voice.</span><label><input id="fade" type="checkbox"> Fade guide</label></div>
 <div id="guide"></div><p id="practice">Pick a singer and start the loop. Their guide fades over eight passes.</p>
 </details>
-<details><summary>05 / Songbook &amp; instructions</summary>
-<p>Lead only recalls the opening Doo ba doo wah sound without changing your melody. Press M to mute, S to solo, or the gear to mix a part. The colored bars show awake singers, with muted parts dimmed. The grid edits the lead. Other voices follow its notes and the chord progression even when the chord audio is off.</p><p>Loop section repeats the selected letter. Select a song order or use Arrange to build one. Play starts at the first letter. WAV and MIDI follow the order once with the current mix.</p>
+<details><summary>05 / Instructions</summary>
+<p>Lead only recalls the opening Doo ba doo wah sound without changing your melody. Press M to mute, S to solo, or the gear to choose a voice, level and pan. A colored gear means that singer has an individual voice. The colored bars show awake singers, with muted parts dimmed. The grid edits the lead. Other voices follow its notes and the chord progression even when the chord audio is off.</p><p>Loop section repeats the selected letter. Select a song order or use Arrange to build one. Play starts at the first letter. WAV and MIDI follow the order once with the current mix.</p>
 <p>Each section loops four bars in 4/4. Tap a cell to add or remove a note. Drag across cells to paint. Hold Shift while dragging to sustain. On phones turn on Touch paint to draw, then turn it off to scroll sideways. With snap off, every note is fair game.</p>
-<p>Surprise Me builds a full performance and starts at A. Lock lead or chords to keep those parts in all three sections and preserve the key and scale. Undo restores the previous song during this session. Roll regenerates the current section and starts playback. Locks protect against rolls and variations. Changing key or scale updates the chord degrees and future rolls, preserving your painted notes. Tap the part or raccoon to sleep or wake. Mute keeps a singer awake. Solo isolates a line. Full mix wakes and unmutes everyone. Stage view shows all six parts. Return to Edit to paint the lead.</p>
+<p>Surprise Me builds a full performance and starts at A. Lock lead or chords to keep those parts in all three sections and preserve the key and scale. Undo restores the previous song during this session. Save / Export also holds the song from before the latest Surprise Me when browser storage is available. Roll regenerates the current section and starts playback. Locks protect against rolls and variations. Changing key or scale updates the chord degrees and future rolls, preserving your painted notes. Tap the part or raccoon to sleep or wake. Mute keeps a singer awake. Solo isolates a line. Full mix wakes and unmutes everyone. Stage view shows all six parts. Return to Edit to paint the lead.</p>
 <p>Edits autosave on this device when storage is available. Save a copy before clearing browser data. A song file contains all three sections and their settings.</p>
-<button id="save">Save song</button> <button id="open">Load song</button><input hidden type="file" id="file" accept=".json">
-<button id="midi">Export MIDI</button> <button id="wav">Export WAV</button>
 </details>
 </div>
-<div class="strip capture"><button id="video">Record video</button><span>9:16 · One pass with audio · Saved locally</span></div>
+<dialog id="fileBox" aria-labelledby="fileTitle">
+<div class="strip"><strong id="fileTitle">SAVE / EXPORT</strong><button id="closeFiles">Done</button></div>
+<p>Song files keep all three sections, voices and mix settings for editing.</p>
+<div class="tools"><button id="save">Save song</button><button id="open">Load song</button><input hidden type="file" id="file" accept=".json"></div>
+<p id="storage"></p>
+<button id="recover" hidden>Restore before Surprise Me</button>
+<p id="exportOrder"></p>
+<div class="tools"><button id="midi">Export MIDI</button><button id="wav">Export WAV</button></div>
+<p class="small">MIDI saves notes. WAV saves the sound. Muted and sleeping parts are omitted.</p>
+<button id="recordHere">Record vertical video</button>
+<p id="fileStatus" role="status"></p>
+</dialog>
+<div class="strip capture"><button id="video">Record video</button><span>9:16 · One pass with audio · Preview before saving</span></div>
 <dialog id="film" aria-label="Record vertical video">
 <strong>DC–01 / VIDEO</strong>
 <p id="report" role="status"></p>
@@ -77,5 +102,5 @@
 <div class="strip"><a id="clip" hidden>Save video</a><button id="finish">Cancel</button></div>
 </dialog>
 </main>
-<script type="module" src="choir.js?v=6"></script>
+<script type="module" src="choir.js?v=100"></script>
 </body></html>

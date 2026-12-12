@@ -1,4 +1,4 @@
-import {vowels,seq,events,timings,roles} from './music.js?v=6'
+import {vowels,seq,events,timings,roles} from './music.js?v=100'
 export function channel(ctx,dest,pan=0){
  const gain=ctx.createGain(), stereo=ctx.createStereoPanner()
  stereo.pan.value=pan/100
@@ -47,6 +47,7 @@ export function sing(ctx,dest,e,start,s,level){
  gain.gain.linearRampToValueAtTime(amp*(hum?.31:.83),release-Math.min(.085,(release-t)*.36))
  gain.gain.linearRampToValueAtTime(0,release)
  osc.connect(gain).connect(dest);osc.start(t);osc.stop(end)
+ return gain
 }
 export function bus(ctx,volume,recording){
  const g=ctx.createGain(), c=ctx.createDynamicsCompressor()
