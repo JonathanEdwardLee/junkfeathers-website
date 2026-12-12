@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Dumpster Choir • Junkfeathers Tech</title>
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+<main>
+<header><span>JUNKFEATHERS <b>TECH</b></span><span>DC–01 &nbsp; / &nbsp; PREVIEW 01</span></header>
+<h1>DUMPSTER CHOIR</h1>
+<div class="stage">
+<canvas width="480" height="114" id="stage" aria-label="Six pixel raccoons sing in a moonlit Ozarks alley"></canvas>
+<div id="singers"></div>
+</div>
+<div class="strip"><span id="status" role="status">Roll a tune or paint the lead below.</span><button id="all">Full mix</button></div>
+<div class="transport">
+<button class="hot" id="roll">⚄ Roll song</button>
+<button id="play">▶ Play</button><button id="stop">↤ Reset</button>
+<button id="undo">↶ Undo</button><button id="redo">↷ Redo</button>
+<label>Volume<input type="range" id="volume" value="65" aria-label="Volume"></label>
+</div>
+<section id="settings"></section>
+<div class="strip"><strong>01 / SCORE</strong><div id="sections"></div><label><input type="checkbox" id="chain"> A → B → C</label></div>
+<div id="chords"></div>
+<div id="scroll"><canvas id="grid" width="960" height="350" tabindex="0" aria-label="Lead piano roll. Arrow keys move, space toggles a note, delete removes." ></canvas></div>
+<div class="strip"><label><input type="checkbox" id="paintMode"> Touch paint</label><span id="hint"></span><label><input type="checkbox" id="snap"> Snap to scale</label></div>
+<div class="tools">
+<button id="melody">⚄ Melody</button><button id="changes">⚄ Chords</button><button id="mutate">Vary</button>
+<button id="clear">Clear lead</button><button id="copy">Copy to B</button>
+</div>
+<div class="strip"><label><input type="checkbox" id="lockLead"> Lock lead</label><label><input type="checkbox" id="lockChords"> Lock chords</label><label><input type="checkbox" id="backing" checked> Chord backing</label></div>
+<details open><summary>02 / Choir rehearsal</summary>
+<div class="strip"><span>Tap a name to solo. Tap − to mute.</span><label><input id="fade" type="checkbox"> Fade guide</label></div>
+<div id="guide"></div><p id="practice">Pick a singer and start the loop. Their guide fades over eight passes.</p>
+</details>
+<details><summary>03 / Songbook &amp; instructions</summary>
+<p>Each section loops four bars in 4/4. Tap a cell to add or remove a note. Drag across cells to paint. Hold Shift while dragging to sustain. On phones turn on Touch paint to draw, then turn it off to scroll sideways. With snap off, every note is fair game.</p>
+<p>Roll regenerates the current section and starts playback. Locks protect against rolls and variations. Changing key or scale updates the chord degrees and future rolls, preserving your painted notes. Select a singer to hear their line and see its outline on the score.</p>
+<p>Edits autosave on this device when storage is available. Save a copy before clearing browser data. A song file contains all three sections and their settings.</p>
+<button id="save">Save song</button> <button id="open">Load song</button><input hidden type="file" id="file" accept=".json">
+<button id="midi">Export MIDI</button> <button id="wav">Export WAV</button>
+</details>
+<footer>JUNKFEATHERS TECH &nbsp; • &nbsp; OZARKS AFTER DARK</footer>
+</main>
+<script type="module" src="choir.js"></script>
+</body></html>
