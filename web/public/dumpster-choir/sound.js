@@ -1,4 +1,4 @@
-import {vowels,seq,events,timings,roles} from './music.js?v=3'
+import {vowels,seq,events,timings,roles} from './music.js?v=6'
 export function channel(ctx,dest,pan=0){
  const gain=ctx.createGain(), stereo=ctx.createStereoPanner()
  stereo.pan.value=pan/100
@@ -28,15 +28,24 @@ export function sing(ctx,dest,e,start,s,level){
    lfo.connect(depth).connect(osc.detune)
    lfo.start(t);lfo.stop(end)
  }
- const onset=({Wah:.72,La:.91,Doo:.96,Ba:.94,Shoo:.87,Bop:.94})[e.syllable]
+ // Popped consonants, glides and closed-mouth endings share the
+ // note clock with the stage, WAV render and video recorder.
+ const clipped=['Zip','Zap'].includes(e.syllable)
+ const hum=['Bom','Dum'].includes(e.syllable)
+ const onset=({Zip:1.08,Zap:1.12,Zoo:.84,Bee:.96,Dah:.93,Wee:.76,Ya:.81,Bom:1.07,Dum:1.04,Wah:.72,La:.91,Doo:.96,Ba:.94,Shoo:.87,Bop:.94})[e.syllable]
  osc.frequency.setValueAtTime(hz*(pad?1:onset||.972),t)
- osc.frequency.exponentialRampToValueAtTime(hz,t+(e.syllable==='Wah'?.107:.046))
+ osc.frequency.exponentialRampToValueAtTime(hz,t+(['Wah','Wee','Ya','Zoo'].includes(e.syllable)?.107:.046))
  const amp=(pad?.055:e.v===0?.24:.146)*level
- const attack=({Doo:.014,Ba:.009,La:.032,Wah:.095,Shoo:.075,Bop:.011})[e.syllable]||.034
+ const attack=({Zip:.008,Zap:.007,Zoo:.066,Bee:.011,Dah:.015,Wee:.064,Ya:.048,Bom:.012,Dum:.01,Doo:.014,Ba:.009,La:.032,Wah:.095,Shoo:.075,Bop:.011})[e.syllable]||.034
  gain.gain.setValueAtTime(0,t)
  gain.gain.linearRampToValueAtTime(amp,t+Math.min(e.len*.28,pad?.18:attack))
- gain.gain.linearRampToValueAtTime(amp*.83,end-Math.min(.085,e.len*.36))
- gain.gain.linearRampToValueAtTime(0,end)
+ const release=clipped?t+Math.min(.25,e.len*.75):end
+ if(hum){
+   gain.gain.linearRampToValueAtTime(amp*.42,t+e.len*.55)
+   osc.frequency.exponentialRampToValueAtTime(hz*.975,end)
+ }
+ gain.gain.linearRampToValueAtTime(amp*(hum?.31:.83),release-Math.min(.085,(release-t)*.36))
+ gain.gain.linearRampToValueAtTime(0,release)
  osc.connect(gain).connect(dest);osc.start(t);osc.stop(end)
 }
 export function bus(ctx,volume,recording){
