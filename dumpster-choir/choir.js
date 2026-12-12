@@ -212,6 +212,7 @@ function draw(){
    }
    return
  }
+ rect(0,0,960,350,'#0c1014')
  for(const n of rows){
    const y=(79-n)*14
    rect(0,y,960,13,inScale(s,n)?'#2b3b40':'#171e25')
@@ -321,6 +322,7 @@ async function play(){
 }
 function stop(){
  run++;playing=false;clearInterval(timer);loopBus?.disconnect();beat=-1;pass=0
+ $('scroll').scrollLeft=0
  $('play').textContent='▶ Play';msg('Stopped');draw();practice()
 }
 $('play').onclick=()=>playing?stop():play()
