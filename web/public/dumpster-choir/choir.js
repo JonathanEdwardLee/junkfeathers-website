@@ -1,6 +1,6 @@
-import {roles as names,patterns,notes,scales,styles,vowels,seq,nearest,inScale,chord,rows,generate,guess,timings,events} from './music.js?v=3'
-import {channel,bus,sing,download,wav,midi} from './sound.js?v=5'
-import {stage,colors} from './stage.js?v=5'
+import {roles as names,patterns,notes,scales,styles,vowels,seq,nearest,inScale,chord,rows,generate,surprise,guess,timings,events} from './music.js?v=6'
+import {channel,bus,sing,download,wav,midi} from './sound.js?v=6'
+import {stage,colors} from './stage.js?v=6'
 const $=id=>document.getElementById(id), key='jf-dc-01-v1'
 const options={key:notes,scale:Object.keys(scales),bpm:seq(201).map(i=>i+40),groove:['Straight','Lilt','Swing'],style:styles,vowel:Object.keys(vowels),pattern:Object.keys(patterns),chaos:seq(11).map(i=>i*10)}
 const defaultPan=[0,-25,25,0,48,-48]
@@ -34,9 +34,19 @@ let part=0,solo=-1,guide=0,pass=0,muted=new Set(),history=[],future=[]
 let ctx,master,loopBus,playing=false,beat=-1,timer,run=0
 const paintStage=stage($('stage')), grid=$('grid'), pen=grid.getContext('2d')
 const current=()=>s.parts[part], msg=t=>$('status').textContent=t
-function snapshot(){history.push(JSON.stringify(s));if(history.length>80)history.shift();future=[]}
+function checkpoint(){
+ return {song:JSON.stringify(s),part,solo,guide,muted:[...muted],fade:$('fade').checked}
+}
+function snapshot(){history.push(checkpoint());if(history.length>80)history.shift();future=[]}
 function edit(fn,keepTime=false){snapshot();fn();refresh(keepTime)}
-function travel(from,to){if(from.length){to.push(JSON.stringify(s));s=decode(from.pop());refresh()}}
+function travel(from,to){
+ if(!from.length)return
+ to.push(checkpoint())
+ const state=from.pop()
+ s=decode(state.song);part=state.part;solo=state.solo;guide=state.guide
+ muted=new Set(state.muted);$('fade').checked=state.fade
+ refresh()
+}
 $('undo').onclick=()=>travel(history,future)
 $('redo').onclick=()=>travel(future,history)
 function button(parent,label,act,on){
@@ -245,7 +255,21 @@ function section(){
 function persist(){
  try{localStorage.setItem(key,JSON.stringify(s))}catch{msg('Storage unavailable. Save a song file.')}
 }
+const feels={
+ Campfire:'Close chords follow the lead',Grunge:'Parallel scale harmonies',
+ Cathedral:'Sustained chords under the melody','Doo-wop':'Backbeat replies over held bass',
+ Haunted:'High sustained harmonies',Echo:'Staggered copies of the lead',Pulse:'Offbeat chord stabs',
+ 'Answer back':'The choir answers the first two beats of each bar',Staircase:'Voices enter from low to high',
+ Stomp:'Bass and baritone trade hits under the backbeat'
+}
+$('surprise').onclick=()=>{
+ edit(()=>{
+   surprise(s);part=0;solo=-1;muted.clear();$('fade').checked=false
+ })
+ if(!playing)play()
+}
 function refresh(keepTime=false){
+ $('feel').textContent=s.style+' · '+feels[s.style]
  syncOrder()
  if(!s.enabled[solo])solo=-1
  if(!s.enabled[guide])$('fade').checked=false
@@ -372,7 +396,7 @@ grid.onpointerup=e=>{
  if(e.pointerType!=='mouse'&&cursor===drag)put(...cursor,'toggle')
  drag=null;refresh()
 }
-grid.onpointercancel=()=>{if(drag){s=decode(history.pop());drag=null;refresh()}}
+grid.onpointercancel=()=>{if(drag){s=decode(history.pop().song);drag=null;refresh()}}
 grid.onkeydown=e=>{
  if(performanceView||!s.enabled[0])return
  const [i,n]=cursor
@@ -510,7 +534,7 @@ $('video').onclick=async()=>{
  try{
    ctx??=new AudioContext()
    await ctx.resume()
-   const {record}=await import('./video.js?v=5')
+   const {record}=await import('./video.js?v=6')
    record(ctx,s,s.order||'ABC'[part],mix,volume())
  }catch{msg('Video unavailable. Try WAV or another browser.')}
  finally{$('video').disabled=false}
