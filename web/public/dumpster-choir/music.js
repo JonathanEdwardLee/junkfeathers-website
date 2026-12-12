@@ -163,6 +163,7 @@ export function score(s,p){
      prev[v]=line[i]=note
    }
  }
+ for(let v=1;v<6;v++)if(p.manual?.[v])lines[v]=p.manual[v].slice()
  return lines
 }
 export function guess(lead){
@@ -203,4 +204,21 @@ export function events(s,p){
  return out.map(e=>({
    ...e,...(e.v===6?{syllable:'',vowel:s.vowel}:diction(s,e.v,index[e.v]++)),t:times[e.i],len:times[e.j]-times[e.i]
  }))
+}
+
+export function reroll(s,p,v,vary){
+ const previous=score(s,p)[v],range=[0,68,61,46,75,54][v]
+ const line=previous.slice()
+ const starts=seq(32).filter(i=>line[i]>0)
+ if(!starts.length)for(let i=0;i<32;i+=4)starts.push(i)
+ const index=pick(starts)
+ let last=range+pick([-4,0,4])
+ for(const i of starts){
+   if(vary&&i!==index)continue
+   const pc=chord(s,p.chords[i>>3]).pc
+   const allowed=seq(21).map(j=>range-10+j).filter(n=>pc.includes(n%12)&&n!==previous[i])
+   last=nearest(allowed,last*.6+range*.4+pick([-6,-3,0,3,6]))
+   line[i]=last
+ }
+ p.manual[v]=line
 }

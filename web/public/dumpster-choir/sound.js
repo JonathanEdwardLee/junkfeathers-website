@@ -1,4 +1,4 @@
-import {vowels,seq,events,timings,roles} from './music.js?v=100'
+import {vowels,seq,events,timings,roles} from './music.js?v=110'
 export function channel(ctx,dest,pan=0){
  const gain=ctx.createGain(), stereo=ctx.createStereoPanner()
  stereo.pan.value=pan/100
@@ -11,7 +11,7 @@ export function sing(ctx,dest,e,start,s,level){
  const t=start+e.t, end=t+e.len, pad=e.v===6
  const osc=ctx.createOscillator(), gain=ctx.createGain()
  const hz=440*2**((e.n-69)/12)
- if(pad)osc.type='triangle'
+ if(pad)osc.type=s.timbre==='Soft sine'?'sine':'triangle'
  else{
    const peaks=vowels[e.vowel||s.vowel], size=[1,.98,.93,.77,1.14,.87][e.v]
    const warmth=[.53,.69,.45,.79,.38,.62][e.v]
@@ -38,13 +38,14 @@ export function sing(ctx,dest,e,start,s,level){
  const amp=(pad?.055:e.v===0?.24:.146)*level
  const attack=({Zip:.008,Zap:.007,Zoo:.066,Bee:.011,Dah:.015,Wee:.064,Ya:.048,Bom:.012,Dum:.01,Doo:.014,Ba:.009,La:.032,Wah:.095,Shoo:.075,Bop:.011})[e.syllable]||.034
  gain.gain.setValueAtTime(0,t)
- gain.gain.linearRampToValueAtTime(amp,t+Math.min(e.len*.28,pad?.18:attack))
+ gain.gain.linearRampToValueAtTime(amp,t+Math.min(e.len*.28,pad?(s.timbre==='Pluck'?.006:.18):attack))
  const release=clipped?t+Math.min(.25,e.len*.75):end
  if(hum){
    gain.gain.linearRampToValueAtTime(amp*.42,t+e.len*.55)
    osc.frequency.exponentialRampToValueAtTime(hz*.975,end)
  }
- gain.gain.linearRampToValueAtTime(amp*(hum?.31:.83),release-Math.min(.085,(release-t)*.36))
+ if(pad&&s.timbre==='Pluck')gain.gain.exponentialRampToValueAtTime(amp*.025,t+e.len*.85)
+ else gain.gain.linearRampToValueAtTime(amp*(hum?.31:.83),release-Math.min(.085,(release-t)*.36))
  gain.gain.linearRampToValueAtTime(0,release)
  osc.connect(gain).connect(dest);osc.start(t);osc.stop(end)
  return gain
