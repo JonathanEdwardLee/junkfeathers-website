@@ -1,13 +1,14 @@
-import {roles as names,patterns,diction,voiceChoices,notes,scales,styles,vowels,seq,nearest,inScale,chord,rows,generate,surprise,guess,timings,events} from './music.js?v=100'
-import {channel,bus,sing,download,wav,midi} from './sound.js?v=100'
-import {stage,colors} from './stage.js?v=100'
+import {score,reroll,roles as names,patterns,diction,voiceChoices,notes,scales,styles,vowels,seq,nearest,inScale,chord,rows,generate,surprise,guess,timings,events} from './music.js?v=110'
+import {channel,bus,sing,download,wav,midi} from './sound.js?v=110'
+import {stage,colors} from './stage.js?v=110'
 const $=id=>document.getElementById(id), key='jf-dc-01-v1'
 const options={key:notes,scale:Object.keys(scales),bpm:seq(201).map(i=>i+40),groove:['Straight','Lilt','Swing'],style:styles,vowel:Object.keys(vowels),pattern:Object.keys(patterns),chaos:seq(11).map(i=>i*10)}
 const defaultPan=[0,-25,25,0,48,-48]
-const defaults=()=>({voices:Array(6).fill('Follow choir'),order:'',bed:85,pattern:'Vowel',enabled:Array(6).fill(true),pan:defaultPan.slice(),level:Array(6).fill(85)})
+const defaults=()=>({timbre:'Warm pad',voices:Array(6).fill('Follow choir'),order:'',bed:85,pattern:'Vowel',enabled:Array(6).fill(true),pan:defaultPan.slice(),level:Array(6).fill(85)})
 let s={...defaults(),enabled:seq(6).map(i=>i===0),pattern:'Doo ba doo wah',key:9,scale:'Minor',bpm:96,groove:0,style:'Campfire',vowel:'Ah',count:6,chaos:30,
  lockLead:false,lockChords:false,backing:false,snap:false,
  parts:seq(3).map(()=>({lead:Array(32).fill(0),chords:[0,5,2,6]}))}
+s.parts.forEach(p=>p.manual=Array(6).fill(null))
 s.parts.forEach(p=>generate(s,p,'roll'))
 s.parts[0].chords=[0,5,2,6]
 s.parts[0].lead=[69,-1,72,71,69,-1,64,0,65,-1,69,67,65,-1,64,0,64,-1,67,69,72,-1,71,0,67,-1,71,69,67,-1,-1,0]
@@ -22,22 +23,29 @@ function decode(raw){
  if(!index(a.count-1,6))throw Error()
  if(!rawSong.enabled)a.enabled=seq(6).map(i=>i<a.count)
  a.count=6
+ if(!['Warm pad','Soft sine','Pluck'].includes(a.timbre))throw Error()
  if(!arr(a.voices,6,x=>voiceChoices.includes(x)))throw Error()
  if(!arr(a.enabled,6,x=>typeof x==='boolean')||!arr(a.level,6,x=>index(x,101))||
     !arr(a.pan,6,x=>Number.isInteger(x)&&Math.abs(x)<=100))throw Error()
  for(const k in options)if(['key','groove'].includes(k)?!index(a[k],options[k].length):!options[k].includes(a[k]))throw Error()
  for(const k of flags)if(typeof a[k]!=='boolean')throw Error()
  if(!arr(a.parts,3,p=>arr(p.lead,32,x=>x===-1||x===0||rows.includes(x))&&arr(p.chords,4,d=>index(d,7))))throw Error()
+ for(const p of a.parts){
+   p.manual??=Array(6).fill(null)
+   if(!arr(p.manual,6,line=>line===null||arr(line,32,n=>Number.isInteger(n)&&(n===0||n===-1||n>=36&&n<=90))))throw Error()
+ }
  return a
 }
 const flags=['lockLead','lockChords','backing','snap']
 try{if(localStorage.getItem(key))s=decode(localStorage.getItem(key))}catch{}
+let target=0,drawer='',hold=false
+const letter=()=>'ABC'[part],orderNow=()=>hold?'':s.order
 let part=0,solo=-1,guide=0,pass=0,muted=new Set(),history=[],future=[]
 let ctx,master,loopBus,playing=false,beat=-1,timer,run=0
 const paintStage=stage($('stage')), grid=$('grid'), pen=grid.getContext('2d')
 const current=()=>s.parts[part], msg=t=>$('status').textContent=t
 function checkpoint(){
- return {song:JSON.stringify(s),part,solo,guide,muted:[...muted],fade:$('fade').checked}
+ return {song:JSON.stringify(s),target,hold,part,solo,guide,muted:[...muted],fade:$('fade').checked}
 }
 function snapshot(){history.push(checkpoint());if(history.length>80)history.shift();future=[]}
 function edit(fn,keepTime=false){snapshot();fn();refresh(keepTime)}
@@ -45,7 +53,12 @@ function travel(from,to){
  if(!from.length)return
  to.push(checkpoint())
  const state=from.pop()
- s=decode(state.song);part=state.part;solo=state.solo;guide=state.guide
+ s=decode(state.song);target=state.target;
+ if(target&&drawer!=='edit'){
+   drawer='edit'
+   panels.forEach(k=>{$(k).hidden=k!==drawer;$('open'+k).setAttribute('aria-expanded',String(k===drawer))})
+ }
+ hold=state.hold;part=state.part;solo=state.solo;guide=state.guide
  muted=new Set(state.muted);$('fade').checked=state.fade
  refresh()
 }
@@ -67,7 +80,7 @@ function menu(parent,label,items,index,act){
 }
 const menus={}
 Object.keys(options).forEach((k,i)=>{
- menus[k]=menu(i<2?'settings':i<4?'rhythm':'voices',['Key','Scale','BPM','Groove','Harmony','Vowel','Syllables','Chaos %'][i],options[k],0,
+ menus[k]=menu(['style','key','bpm'].includes(k)?'quick'+k:i<2?'settings':i<4?'rhythm':'voices',['Key','Scale','BPM','Groove','Harmony','Vowel','Syllables','Roll chaos %'][i],options[k],0,
    j=>edit(()=>{s[k]=['key','groove'].includes(k)?j:options[k][j];if(k==='vowel')s.pattern='Vowel'},k==='chaos'))
 })
 for(const k of flags)$(k).onchange=()=>edit(()=>s[k]=$(k).checked,true)
@@ -243,11 +256,11 @@ let draft=''
 function setOrder(order){
  const resume=playing
  if(resume)stop()
- edit(()=>{s.order=order;if(order)part='ABC'.indexOf(order[0])})
+ edit(()=>{hold=false;s.order=order;if(order)part='ABC'.indexOf(order[0])})
  if(resume)play()
 }
 function syncOrder(){
- $('order').value=presets.includes(s.order)?s.order:'custom'
+ $('order').value=presets.includes(orderNow())?orderNow():'custom'
 }
 function previewOrder(){
  $('sequence').textContent=draft||'—'
@@ -272,8 +285,8 @@ function indicators(){
  const active=names.filter((_,i)=>s.enabled[i])
  const singing=levels().slice(0,6).some(Boolean)
  const vocal=s.pattern==='Vowel'?s.vowel:s.pattern
- const order=s.order||'Loop '+ 'ABC'[part]
- const pos=playing&&live&&live.position>=0&&s.order?' '+(live.position+1)+'/'+s.order.length:''
+ const order=orderNow()||'Loop '+ 'ABC'[part]
+ const pos=playing&&live&&live.position>=0&&orderNow()?' '+(live.position+1)+'/'+s.order.length:''
  const backing=!s.backing?'OFF':solo>=0?'SOLO CUT':s.bed+'%'
  const text=[notes[s.key]+' '+s.scale,s.bpm+' BPM',options.groove[s.groove],order+pos,
    active.length+'V '+s.style,vocal,'CHD '+backing]
@@ -284,7 +297,7 @@ function indicators(){
  if($('fade').checked)text.push('Guide '+names[guide])
  if(s.snap)text.push('Snap')
  if(s.lockLead||s.lockChords)text.push('Lock '+[s.lockLead?'lead':'',s.lockChords?'chords':''].join(' ').trim())
- $('display').textContent=text.join('  ·  ')
+ $('dataText').textContent=text.join('  ·  ')
  $('songData').textContent=s.bpm+' BPM / '+options.groove[s.groove]
  $('vocalData').textContent=active.length+' ON / '+vocal
  $('backData').textContent=notes[s.key]+' '+s.scale+' / '+backing
@@ -295,8 +308,9 @@ function indicators(){
 }
 function section(){
  $('sections').replaceChildren()
- seq(3).forEach(i=>button('sections','ABC'[i],()=>{part=i;refresh()},part===i))
- $('copy').textContent='Copy to '+'BCA'[part]
+ seq(3).forEach(i=>button('sections','ABC'[i],()=>{part=i;hold=!!s.order;refresh()},part===i))
+ updateEditor()
+ $('copy').textContent='Copy '+letter()+' → '+'BCA'[part]
  $('chords').replaceChildren()
  const labels=seq(7).map(d=>chord(s,d).name)
  current().chords.forEach((d,b)=>menu('chords','Bar '+(b+1),labels,d,j=>edit(()=>current().chords[b]=j)))
@@ -323,11 +337,12 @@ $('surprise').onclick=()=>{
  backup=structuredClone(s)
  try{localStorage.setItem(key+'-backup',JSON.stringify(backup))}catch{}
  edit(()=>{
-   surprise(s);part=0;solo=-1;muted.clear();$('fade').checked=false
+   surprise(s);for(const p of s.parts)p.manual.fill(null);hold=false;target=0;part=0;solo=-1;muted.clear();$('fade').checked=false
  })
  if(!playing)play()
 }
 function refresh(keepTime=false){
+ updateEditor()
  if(!playing&&!levels().some(Boolean))msg('Wake or unmute a singer to hear the choir.')
  else if($('status').textContent==='Wake or unmute a singer to hear the choir.')msg('Press Play to hear your mix.')
  $('feel').textContent=s.style+' · '+feels[s.style]
@@ -338,8 +353,8 @@ function refresh(keepTime=false){
  for(const k in menus)menus[k].selectedIndex=['key','groove'].includes(k)?s[k]:options[k].indexOf(s[k])
  flags.forEach(k=>$(k).checked=s[k])
  $('undo').disabled=!history.length;$('redo').disabled=!future.length
- $('roll').disabled=s.lockLead&&s.lockChords
- $('melody').disabled=$('mutate').disabled=s.lockLead
+ $('roll').disabled=drawer==='edit'?target===0&&s.lockLead:s.lockLead&&s.lockChords
+ $('melody').disabled=$('mutate').disabled=target===0&&s.lockLead
  $('changes').disabled=s.lockChords
  persist()
  if(keepTime){mixChanged();return}
@@ -350,10 +365,11 @@ function practice(){
  indicators()
  $('practice').textContent=$('fade').checked?names[guide]+' · pass '+Math.min(8,pass+1)+'/8 · guide '+Math.round(Math.max(0,1-pass/7)*100)+'% · '+(pass>=7?'Your turn!':'Sing along.'):'Pick a singer and start the loop. Their guide fades over eight passes.'
 }
-for(const what of ['roll','melody','changes','mutate'])$(what).onclick=()=>{
- edit(()=>generate(s,current(),what));if(!playing)play()
+for(const what of ['roll','changes'])$(what).onclick=()=>{
+ if(what==='roll'&&drawer==='edit')return $('melody').onclick()
+ edit(()=>{hold=!!s.order;generate(s,current(),what)});if(!playing)play()
 }
-$('clear').onclick=()=>edit(()=>current().lead.fill(0))
+
 $('copy').onclick=()=>edit(()=>{s.parts[(part+1)%3]=structuredClone(current());msg('Copied section '+'ABC'[part]+' to '+'BCA'[part])})
 let cursor=[0,69]
 let performanceView=false
@@ -387,14 +403,14 @@ function draw(){
  const lines=events(s,current()).filter(e=>e.v<6&&s.enabled[e.v])
  // Include bass and soprano pitches outside the paintable lead register.
  if(!drag){
-   topNote=Math.max(79,...lines.map(e=>e.n))
-   rowCount=topNote-Math.min(55,...lines.map(e=>e.n))+1
+   topNote=Math.max(paintRange().at(-1),...lines.map(e=>e.n))
+   rowCount=topNote-Math.min(paintRange()[0],...lines.map(e=>e.n))+1
  }
  const step=350/rowCount
  rect(0,0,960,350,'#0c1014')
  for(let r=0;r<rowCount;r++){
    const n=topNote-r,y=r*step
-   rect(0,y,960,step-.65,inScale(s,n)?'#253338':'#151c21')
+   rect(0,y,960,step-.65,$('shade').checked&&inScale(s,n)?colors[target]+(n%12===s.key?'55':'26'):'#111319')
    if(step>=11||n%12===0||n%12===7){
      pen.fillStyle='#ced7c9';pen.font='11px monospace'
      pen.fillText(notes[n%12]+(Math.floor(n/12)-1),4,y+Math.min(step,11))
@@ -413,15 +429,15 @@ function draw(){
      const h=(step-1)/stack.length
      const y=(topNote-e.n)*step+stack.indexOf(e)*h
      const x=32+i*29
-     rect(x+Number(i===e.i),y,29-Number(i===e.i)-Number(i===e.j-1),h,colors[e.v]+(mix[e.v]?'ff':'66'))
+     rect(x+Number(i===e.i),y,29-Number(i===e.i)-Number(i===e.j-1),h,colors[e.v]+(!mix[e.v]?'45':drawer==='edit'&&e.v!==target?'83':'ff'))
      if(beat===i&&mix[e.v])rect(x+1,y,27,1,'white')
    }
  }
  if(document.activeElement===grid){pen.strokeStyle='white';pen.strokeRect(33+29*cursor[0],(topNote-cursor[1])*step,26,step-1)}
 }
 function put(i,n,mode){
- const a=current().lead
- if(s.snap)n=nearest(rows.filter(x=>inScale(s,x)),n)
+ const a=editable()
+ if(s.snap)n=nearest(paintRange().filter(x=>inScale(s,x)),n)
  if(mode==='sustain'&&i>0&&a[i-1])a[i]=-1
  else if(mode==='erase'||mode==='toggle'&&a[i]===n){
    a[i]=0;while(a[++i]===-1)a[i]=0
@@ -436,8 +452,8 @@ function point(e){
 $('paintMode').onchange=()=>grid.classList.toggle('paint',$('paintMode').checked)
 grid.onpointerdown=e=>{
  if(drag||performanceView)return
- if(!rows.includes(point(e)[1])){msg('Paint the lead between G3 and G5.');return}
- if(!s.enabled[0]){msg('Wake Lead to paint notes.');return}
+ if(!paintRange().includes(point(e)[1])){msg('Outside the range for '+names[target]);return}
+ if(!s.enabled[target]){msg('Wake '+names[target]+' to paint notes.');return}
  grid.setPointerCapture(e.pointerId)
  drag=cursor=point(e);painted=e.pointerType==='mouse'
  if(painted){snapshot();put(...cursor,'toggle')}
@@ -445,7 +461,7 @@ grid.onpointerdown=e=>{
 grid.onpointermove=e=>{
  if(!drag||!grid.hasPointerCapture(e.pointerId))return
  const [i,n]=point(e)
- if(!rows.includes(n))return
+ if(!paintRange().includes(n))return
  if(i===cursor[0]&&n===cursor[1])return
  if(e.pointerType!=='mouse'&&!$('paintMode').checked)return
  if(!painted){snapshot();painted=true;put(...drag,'paint')}
@@ -459,10 +475,10 @@ grid.onpointerup=e=>{
 }
 grid.onpointercancel=()=>{if(drag&&painted){s=decode(history.pop().song);drag=null;refresh()}else drag=null}
 grid.onkeydown=e=>{
- if(performanceView||!s.enabled[0])return
+ if(performanceView||!s.enabled[target])return
  const [i,n]=cursor
  if(e.key===' '||e.key==='Delete')edit(()=>put(i,n,e.key===' '?'toggle':'erase'))
- else if(e.key.startsWith('Arrow'))cursor=[Math.min(31,Math.max(0,i+(e.key==='ArrowRight')-(e.key==='ArrowLeft'))),Math.min(79,Math.max(55,n+(e.key==='ArrowUp')-(e.key==='ArrowDown')))]
+ else if(e.key.startsWith('Arrow'))cursor=[Math.min(31,Math.max(0,i+(e.key==='ArrowRight')-(e.key==='ArrowLeft'))),Math.min(paintRange().at(-1),Math.max(paintRange()[0],n+(e.key==='ArrowUp')-(e.key==='ArrowDown')))]
  else return
  e.preventDefault();draw()
 }
@@ -505,15 +521,15 @@ function begin(fromStart=false){
  if(loopBus)loopBus.disconnect()
  loopBus=ctx.createGain();loopBus.connect(master)
  const length=timings(s)[32]
- const position=fromStart?0:live&&s.order[live.position]==='ABC'[part]?live.position:s.order.indexOf('ABC'[part])
- if(fromStart&&s.order){part='ABC'.indexOf(s.order[0]);section()}
+ const position=fromStart?0:live&&orderNow()[live.position]==='ABC'[part]?live.position:orderNow().indexOf('ABC'[part])
+ if(fromStart&&orderNow()){part='ABC'.indexOf(orderNow()[0]);section()}
  live=schedule(part,ctx.currentTime+.035,0,position);next=null;pass=0;beat=-1
  practice()
  timer=setInterval(()=>{
    const now=ctx.currentTime, end=live.at+length
    if(!next&&now>end-.18){
-     const position=s.order?(live.position+1)%s.order.length:0
-     const sectionIndex=s.order?'ABC'.indexOf(s.order[position]):live.sectionIndex
+     const position=orderNow()?(live.position+1)%orderNow().length:0
+     const sectionIndex=orderNow()?'ABC'.indexOf(orderNow()[position]):live.sectionIndex
      next=schedule(sectionIndex,Math.max(now,end),live.round+1,position)
    }
    if(next&&now>=next.at){
@@ -521,7 +537,7 @@ function begin(fromStart=false){
      live=next;next=null;beat=-1;part=live.sectionIndex;pass=live.round;section();practice()
    }
  },35)
- $('play').textContent='■ Stop';msg('Playing')
+ $('loop').textContent='Stop';$('play').textContent='■ Stop';msg('Playing')
 }
 async function play(){
  const id=++run
@@ -536,10 +552,10 @@ async function play(){
 function stop(){
  run++;playing=false;clearInterval(timer);loopBus?.disconnect();beat=-1;pass=0
  $('scroll').scrollLeft=0
- $('play').textContent='▶ Play';msg('Stopped');draw();practice()
+ $('loop').textContent='▶ Hear '+letter();$('play').textContent='▶ Play';msg('Stopped');draw();practice()
 }
 $('play').onclick=()=>playing?stop():play()
-$('stop').onclick=()=>{stop();part=s.order?'ABC'.indexOf(s.order[0]):0;section();indicators()}
+$('stop').onclick=()=>{stop();part=orderNow()?'ABC'.indexOf(s.order[0]):part;section();indicators()}
 const reduced=matchMedia("(prefers-reduced-motion: reduce)")
 let lastFrame=-100
 function frame(time){
@@ -581,7 +597,7 @@ $('files').onclick=()=>{
 $('closeFiles').onclick=()=>$('fileBox').close()
 function loadSong(song){
  edit(()=>{
-   s=song;part=s.order?'ABC'.indexOf(s.order[0]):0;solo=-1;muted.clear();$('fade').checked=false
+   s=song;hold=false;target=0;part=s.order?'ABC'.indexOf(s.order[0]):0;solo=-1;muted.clear();$('fade').checked=false
  })
  $('fileBox').close()
  msg('Song restored · Undo to go back')
@@ -612,6 +628,125 @@ for(const type of ['midi','wav'])$(type).onclick=async()=>{
  }catch{$('fileStatus').textContent='Check your mix or try a different browser.'}
  finally{$(type).disabled=false}
 }
+
+$('timbre').onchange=()=>edit(()=>{s.timbre=$('timbre').value;s.backing=true})
+const rangeFor=[55,55,48,36,63,42]
+const paintRange=()=>target===0?rows:seq([25,31,31,25,28,31][target]).map(i=>rangeFor[target]+i)
+function editable(){
+ const p=current()
+ if(!target)return p.lead
+ return p.manual[target]??=score(s,p)[target].slice()
+}
+const pickSinger=menu('quicktarget','Edit singer',names,0,i=>openPanel('edit',i))
+const panels=['edit','group','music','tempo']
+function openPanel(id,i){
+ const previousHold=hold
+ const opening=(id==='edit'&&i!==undefined)||drawer!==id
+ drawer=opening?id:''
+ if(drawer==='edit'){
+   target=i??target
+   if(!s.enabled[target])edit(()=>{s.enabled[target]=true;muted.delete(target)},true)
+   cursor=[0,[69,68,61,46,75,54][target]]
+   hold=!!s.order
+ }else target=0
+ for(const k of panels){
+   $(k).hidden=k!==drawer
+   $('open'+k).setAttribute('aria-expanded',String(k===drawer))
+ }
+ refresh(previousHold===hold)
+}
+panels.forEach(id=>$('open'+id).onclick=()=>openPanel(id))
+$('closeEdit').onclick=()=>openPanel('edit')
+$('editFromGear').onclick=()=>{
+ $('channel').close()
+ openPanel('edit',selected)
+ $('edit').scrollIntoView({block:'nearest'})
+}
+$('undoLine').onclick=$('undo').onclick
+$('loop').onclick=()=>playing?stop():play()
+$('resumeOrder').onclick=()=>{hold=false;part='ABC'.indexOf(s.order[0]);refresh();if(!playing)play()}
+function updateEditor(){
+ const title=names[target]+' · '+letter()
+ pickSinger.selectedIndex=target
+ $('quicktarget').style.setProperty('--chosen',colors[target])
+ $('dial').setAttribute('aria-valuetext',notes[s.key])
+ $('dial').value=s.key
+ $('dial').style.setProperty('--angle',(s.key*26-143)+'deg')
+ $('rollLabel').textContent=drawer==='edit'?'Roll '+title:'Roll '+letter()
+ $('editorTag').textContent='Edit '+title+' · '
+ $('editorTag').style.color=colors[target]
+ $('roll').title=drawer==='edit'?'Roll only '+title:'Change the lead and chords in '+letter()+' only. Custom parts stay put.'
+ $('editing').textContent=title+' / '+(!target?'Lead':current().manual[target]?'Custom':'Automatic')
+ $('edit').style.setProperty('--ink',colors[target])
+ $('rollLine').textContent='Roll '+title
+ $('clear').textContent='Clear '+title
+ $('mutate').textContent='Vary '+title
+ $('undoLine').disabled=!history.length
+ $('relink').hidden=!target||!current().manual[target]
+ $('explain').textContent=target?'Only '+names[target]+' in '+letter()+' changes. Follow lead returns to automatic harmony.':'Lead edits change automatic harmonies in '+letter()+'. Custom lines stay put.'
+ $('chordTitle').textContent='Chords · '+letter()
+ $('resumeOrder').hidden=!hold||!s.order
+ $('resumeOrder').textContent='▶ '+s.order
+ $('resumeOrder').title='Resume the whole arrangement from the start'
+ $('timbre').value=s.timbre
+ $('loop').textContent=playing?'Stop':'▶ Hear '+letter()
+ $('changes').lastChild.textContent=' Chords '+letter()
+ grid.setAttribute('aria-label',performanceView?'Choir overview':title+' piano roll. Arrows move, space toggles a note, delete removes.')
+}
+$('dial').oninput=()=>{
+ const k=Number($('dial').value)
+ if(k!==s.key)edit(()=>s.key=k)
+}
+for(const id of ['melody','mutate','clear','relink'])$(id).onclick=()=>{
+ edit(()=>{
+   hold=!!s.order
+   const p=current()
+   if(id==='relink')p.manual[target]=null
+   else if(id==='clear')editable().fill(0)
+   else if(!target)generate(s,p,id)
+   else reroll(s,p,target,id==='mutate')
+ })
+ if(!playing&&id!=='clear')play()
+}
+$('hamb').onclick=()=>$('nav').showModal()
+$('doneNav').onclick=()=>$('nav').close()
+$('saveQuick').onclick=()=>$('files').onclick()
+$('prefs').onclick=()=>$('options').showModal()
+$('doneOptions').onclick=()=>$('options').close()
+$('practiceBtn').onclick=()=>$('rehearse').showModal()
+$('donePractice').onclick=()=>$('rehearse').close()
+$('startPractice').onclick=()=>{if(playing)stop();else play()}
+for(const id of ['help','files','practiceBtn','prefs']){
+ const action=$(id).onclick
+ $(id).onclick=()=>{$('nav').close();action()}
+}
+const hints={
+ play:'Start or stop playback.',stop:'Return to the start without erasing notes.',all:'Wake all six and clear mute and solo.',
+ undo:'Restore the previous edit.',redo:'Bring back the edit you undid.',undoLine:'Undo the last change anywhere in the song.',
+ melody:'Try a new line for this singer in this section.',clear:'Remove only this line. Undo restores it.',mutate:'Try a smaller change to this line.',
+ relink:'Discard this custom line and use automatic harmony again.',changes:'Choose new chords in this section only.',
+ copy:'Replace the next section with this one, including all custom lines.',openedit:'Paint or roll a single part.',opengroup:'Choose group syllables and the sound of automatic harmonies.',
+ openmusic:'Choose the scale, backing sound and chords.',opentempo:'Choose groove or tap a tempo.',order:'Select the order for the whole song.',arrange:'Build an order from A, B and C.',
+ target:'Choose a singer to edit. Sleeping singers wake up.',style:'Automatic harmony for every section.',key:'Set the key across the whole song. Painted notes stay put.',
+ scale:'Changes chords and automatic harmonies throughout the song.',bpm:'Beats per minute across all sections.',groove:'Timing of offbeat notes.',chaos:'Higher values add bigger jumps when rolling the lead.',
+ pattern:'Syllables for all singers set to Follow choir.',vowel:'Switch the group to one vowel.',dial:'Drag left or right to set the key.',snap:'Move new notes to the nearest in-key pitch.',
+ backing:'Add or remove the backing chords.',bed:'Backing volume.',lockLead:'Protect the lead from random rolls.',lockChords:'Protect chords from random rolls.'
+}
+for(const [id,t] of Object.entries(hints))($(id)||menus[id]||pickSinger).title=t
+for(const id of ['tips','shade']){
+ try{$(id).checked=localStorage.getItem(key+'-'+id)!=='off'}catch{}
+ $(id).onchange=()=>{
+   try{localStorage.setItem(key+'-'+id,$(id).checked?'on':'off')}catch{}
+   draw()
+ }
+}
+document.addEventListener('mouseover',e=>{
+ const el=e.target.closest('[title],[data-tip]')
+ if(!el)return
+ if(el.title)el.dataset.tip=el.title
+ el.title=$('tips').checked?el.dataset.tip:''
+},true)
+
 refresh();requestAnimationFrame(frame)
 
 let taps=[]
@@ -635,7 +770,7 @@ $('video').onclick=async()=>{
  try{
    ctx??=new AudioContext()
    await ctx.resume()
-   const {record}=await import('./video.js?v=100')
+   const {record}=await import('./video.js?v=110')
    record(ctx,s,s.order||'ABC'[part],mix,volume())
  }catch{msg('Video unavailable. Try WAV or another browser.')}
  finally{$('video').disabled=false}

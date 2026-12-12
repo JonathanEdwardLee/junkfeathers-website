@@ -6,24 +6,34 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="description" content="Make a song with six pixel raccoons. Paint a melody, stack harmonies and record a vertical music video in your browser.">
 <title>Dumpster Choir • Junkfeathers Tech</title>
-<link rel="stylesheet" href="panel.css?v=100">
+<link rel="stylesheet" href="panel.css?v=110">
 </head>
 <body>
 <main>
-<header><span>JUNKFEATHERS TECH<br>DC–01 / V1.0</span><h1>DUMPSTER CHOIR</h1><button id="show" aria-pressed="false">Stage view</button></header>
+<header><span>JUNKFEATHERS TECH<br>DC–01 / V1.1 TEST</span><h1>DUMPSTER CHOIR</h1><button id="show" aria-pressed="false">Stage view</button><button id="hamb" aria-label="Menu">☰</button></header>
+<dialog id="nav" aria-label="Choir menu">
+<div class="strip"><b>DC–01 / MENU</b><button id="doneNav">Done</button></div>
+<button id="help">How to play</button><button id="files">Save / Export</button>
+<button id="practiceBtn">Vocal practice</button><button id="prefs">Settings</button>
+<a href="https://junkfeathers.com/guitar-practice/" target="_blank" rel="noopener">GDM ↗</a>
+<a href="https://junkfeathers.com/tech/" target="_blank" rel="noopener">Junkfeathers Tech ↗</a></dialog>
+<dialog id="options"><div class="strip"><strong>SETTINGS</strong><button id="doneOptions">Done</button></div>
+<p><label><input id="tips" type="checkbox" checked> Show desktop hover tips</label></p>
+<p><label><input id="shade" type="checkbox" checked> Shade notes in the scale</label></p>
+<p class="small">Tinted rows are in key. The brighter rows mark the root. You can still play outside the scale.</p></dialog>
 <div class="stage">
 <canvas width="480" height="114" id="stage" title="Tap a raccoon to sleep or wake" aria-label="Six singing raccoons. Tap to sleep or wake or use the mixer buttons below."></canvas>
 <div id="singers"></div>
 <dialog id="channel" aria-labelledby="partTitle">
 <div class="strip"><strong id="partTitle"></strong><button id="closeMix">Done</button></div>
-<div id="mixer"></div>
+<button id="editFromGear">Edit this melody</button><div id="mixer"></div>
 <div id="mixHint" role="status"></div>
 <div class="tools"><button id="audition" class="hot">Hear voice</button><button id="wake">Wake</button><button id="flat">Reset part</button></div>
 <p class="small">Hear voice plays a short sample even when asleep or muted. Reset part restores the choir voice, 85% level and center pan.</p>
 </dialog>
 </div>
 <div class="transport">
-<button class="hot" id="roll"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><rect x="2" y="2" width="20" height="20" rx="4" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="7" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg> Roll section</button>
+<button class="hot" id="roll"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><rect x="2" y="2" width="20" height="20" rx="4" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="7" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg> <span id="rollLabel">Roll A</span></button>
 <button id="play">▶ Play</button><button id="stop">↤ Rewind</button>
 <button id="all">Full mix</button><button id="undo">↶ Undo</button><button id="redo">↷ Redo</button>
 <label>Volume<input type="range" id="volume" value="65" aria-label="Volume"></label>
@@ -31,7 +41,7 @@
 
 <div class="strip score">
 <span id="status">Press Play, then tap a raccoon to join in.</span><div id="sections"></div>
-<div class="order"><select aria-label="Playback order" id="order"><option value="">Loop section</option><option>AB</option><option>ABC</option><option>AABA</option><option>ABABCB</option><option value="custom">Custom</option></select><button id="arrange">Arrange</button></div>
+<div class="order"><select aria-label="Playback order" id="order"><option value="">Loop section</option><option>AB</option><option>ABC</option><option>AABA</option><option>ABABCB</option><option value="custom">Custom</option></select><button id="resumeOrder" hidden>Song</button><button id="arrange">Arrange</button></div>
 </div>
 <dialog id="song" aria-labelledby="songTitle">
 <strong id="songTitle">SONG ORDER</strong>
@@ -41,46 +51,46 @@
 <div class="tools"><button id="remove">⌫ Back</button><button id="empty">Clear</button></div>
 <div class="tools"><button id="discard">Cancel</button><button id="apply" class="hot">Use order</button></div>
 </dialog>
-<div id="display"></div>
+<div id="display"><span id="editorTag"></span><span id="dataText"></span></div>
 
 <div id="scroll"><canvas id="grid" width="960" height="350" tabindex="0" aria-label="Lead piano roll. Arrow keys move, space toggles a note, delete removes." ></canvas></div>
-<div class="quick">
-<button id="help">How to play</button><button id="files">Save / Export</button>
-<button id="surprise" title="Replace all unlocked sections and start playback. Undo to restore.">✦ Surprise me<small>New song</small></button>
-</div>
-<dialog id="helpBox" aria-labelledby="quickTitle">
-<div class="strip"><strong id="quickTitle">HOW TO PLAY</strong><button id="closeHelp">Done</button></div>
-<p><b>1 / Press Play.</b> Tap a raccoon or its name to wake it up. M mutes a voice. S lets you hear it alone. Tap S again to bring the others back.</p>
-<p><b>2 / Give them voices.</b> Open a gear and try Bom bom on Bass or Shoo bop on Alto. Follow choir puts a singer back under the group controls.</p>
-<p><b>3 / Make a song.</b> Tap the grid to edit Lead. Roll section rewrites the current four bars. Surprise Me replaces the whole song and mix, except locked parts and individual voice choices. Undo works until you leave or reload.</p>
-<p><b>4 / Keep it.</b> Save a song file to edit later. Export WAV for audio, MIDI for notes, or Record video for a vertical clip.</p>
-</dialog>
 <div id="desk">
-<details open><summary><i id="choirLight"></i>01 / Singers <span id="vocalData"></span></summary>
+<div class="rack"><div class="tile" id="tileedit"><button class="lid" id="openedit" aria-controls="edit" aria-expanded="false">Melody <span aria-hidden="true">⚙︎</span></button><div id="quicktarget"></div></div><div class="tile" id="tilegroup"><button class="lid" id="opengroup" aria-controls="group" aria-expanded="false">Singers <span aria-hidden="true">⚙︎</span></button><div id="quickstyle"></div></div><div class="tile" id="tilemusic"><button class="lid" id="openmusic" aria-controls="music" aria-expanded="false">Music <span aria-hidden="true">⚙︎</span></button><div id="quickkey"><input id="dial" aria-label="Key knob" type="range" min="0" max="11"></div></div><div class="tile" id="tiletempo"><button class="lid" id="opentempo" aria-controls="tempo" aria-expanded="false">Tempo <span aria-hidden="true">⚙︎</span></button><div id="quickbpm"></div></div></div>
+<div id="edit" class="drawer" hidden>
+<div class="strip"><b id="editing"></b><button id="loop">Loop section</button><button id="closeEdit">Done</button></div>
+<div class="tools"><button id="melody"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><rect x="2" y="2" width="20" height="20" rx="4" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="7" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><span id="rollLine"></span></button><button id="mutate">Vary</button><button id="clear"></button><button id="undoLine">↶ Undo</button></div>
+<div class="strip"><span id="explain"></span><button id="relink">Follow lead</button></div>
+<div class="strip"><label><input type="checkbox" id="paintMode"> Touch paint</label><label><input type="checkbox" id="snap"> Snap to scale</label><label><input type="checkbox" id="lockLead"> Lock lead for rolls</label></div>
+</div>
+<div id="group" class="drawer" hidden>
+<div class="strip"><b><i id="choirLight"></i>ALL SECTIONS</b><span id="vocalData"></span></div>
 <section id="voices"></section>
-<div class="jam">
-<div><strong id="feel"></strong><span id="scope">Colored gear = individual voice. Select Follow choir to use the group sound.</span></div></div>
-<div class="tools"><button id="demo">Lead only</button><button id="melody"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><rect x="2" y="2" width="20" height="20" rx="4" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="7" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg> Melody</button><button id="mutate">Vary</button><button id="clear">Clear lead</button><button id="copy">Copy to B</button><label><input type="checkbox" id="lockLead"> Lock lead</label><label><input type="checkbox" id="paintMode"> Touch paint</label></div></details>
-<details open><summary><i id="backLight"></i>02 / Chords <span id="backData"></span></summary>
-<section id="settings"></section>
-<div class="strip"><span id="hint"></span><label><input type="checkbox" id="snap"> Snap to scale</label></div>
-<div class="strip"><label><input type="checkbox" id="backing"> Chord backing</label><label class="level">Level <input id="bed" type="range" min="0" max="100" aria-label="Backing level"><output id="bedValue"></output></label>
+<div class="jam"><div><strong id="feel"></strong><span id="scope">Each gear above controls one singer’s sound. Custom melodies stay fixed.</span></div></div>
+<button id="demo">Lead only</button></div>
+<div id="music" class="drawer" hidden>
+<div class="strip"><b>KEY &amp; SCALE · WHOLE SONG</b><span id="hint"></span></div>
+<section id="settings"><label>Backing sound<select id="timbre"><option>Warm pad</option><option>Soft sine</option><option>Pluck</option></select></label></section>
+<div class="strip"><strong id="chordTitle"></strong><span id="backData"></span></div>
+<div id="chords"></div>
+<div class="strip"><label><input type="checkbox" id="backing"> <i id="backLight"></i> Chord backing</label><label class="level">Level <input id="bed" type="range" min="0" max="100" aria-label="Backing level"><output id="bedValue"></output></label>
 <button id="changes"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><rect x="2" y="2" width="20" height="20" rx="4" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="7" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg> Chords</button><label><input type="checkbox" id="lockChords"> Lock chords</label></div>
-<div id="chords"></div></details>
-<details open><summary>03 / Rhythm <span id="songData"></span></summary>
+
+<p class="small">Key and scale change the chords and automatic harmonies. Your lead and custom notes stay put.</p></div>
+<div id="tempo" class="drawer" hidden>
+<div class="strip"><strong>WHOLE SONG</strong><span id="songData"></span></div>
 <section id="rhythm"></section>
-<div class="tools"><button id="tap">Tap tempo</button><span id="pulse" aria-live="polite">4/4 · Tap to set BPM</span></div></details>
-<details><summary><i id="practiceLight"></i>04 / Choir rehearsal</summary>
+<div class="tools"><button id="tap">Tap tempo</button><span id="pulse" aria-live="polite">4/4 · Tap to set BPM</span></div></div>
+<div class="quick"><button id="saveQuick">Save / Export</button><button id="copy"></button><button id="surprise" title="Replace unlocked music across A, B and C.">✦ Surprise me<small>New song</small></button></div>
+</div>
+<dialog id="rehearse"><div class="strip"><strong><i id="practiceLight"></i>VOCAL PRACTICE</strong><button id="donePractice">Done</button></div>
 <div class="strip"><span>Select a part to rehearse. Each pass lowers the guide voice.</span><label><input id="fade" type="checkbox"> Fade guide</label></div>
 <div id="guide"></div><p id="practice">Pick a singer and start the loop. Their guide fades over eight passes.</p>
-</details>
-<details><summary>05 / Instructions</summary>
-<p>Lead only recalls the opening Doo ba doo wah sound without changing your melody. Press M to mute, S to solo, or the gear to choose a voice, level and pan. A colored gear means that singer has an individual voice. The colored bars show awake singers, with muted parts dimmed. The grid edits the lead. Other voices follow its notes and the chord progression even when the chord audio is off.</p><p>Loop section repeats the selected letter. Select a song order or use Arrange to build one. Play starts at the first letter. WAV and MIDI follow the order once with the current mix.</p>
-<p>Each section loops four bars in 4/4. Tap a cell to add or remove a note. Drag across cells to paint. Hold Shift while dragging to sustain. On phones turn on Touch paint to draw, then turn it off to scroll sideways. With snap off, every note is fair game.</p>
-<p>Surprise Me builds a full performance and starts at A. Lock lead or chords to keep those parts in all three sections and preserve the key and scale. Undo restores the previous song during this session. Save / Export also holds the song from before the latest Surprise Me when browser storage is available. Roll regenerates the current section and starts playback. Locks protect against rolls and variations. Changing key or scale updates the chord degrees and future rolls, preserving your painted notes. Tap the part or raccoon to sleep or wake. Mute keeps a singer awake. Solo isolates a line. Full mix wakes and unmutes everyone. Stage view shows all six parts. Return to Edit to paint the lead.</p>
-<p>Edits autosave on this device when storage is available. Save a copy before clearing browser data. A song file contains all three sections and their settings.</p>
-</details>
-</div>
+<button id="startPractice">Play / Stop</button></dialog>
+<dialog id="helpBox" aria-labelledby="quickTitle"><div class="strip"><strong id="quickTitle">HOW TO PLAY</strong><button id="closeHelp">Done</button></div>
+<p>Press Play. Tap a raccoon to wake it. M mutes and S solos. Use its gear for sounds, volume and pan.</p>
+<p>Choose A, B or C. Roll changes the lead and chords in that section. For just one singer, choose a name under Melody. Roll their notes or paint the grid. Undo brings back the previous edit.</p>
+<p>The main dice roll the displayed section’s lead and chords. While Melody is open, both dice change only the selected line. Colored rows show the key. Tap to add or remove a note. Turn on Touch paint to drag on a phone. Hold Shift while drawing to sustain.</p>
+<p>Follow lead restores automatic harmony for the selected singer and section. Repeated letters reuse the same notes. Surprise Me makes a new song. Save a file to keep yours.</p></dialog>
 <dialog id="fileBox" aria-labelledby="fileTitle">
 <div class="strip"><strong id="fileTitle">SAVE / EXPORT</strong><button id="closeFiles">Done</button></div>
 <p>Song files keep all three sections, voices and mix settings for editing.</p>
@@ -102,5 +112,5 @@
 <div class="strip"><a id="clip" hidden>Save video</a><button id="finish">Cancel</button></div>
 </dialog>
 </main>
-<script type="module" src="choir.js?v=100"></script>
+<script type="module" src="choir.js?v=110"></script>
 </body></html>
