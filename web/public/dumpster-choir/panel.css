@@ -237,3 +237,61 @@ dialog p{margin:12px 0}
  .jam{padding:4px}
  #roll{font-size:9px}
 }
+
+[hidden]{display:none!important}
+header h1{margin:auto}
+#hamb{font-size:21px;line-height:1}
+#nav button,#nav a{display:block;text-align:left;width:100%;padding:12px;margin-top:7px;font:bold 14px monospace;text-decoration:none;text-transform:uppercase;color:white;border:1px solid #666}
+#nav .strip button{width:auto;margin:0}
+.rack{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:7px}
+.tile,.drawer{border:1px solid #565656;background:linear-gradient(150deg,#161616,#070707);padding:7px}
+.tile:has([aria-expanded=true]){border-color:white}
+.lid{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;letter-spacing:.07em}
+.lid span{font:19px "Segoe UI Symbol",sans-serif}
+.lid[aria-expanded=true]{background:white}
+.tile>div{display:flex;align-items:center;gap:7px;margin:3px 0}
+.tile label{font-size:0;flex:1;min-width:0}
+.tile select{margin:0;font-size:14px;min-height:36px;text-align:center}
+.drawer{margin-top:5px;padding:10px}
+#editing{border-left:5px solid var(--ink);padding-left:8px;text-transform:uppercase}
+#explain,#hint{font-size:12px;color:#ccc;line-height:1.4}
+#edit .tools button{font-size:12px;min-height:38px}
+#edit .tools{margin:9px 0}
+#editFromGear{margin-top:10px;width:100%}
+#voices{grid-template-columns:repeat(3,minmax(0,1fr))}
+#rhythm,#settings{grid-template-columns:1fr}
+#dial{width:34px;height:34px;min-height:34px;cursor:ew-resize;padding:0;border-radius:50%;border:2px solid #aaa;background:linear-gradient(var(--angle),transparent 52%,#fff 52%) center/2px 100% no-repeat,radial-gradient(#222,#000);transform:none}
+#dial::-webkit-slider-thumb{opacity:0}
+#dial::-moz-range-thumb{opacity:0}
+#quickkey{position:relative}
+#dial{background:conic-gradient(from var(--angle),white 0 9deg,#151515 9deg)}
+#dial::before{content:'';position:absolute}
+#tempo .tools,#group .jam{margin-top:10px}
+#resumeOrder{border-color:white}
+#quicktarget select{border-left:4px solid var(--chosen,#ffb754)}
+@media(max-width:650px){
+ .rack{gap:3px}
+ .tile{padding:3px}
+ .lid{font-size:clamp(9px,2.6vw,12px);padding:1px;letter-spacing:0}
+ .lid span{font-size:15px}
+ .tile select{font-size:11px;padding:0;text-align:left}
+ .tile>div{gap:2px}
+ #dial{display:none}
+ #edit .tools{display:grid;grid-template-columns:1fr 1fr}
+ .drawer{padding:6px}
+ #voices{grid-template-columns:1fr 1fr}
+ .order{flex-wrap:wrap}
+ #show{font-size:10px}
+ header span{font-size:8px}
+ #hamb{padding:0 5px}
+ .tile:nth-child(2){min-width:0}
+}
+@media(max-width:390px){header span{display:none}.rack{grid-template-columns:1fr 1.25fr 1fr 1fr}}
+
+.lid[aria-expanded=true]{color:#000}
+.order select{width:auto}
+#quicktarget select{padding-left:4px}
+#rollLabel{white-space:normal;line-height:1.15}
+#editorTag{display:inline-block;font-weight:bold}
+@media(max-width:650px){.order{gap:3px}.order button,.order select{font-size:10px;padding:2px}.order select{max-width:98px}.quick button{white-space:normal}}
+#settings{grid-template-columns:1fr 1fr}
