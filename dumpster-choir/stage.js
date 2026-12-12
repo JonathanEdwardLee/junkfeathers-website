@@ -1,4 +1,4 @@
-export const names=['Scout','Pip','Fern','Tank','Dot','Rusty']
+
 export const colors=['#ffb754','#8fe1d2','#ed8c96','#aba1ef','#e7db7a','#8bbcfa']
 const head=[
 '..###...........###..',
@@ -75,7 +75,7 @@ export function stage(el){
    if(h>=6)box(x-w+3,y+h-3,2*w-5,1,'#ffafb0')
    if(vowel==='Ee'||vowel==='Ah'&&h>6)box(x-w+2,y+1,2*w-3,1,light)
  }
- return function draw(active,count,mix,time,t,vowel,beat,reduced){
+ return function draw(active,enabled,mix,time,t,vowel,beat,reduced){
    c.putImageData(bg,0,0)
    const pulse=beat===null||reduced?0:Math.pow(Math.max(0,1-(beat%1)*2.6),2)
    if(reduced)time=0
@@ -93,6 +93,38 @@ export function stage(el){
      c.globalAlpha=1
      const fur=['#92959e','#a49c8b','#8c9e9b','#797e92','#ada0a5','#ab8974'][v]
      const pal={'#':ink,a:fur,b:'#50505e',c:'#eee2cd',e:blink?ink:'#fff',p:'#cc8588'}
+     if(!enabled[v]){
+       // Curled up with nose on paws and a striped tail over the flank.
+       const floor=101, lift=reduced?0:Math.round(1.3*Math.sin(time*2+v))
+       const left=center-15, top=floor-36+lift
+       box(center-33,floor-2,68,6,ink)
+       box(center-7,top+9,39,27-lift,ink)
+       box(center-4,top+5,32,28,ink)
+       box(center-5,top+11,35,21,fur)
+       box(center-3,top+7,28,23,fur)
+       box(center+1,top+10,17,3,pal.c)
+       box(center-4,top+12,6,22,color)
+       head.forEach((row,j)=>[...row].forEach((ch,i)=>{
+         if(pal[ch])box(left-21+i*2,top+j*2,2,2,ch==='e'?ink:pal[ch])
+       }))
+       for(const eye of [-9,9]){
+         box(left+eye-4,top+20,9,1,pal.c)
+         box(left+eye-3,top+21,7,1,pal.c)
+         box(left+eye-5,96,10,5,pal.b)
+         box(left+eye-3,96,1,3,pal.c)
+       }
+       for(let k=0;k<7;k++){
+         const tx=center+29-k*5,ty=86+Math.min(k*3,10)
+         box(tx-5,ty-5,10,12,ink)
+         box(tx-4,ty-4,8,10,k%2?pal.b:fur)
+       }
+       for(let k=0;k<2;k++){
+         const z=center-5+k*10, h=top-10-k*12+(reduced?0:Math.round(2*Math.sin(time*2+k)))
+         box(z,h,7,2,light);box(z,h+6,7,2,light)
+         for(let j=0;j<4;j++)box(z+5-j*1.5,h+2+j,2,1,light)
+       }
+       continue
+     }
      // Ringed tails follow the sway. Keep the microphone anchored to the stage.
      const side=v%2?-1:1
      for(let j=0;j<6;j++){
@@ -105,7 +137,7 @@ export function stage(el){
      head.forEach((row,j)=>[...row].forEach((ch,i)=>{if(pal[ch])box(x-31+i*3,y+j*3,3,3,pal[ch])}))
      const scarf=y+49+Math.round(open*4)
      box(x-18,scarf,36,5,color);box(x+7,scarf+5,6,9,color)
-     mouth(x,y+42,vowel,open)
+     mouth(x,y+42,event?.vowel||vowel,open)
      if(event&&!reduced){
        const ny=Math.max(3,y-4-Math.round(Math.min(1,age*2)*12))
        box(x+25,ny,2,7,color);box(x+27,ny,3,2,color);box(x+22,ny+6,5,3,color)
@@ -125,7 +157,7 @@ export function stage(el){
      box(center-1,94,3,20,ink);box(center-6,88,13,13,ink);box(center-4,89,9,8,'#9599a1')
      for(let k=0;k<3;k++)box(center-4,91+2*k,9,1,'#434653')
      box(center-2,102,5,2,event?color:pal.b)
-     if(!on)box(center-40,0,80,114,v>=count?'#10111cbe':'#10111c80')
+     if(!on)box(center-40,0,80,114,'#10111c80')
    }
  }
 }
