@@ -1,6 +1,6 @@
-import {stage,colors} from './stage.js?v=100'
-import {events,timings,chord,notes} from './music.js?v=100'
-import {bus,channel,sing} from './sound.js?v=100'
+import {stage,colors} from './stage.js?v=110'
+import {events,timings,chord,notes} from './music.js?v=110'
+import {bus,channel,sing} from './sound.js?v=110'
 
 const $=id=>document.getElementById(id)
 export function scene(canvas,s,mix){
@@ -110,5 +110,5 @@ export function record(ctx,s,order,mix,volume){
      frame=requestAnimationFrame(tick)
    }
    tick()
- }catch{fail('Video capture unavailable. Try another browser or export WAV.')}
+ }catch{fail('Video capture unavailable. Try another browser or WAV.')}
 }
