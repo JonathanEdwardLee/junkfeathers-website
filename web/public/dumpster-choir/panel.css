@@ -295,3 +295,17 @@ header h1{margin:auto}
 #editorTag{display:inline-block;font-weight:bold}
 @media(max-width:650px){.order{gap:3px}.order button,.order select{font-size:10px;padding:2px}.order select{max-width:98px}.quick button{white-space:normal}}
 #settings{grid-template-columns:1fr 1fr}
+
+#rollSurface{min-width:620px}
+#bars{display:grid;grid-template-columns:3.33333% repeat(4,1fr);align-items:center;background:#111;text-align:center;color:#aaa;font-size:10px}
+#bars button{min-height:25px;padding:1px;font-size:12px;border:1px solid #444;border-bottom:0;background:#161616;color:#ddd;cursor:context-menu}
+#bars button:hover,#bars button[aria-pressed=true]{color:black;background:white}
+#grid{user-select:none;-webkit-touch-callout:none}
+.perform #bars{display:none}
+.perform #rollSurface{min-width:0}
+#rollMenu{position:fixed;inset:auto;margin:0;width:min(245px,95vw);max-height:94svh;overflow:auto;background:#090909;color:white;border:1px solid white;padding:5px;box-shadow:0 4px 25px #000b}
+#rollMenu strong{display:block;padding:8px;font:bold 13px monospace;text-transform:uppercase}
+#rollMenu button{display:flex;width:100%;justify-content:space-between;align-items:center;border:0;border-top:1px solid #333;text-align:left;min-height:35px}
+#rollMenu button:hover:enabled,#rollMenu button:focus-visible{color:#000;background:#fff}
+#rollMenu small{opacity:.7}
+#bars button:focus-visible{outline-color:#999}
