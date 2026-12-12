@@ -126,3 +126,5 @@ main.perform{width:min(calc(100% - 12px),162svh,1600px)}
  #singers button:first-child{font-size:10px}
  #status{font-size:11px}
 }
+#chords select{text-transform:none}
+@media(max-width:600px){.transport label{flex-basis:100%}.transport button{font-size:10px;padding:2px}}
