@@ -4,9 +4,9 @@ import {stage,colors} from './stage.js?v=3'
 const $=id=>document.getElementById(id), key='jf-dc-01-v1'
 const options={key:notes,scale:Object.keys(scales),bpm:seq(201).map(i=>i+40),groove:['Straight','Lilt','Swing'],style:styles,vowel:Object.keys(vowels),pattern:Object.keys(patterns),chaos:seq(11).map(i=>i*10)}
 const defaultPan=[0,-25,25,0,48,-48]
-const defaults=()=>({pattern:'Vowel',enabled:Array(6).fill(true),pan:defaultPan.slice(),level:Array(6).fill(85)})
-let s={...defaults(),key:9,scale:'Minor',bpm:96,groove:0,style:'Campfire',vowel:'Ah',count:6,chaos:30,
- lockLead:false,lockChords:false,backing:true,snap:false,chain:false,
+const defaults=()=>({order:'',bed:85,pattern:'Vowel',enabled:Array(6).fill(true),pan:defaultPan.slice(),level:Array(6).fill(85)})
+let s={...defaults(),enabled:seq(6).map(i=>i===0),pattern:'Doo ba doo wah',key:9,scale:'Minor',bpm:96,groove:0,style:'Campfire',vowel:'Ah',count:6,chaos:30,
+ lockLead:false,lockChords:false,backing:false,snap:false,
  parts:seq(3).map(()=>({lead:Array(32).fill(0),chords:[0,5,2,6]}))}
 s.parts.forEach(p=>generate(s,p,'roll'))
 s.parts[0].lead=[69,-1,72,71,69,-1,64,0,65,-1,69,67,65,-1,64,0,64,-1,67,69,72,-1,71,0,67,-1,71,69,67,-1,-1,0]
@@ -15,6 +15,9 @@ function decode(raw){
  const a={...defaults(),...rawSong}
  const arr=(x,n,f)=>Array.isArray(x)&&x.length===n&&x.every(f)
  const index=(x,n)=>Number.isInteger(x)&&x>=0&&x<n
+ if(rawSong.order===undefined&&rawSong.chain===true)a.order='ABC'
+ delete a.chain
+ if(typeof a.order!=='string'||!/^[ABC]{0,12}$/.test(a.order)||!index(a.bed,101))throw Error()
  if(!index(a.count-1,6))throw Error()
  if(!rawSong.enabled)a.enabled=seq(6).map(i=>i<a.count)
  a.count=6
@@ -25,7 +28,7 @@ function decode(raw){
  if(!arr(a.parts,3,p=>arr(p.lead,32,x=>x===-1||x===0||rows.includes(x))&&arr(p.chords,4,d=>index(d,7))))throw Error()
  return a
 }
-const flags=['lockLead','lockChords','backing','snap','chain']
+const flags=['lockLead','lockChords','backing','snap']
 try{if(localStorage.getItem(key))s=decode(localStorage.getItem(key))}catch{}
 let part=0,solo=-1,guide=0,pass=0,muted=new Set(),history=[],future=[]
 let ctx,master,loopBus,playing=false,beat=-1,timer,run=0
@@ -52,19 +55,28 @@ function menu(parent,label,items,index,act){
 }
 const menus={}
 Object.keys(options).forEach((k,i)=>{
- menus[k]=menu('settings',['Key','Scale','BPM','Groove','Harmony','Vowel','Syllables','Chaos %'][i],options[k],0,
-   j=>edit(()=>{s[k]=['key','groove'].includes(k)?j:options[k][j]},k==='chaos'))
+ menus[k]=menu(i>=4&&k!=='chaos'?'voices':'settings',['Key','Scale','BPM','Groove','Harmony','Vowel','Syllables','Chaos %'][i],options[k],0,
+   j=>edit(()=>{s[k]=['key','groove'].includes(k)?j:options[k][j];if(k==='vowel')s.pattern='Vowel'},k==='chaos'))
 })
 for(const k of flags)$(k).onchange=()=>edit(()=>s[k]=$(k).checked,true)
 function levels(round=pass){
- const levels=seq(7).map(v=>v===6?Number(s.backing&&solo<0):Number(s.enabled[v]&&!muted.has(v)&&(solo<0||solo===v))*s.level[v]/100)
+ const levels=seq(7).map(v=>v===6?Number(s.backing&&solo<0)*s.bed/100:Number(s.enabled[v]&&!muted.has(v)&&(solo<0||solo===v))*s.level[v]/100)
  if($('fade').checked)levels[guide]*=Math.max(0,1-round/7)
  return levels
 }
 // Keep the controls mounted so a keyboard or touch player can toggle on the beat.
+let selected=0
+function openMix(i){
+ selected=i
+ $('partTitle').textContent=names[i].toUpperCase()+' / MIX'
+ $('partTitle').style.setProperty('--part',colors[i])
+ controls.forEach((strip,k)=>strip.hidden=k!==i)
+ $('channel').showModal()
+}
+$('closeMix').onclick=()=>$('channel').close()
 const strips=names.map((n,i)=>{
  const pair=document.createElement('div')
- pair.id='voice'+i;$('singers').append(pair)
+ pair.style.setProperty('--part',colors[i]);pair.id='voice'+i;$('singers').append(pair)
  const b=button(pair.id,n,()=>edit(()=>{
    s.enabled[i]=!s.enabled[i]
    if(solo===i)solo=-1
@@ -75,15 +87,20 @@ const strips=names.map((n,i)=>{
  b.title='Turn '+n+' on or off'
  const readout=document.createElement('span')
  readout.setAttribute('aria-hidden','true');b.append(readout)
- const m=button(pair.id,'Mute',()=>{
+ const m=button(pair.id,'M',()=>{
    if(solo===i)solo=-1
    muted.has(i)?muted.delete(i):muted.add(i)
    mixChanged()
  })
- const soloButton=button(pair.id,'Solo',()=>{
+ const soloButton=button(pair.id,'S',()=>{
    solo=solo===i?-1:i;muted.delete(i);$('fade').checked=false;mixChanged()
  })
  soloButton.setAttribute('aria-label','Solo '+n)
+ soloButton.title='Solo '+n
+ const gear=button(pair.id,'⚙︎',()=>openMix(i))
+ gear.title=n+' settings'
+ gear.setAttribute('aria-label',gear.title)
+ gear.setAttribute('aria-haspopup','dialog')
  const g=button('guide',n,()=>{
    guide=i;solo=-1;muted.clear();$('fade').checked=true;mixChanged(true)
  })
@@ -96,9 +113,9 @@ $('stage').onclick=e=>{
  const i=Math.floor((e.clientX-rect.left)*6/rect.width)
  if(i>=0&&i<s.count)strips[i].b.onclick()
 }
-const controls=names.map((partName,i)=>{
+const updates=names.map((partName,i)=>{
  const strip=document.createElement('div')
- strip.textContent=partName.toUpperCase()
+ strip.id='mix'+i
  $('mixer').append(strip)
  return ['level','pan'].map(k=>{
    const label=document.createElement('label'), slider=document.createElement('input'), value=document.createElement('output')
@@ -118,7 +135,10 @@ const controls=names.map((partName,i)=>{
    }
  })
 })
-$('flat').onclick=()=>edit(()=>{s.pan=Array(6).fill(0);s.level=Array(6).fill(85)},true)
+const controls=names.map((_,i)=>$('mix'+i))
+$('flat').onclick=()=>edit(()=>{s.pan[selected]=0;s.level[selected]=85},true)
+$('bed').oninput=()=>{s.bed=Number($('bed').value);mixChanged()}
+$('bed').onchange=persist
 function singers(){
  strips.forEach(({b,m,g,soloButton},i)=>{
    const off=muted.has(i)
@@ -129,7 +149,7 @@ function singers(){
    m.title=(off?'Unmute ':'Mute ')+names[i]
    m.setAttribute('aria-label',m.title)
    g.setAttribute('aria-pressed',$('fade').checked&&guide===i)
-   controls[i].forEach(update=>update())
+   updates[i].forEach(update=>update())
  })
 }
 function mixChanged(restartGuide=false){
@@ -150,6 +170,68 @@ function mixChanged(restartGuide=false){
 }
 $('all').onclick=()=>{solo=-1;muted.clear();$('fade').checked=false;edit(()=>s.enabled.fill(true),true)}
 $('fade').onchange=()=>{solo=-1;muted.clear();if(!s.enabled[guide])guide=s.enabled.indexOf(true);if(guide<0){guide=0;$('fade').checked=false}mixChanged(true)}
+// The order contains section references. Repeated letters share one score.
+$('demo').onclick=()=>{
+ const same=s.pattern==='Doo ba doo wah'
+ edit(()=>{
+   solo=-1;muted.clear();$('fade').checked=false
+   s.enabled=seq(6).map(i=>i===0);s.pattern='Doo ba doo wah';s.backing=false
+   s.level[0]=85;s.pan[0]=0
+ },same)
+}
+const presets=['','AB','ABC','AABA','ABABCB']
+let draft=''
+function setOrder(order){
+ const resume=playing
+ if(resume)stop()
+ edit(()=>{s.order=order;if(order)part='ABC'.indexOf(order[0])})
+ if(resume)play()
+}
+function syncOrder(){
+ $('order').value=presets.includes(s.order)?s.order:'custom'
+}
+function previewOrder(){
+ $('sequence').textContent=draft||'—'
+ $('apply').disabled=$('remove').disabled=!draft
+ addButtons.forEach(b=>b.disabled=draft.length>=12)
+}
+const addButtons=[...'ABC'].map(letter=>button('add','+ '+letter,()=>{if(draft.length<12)draft+=letter;previewOrder()}))
+$('arrange').onclick=()=>{
+ draft=s.order||'ABC'[part]
+ previewOrder();$('song').showModal()
+}
+$('order').onchange=()=>{
+ const value=$('order').value
+ if(value==='custom'){syncOrder();$('arrange').onclick()}
+ else setOrder(value)
+}
+$('remove').onclick=()=>{draft=draft.slice(0,-1);previewOrder()}
+$('empty').onclick=()=>{draft='';previewOrder()}
+$('discard').onclick=()=>$('song').close()
+$('apply').onclick=()=>{if(draft)setOrder(draft);$('song').close()}
+function indicators(){
+ const active=names.filter((_,i)=>s.enabled[i])
+ const singing=active.length>0
+ const vocal=s.pattern==='Vowel'?s.vowel:s.pattern
+ const order=s.order||'Loop '+ 'ABC'[part]
+ const pos=playing&&live&&live.position>=0&&s.order?' '+(live.position+1)+'/'+s.order.length:''
+ const backing=!s.backing?'OFF':solo>=0?'SOLO CUT':s.bed+'%'
+ const text=[notes[s.key]+' '+s.scale,s.bpm+' BPM',s.groove,order+pos,
+   active.length+'V '+s.style,vocal,'CHD '+backing]
+ if(solo>=0)text.push('Solo '+names[solo])
+ if(muted.size)text.push('M '+[...muted].map(i=>names[i]).join('/'))
+ if($('fade').checked)text.push('Guide '+names[guide])
+ if(s.snap)text.push('Snap')
+ if(s.lockLead||s.lockChords)text.push('Lock '+[s.lockLead?'lead':'',s.lockChords?'chords':''].join(' ').trim())
+ $('display').textContent=text.join('  ·  ')
+ $('songData').textContent=notes[s.key]+' '+s.scale+' / '+s.bpm
+ $('vocalData').textContent=active.length+' ON / '+vocal
+ $('backData').textContent=backing
+ $('bed').value=s.bed;$('bedValue').textContent=s.bed+'%'
+ $('choirLight').classList.toggle('lit',singing)
+ $('backLight').classList.toggle('lit',s.backing&&solo<0&&s.bed>0)
+ $('practiceLight').classList.toggle('lit',$('fade').checked)
+}
 function section(){
  $('sections').replaceChildren()
  seq(3).forEach(i=>button('sections','ABC'[i],()=>{part=i;refresh()},part===i))
@@ -164,6 +246,7 @@ function persist(){
  try{localStorage.setItem(key,JSON.stringify(s))}catch{msg('Storage unavailable. Save a song file.')}
 }
 function refresh(keepTime=false){
+ syncOrder()
  if(!s.enabled[solo])solo=-1
  if(!s.enabled[guide])$('fade').checked=false
  if(guide>=s.count)guide=0
@@ -179,6 +262,7 @@ function refresh(keepTime=false){
  if(playing)begin()
 }
 function practice(){
+ indicators()
  $('practice').textContent=$('fade').checked?names[guide]+' · pass '+Math.min(8,pass+1)+'/8 · guide '+Math.round(Math.max(0,1-pass/7)*100)+'% · '+(pass>=7?'Your turn!':'Sing along.'):'Pick a singer and start the loop. Their guide fades over eight passes.'
 }
 for(const what of ['roll','melody','changes','mutate'])$(what).onclick=()=>{
@@ -196,6 +280,7 @@ $('show').onclick=()=>{
  grid.setAttribute('aria-label',performanceView?'Choir MIDI overview':'Lead piano roll')
  draw()
 }
+let topNote=79,rowCount=25
 function draw(){
  const rect=(x,y,w,h,c)=>{pen.fillStyle=c;pen.fillRect(x,y,w,h)}
  if(performanceView){
@@ -208,29 +293,46 @@ function draw(){
      if(e.v===6||!s.enabled[e.v])continue
      const y=e.v*58+27+Math.max(-20,Math.min(20,([67,70,60,48,76,55][e.v]-e.n)*1.6))
      const lit=beat>=e.i&&beat<e.j
-     rect(e.i*30+1,y,(e.j-e.i)*30-3,9,!mix[e.v]?'#444':lit?'white':colors[e.v])
+     rect(e.i*30+1,y,(e.j-e.i)*30-3,9,colors[e.v]+(mix[e.v]?'ff':'66'))
+     if(lit&&mix[e.v])rect(e.i*30+1,y,(e.j-e.i)*30-3,2,'white')
    }
    return
  }
+ const mix=levels()
+ const lines=events(s,current()).filter(e=>e.v<6&&s.enabled[e.v])
+ // Include bass and soprano pitches outside the paintable lead register.
+ if(!drag){
+   topNote=Math.max(79,...lines.map(e=>e.n))
+   rowCount=topNote-Math.min(55,...lines.map(e=>e.n))+1
+ }
+ const step=350/rowCount
  rect(0,0,960,350,'#0c1014')
- for(const n of rows){
-   const y=(79-n)*14
-   rect(0,y,960,13,inScale(s,n)?'#2b3b40':'#171e25')
-   pen.fillStyle='#ced7c9';pen.font='11px monospace'
-   pen.fillText(notes[n%12]+(Math.floor(n/12)-1),4,y+11)
+ for(let r=0;r<rowCount;r++){
+   const n=topNote-r,y=r*step
+   rect(0,y,960,step-.65,inScale(s,n)?'#253338':'#151c21')
+   if(step>=11||n%12===0||n%12===7){
+     pen.fillStyle='#ced7c9';pen.font='11px monospace'
+     pen.fillText(notes[n%12]+(Math.floor(n/12)-1),4,y+Math.min(step,11))
+   }
  }
  for(let i=0;i<32;i++){
    const x=32+i*29
-   rect(x,0,1,350,i%8===0?'#f7cf8d':i%2?'#344148':'#526066')
-   if(i===beat)rect(x,0,29,350,'#fff2b52b')
+   rect(x,0,1,350,i%8===0?'#aaa':i%2?'#344148':'#526066')
+   if(i===beat)rect(x,0,29,350,'#ffffff33')
  }
- for(const e of events(s,current())){
-   if(e.v!==0&&e.v!==solo)continue
-   const x=33+29*e.i,y=(79-e.n)*14,w=29*(e.j-e.i)-2
-   if(e.v===0)rect(x,y+1,w,11,inScale(s,e.n)?colors[0]:'#f383a3')
-   else{pen.strokeStyle=colors[e.v];pen.lineWidth=2;pen.strokeRect(x,y+1,w,11)}
+ // Split unisons into stripes so a second singer never hides the first.
+ for(const e of lines){
+   const matching=lines.filter(o=>o.n===e.n&&o.i<e.j&&o.j>e.i)
+   for(let i=e.i;i<e.j;i++){
+     const stack=matching.filter(o=>o.i<=i&&i<o.j)
+     const h=(step-1)/stack.length
+     const y=(topNote-e.n)*step+stack.indexOf(e)*h
+     const x=32+i*29
+     rect(x+Number(i===e.i),y,29-Number(i===e.i)-Number(i===e.j-1),h,colors[e.v]+(mix[e.v]?'ff':'66'))
+     if(beat===i&&mix[e.v])rect(x+1,y,27,1,'white')
+   }
  }
- if(document.activeElement===grid){pen.strokeStyle='white';pen.strokeRect(33+29*cursor[0],(79-cursor[1])*14,26,12)}
+ if(document.activeElement===grid){pen.strokeStyle='white';pen.strokeRect(33+29*cursor[0],(topNote-cursor[1])*step,26,step-1)}
 }
 function put(i,n,mode){
  const a=current().lead
@@ -244,11 +346,13 @@ function put(i,n,mode){
 let drag=null
 function point(e){
  const r=grid.getBoundingClientRect()
- return [Math.max(0,Math.min(31,Math.floor(((e.clientX-r.left)*960/r.width-32)/29))),Math.max(55,Math.min(79,79-Math.floor((e.clientY-r.top)*25/r.height)))]
+ return [Math.max(0,Math.min(31,Math.floor(((e.clientX-r.left)*960/r.width-32)/29))),topNote-Math.floor((e.clientY-r.top)*rowCount/r.height)]
 }
 $('paintMode').onchange=()=>grid.classList.toggle('paint',$('paintMode').checked)
 grid.onpointerdown=e=>{
  if(drag||performanceView)return
+ if(!rows.includes(point(e)[1]))return
+ if(!s.enabled[0]){msg('Wake Lead to paint notes.');return}
  grid.setPointerCapture(e.pointerId)
  drag=cursor=point(e);snapshot()
  if(e.pointerType==='mouse')put(...cursor,'toggle')
@@ -256,6 +360,7 @@ grid.onpointerdown=e=>{
 grid.onpointermove=e=>{
  if(!drag||!grid.hasPointerCapture(e.pointerId))return
  const [i,n]=point(e)
+ if(!rows.includes(n))return
  if(i===cursor[0]&&n===cursor[1])return
  if(e.pointerType!=='mouse'&&!$('paintMode').checked)return
  if(e.pointerType!=='mouse'&&cursor===drag)put(...drag,'paint')
@@ -269,7 +374,7 @@ grid.onpointerup=e=>{
 }
 grid.onpointercancel=()=>{if(drag){s=decode(history.pop());drag=null;refresh()}}
 grid.onkeydown=e=>{
- if(performanceView)return
+ if(performanceView||!s.enabled[0])return
  const [i,n]=cursor
  if(e.key===' '||e.key==='Delete')edit(()=>put(i,n,e.key===' '?'toggle':'erase'))
  else if(e.key.startsWith('Arrow'))cursor=[Math.min(31,Math.max(0,i+(e.key==='ArrowRight')-(e.key==='ArrowLeft'))),Math.min(79,Math.max(55,n+(e.key==='ArrowUp')-(e.key==='ArrowDown')))]
@@ -280,7 +385,7 @@ grid.onfocus=grid.onblur=draw
 
 const volume=()=>Number($('volume').value)/100
 $('volume').oninput=()=>{if(master)master.gain.setTargetAtTime(volume(),ctx.currentTime,.015)}
-function schedule(sectionIndex,at,round){
+function schedule(sectionIndex,at,round,position=0){
  // Run all parts on one timeline, including silent ones. A sustained vowel
  // can then come back mid-note without another attack or a new playhead.
  const list=events({...s,count:6,backing:true},s.parts[sectionIndex])
@@ -291,21 +396,28 @@ function schedule(sectionIndex,at,round){
    return strip
  })
  list.forEach(e=>sing(ctx,channels[e.v].input,e,at,s,1))
- return {sectionIndex,at,round,list,channels,mix,clock:timings(s)}
+ return {sectionIndex,position,at,round,list,channels,mix,clock:timings(s)}
 }
 let next,live
-function begin(){
+function begin(fromStart=false){
  clearInterval(timer)
  if(loopBus)loopBus.disconnect()
  loopBus=ctx.createGain();loopBus.connect(master)
  const length=timings(s)[32]
- live=schedule(part,ctx.currentTime+.035,0);next=null;pass=0;beat=-1
+ const position=fromStart?0:live&&s.order[live.position]==='ABC'[part]?live.position:s.order.indexOf('ABC'[part])
+ if(fromStart&&s.order){part='ABC'.indexOf(s.order[0]);section()}
+ live=schedule(part,ctx.currentTime+.035,0,position);next=null;pass=0;beat=-1
+ practice()
  timer=setInterval(()=>{
    const now=ctx.currentTime, end=live.at+length
-   if(!next&&now>end-.18)next=schedule(s.chain?(live.sectionIndex+1)%3:live.sectionIndex,Math.max(now,end),live.round+1)
+   if(!next&&now>end-.18){
+     const position=s.order?(live.position+1)%s.order.length:0
+     const sectionIndex=s.order?'ABC'.indexOf(s.order[position]):live.sectionIndex
+     next=schedule(sectionIndex,Math.max(now,end),live.round+1,position)
+   }
    if(next&&now>=next.at){
      live.channels.forEach(channel=>channel.disconnect())
-     live=next;next=null;part=live.sectionIndex;pass=live.round;section();practice()
+     live=next;next=null;beat=-1;part=live.sectionIndex;pass=live.round;section();practice()
    }
  },35)
  $('play').textContent='■ Stop';msg('Playing · '+names[0]+' on lead')
@@ -317,7 +429,7 @@ async function play(){
    master??=bus(ctx,volume())
    await ctx.resume()
    if(run!==id)return
-   playing=true;begin()
+   playing=true;begin(true)
  }catch{stop();msg('Audio unavailable. Try another browser.')}
 }
 function stop(){
@@ -326,7 +438,7 @@ function stop(){
  $('play').textContent='▶ Play';msg('Stopped');draw();practice()
 }
 $('play').onclick=()=>playing?stop():play()
-$('stop').onclick=()=>{stop();part=0;section()}
+$('stop').onclick=()=>{stop();part=s.order?'ABC'.indexOf(s.order[0]):0;section();indicators()}
 const reduced=matchMedia("(prefers-reduced-motion: reduce)")
 let lastFrame=-100
 function frame(time){
@@ -366,7 +478,7 @@ $('file').onchange=async()=>{
  $('file').value=''
 }
 for(const type of ['midi','wav'])$(type).onclick=async()=>{
- const parts=s.chain?s.parts:[current()]
+ const parts=s.order?[...s.order].map(letter=>s.parts['ABC'.indexOf(letter)]):[current()]
  try{
    $(type).disabled=true
    if(!levels().some(Boolean))throw Error()

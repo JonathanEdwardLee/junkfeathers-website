@@ -16,11 +16,11 @@ button:active{filter:invert(1)}
 canvas{display:block;width:100%}
 #stage{cursor:pointer;touch-action:manipulation;image-rendering:pixelated}
 .stage{border:1px solid #555}
-#singers,#mixer,#settings,#chords{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+#singers,#settings,#chords,#voices{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
 #singers{padding:4px;background:#000}
-#singers>div{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+#singers>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
 #singers button{padding:2px;min-height:26px;font-size:11px}
-#singers button:first-child{grid-column:span 2;min-height:30px;font-size:13px}
+#singers button:first-child{grid-column:span 3;min-height:30px;font-size:13px}
 #singers button span{display:inline-block;min-width:3ch;margin-left:.5em}
 .transport,.tools,#guide{flex-wrap:wrap}
 .transport,.strip,.tools,#chords,#settings{margin-top:6px}
@@ -34,10 +34,10 @@ select{width:100%;display:block;padding:3px;margin-top:3px}
 #sections button{min-width:40px;min-height:26px}
 #status{font-weight:bold}
 #scroll{overflow:auto}
-#grid{min-width:620px;height:clamp(210px,calc(100svh - min(34svh,294px) - 226px),356px);touch-action:pan-x;cursor:crosshair}
+#grid{min-width:620px;height:clamp(210px,calc(100svh - min(34svh,294px) - 254px),356px);touch-action:pan-x;cursor:crosshair}
 #grid.paint{touch-action:none}
 #chords{grid-template-columns:repeat(4,minmax(0,1fr))}
-#settings{grid-template-columns:repeat(8,minmax(0,1fr))}
+#settings,#voices{grid-template-columns:repeat(4,minmax(0,1fr))}
 #hint,p{color:#ccc;line-height:1.5}
 details{margin-top:10px;border-top:1px solid #666;padding:8px 0}
 summary{font-weight:bold;cursor:pointer;text-transform:uppercase;letter-spacing:.08em}
@@ -89,7 +89,7 @@ input[type="range"]::-moz-range-thumb {
 
 main.perform{width:min(calc(100% - 12px),162svh,1600px)}
 .perform #desk,.perform #undo,.perform #redo{display:none}
-.perform #grid{min-width:0;height:clamp(140px,calc(100svh - min(39svh,380px) - 228px),420px);cursor:default}
+.perform #grid{min-width:0;height:clamp(140px,calc(100svh - min(39svh,380px) - 260px),420px);cursor:default}
 @media(max-width:820px){
  #settings{grid-template-columns:repeat(4,minmax(0,1fr))}
  #mixer{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -104,7 +104,7 @@ main.perform{width:min(calc(100% - 12px),162svh,1600px)}
  h1{font-size:clamp(13px,4vw,20px);letter-spacing:0}
  button,select{font-size:11px;padding:3px}
  #singers{gap:2px;padding:2px}
- #singers>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+ #singers>div{gap:1px}
  #singers button:first-child{font-size:clamp(9px,2.8vw,12px);min-height:38px}
  #singers button{font-size:10px;min-height:28px;padding:0}
  #status{width:100%;text-align:center}
@@ -117,8 +117,8 @@ main.perform{width:min(calc(100% - 12px),162svh,1600px)}
 @media(max-height:500px) and (orientation:landscape){
  main,main.perform{width:100%;display:grid;grid-template-columns:44% 55%;gap:1%;margin:0}
  header,#desk{grid-column:1/-1}
- .stage{grid-row:2/5}
- #scroll{grid-column:2;grid-row:4}
+ .stage{grid-row:2/6}
+ #scroll{grid-column:2;grid-row:5}
  #grid,.perform #grid{height:48svh}
  header span,.transport label,#undo,#redo{display:none}
  .score,.transport{margin:0}
@@ -128,3 +128,45 @@ main.perform{width:min(calc(100% - 12px),162svh,1600px)}
 }
 #chords select{text-transform:none}
 @media(max-width:600px){.transport label{flex-basis:100%}.transport button{font-size:10px;padding:2px}}
+
+#singers button:first-child{box-shadow:inset 0 -3px var(--part)}
+#singers button:first-child[aria-pressed=false]{box-shadow:none;color:#aaa}
+#singers button:last-child{font:17px/1 "Segoe UI Symbol",sans-serif;padding:0}
+#singers button:not(:first-child){min-height:28px}
+.order,.level{display:flex;align-items:center;gap:5px}
+.order select{margin:0;min-height:28px;max-width:132px}
+.order button{min-height:28px}
+dialog{width:min(390px,94vw);padding:14px;background:#070707;color:white;border:2px solid white;font:14px monospace}
+dialog::backdrop{background:#000a}
+#partTitle{border-left:7px solid var(--part);padding-left:9px}
+#mixer>div{padding:12px}
+#mixer input{min-height:38px}
+#sequence{padding:12px;border:1px solid #555;font-size:18px;letter-spacing:.27em;text-align:center}
+#display{font-size:12px;letter-spacing:.04em;color:#ddd;line-height:1.4;padding:3px 5px;background:#0b0b0b;border:1px solid #333;margin-bottom:4px;text-transform:uppercase}
+summary span{float:right;color:#bbb;font-weight:normal;font-size:12px}
+summary i{display:inline-block;width:14px;height:7px;border:1px solid #aaa;margin:0 7px 1px 0}
+summary i.lit{background:#fff;box-shadow:0 0 4px #fff7}
+#voices{margin-top:8px}
+#desk input[type=checkbox]{appearance:none;background:#111;border:1px solid #999;width:17px;height:10px;cursor:pointer}
+#desk input:checked{background:#fff;box-shadow:0 0 4px #fff7}
+#bedValue{min-width:4ch}
+@media(max-width:650px){
+ #settings,#voices{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #display,summary span{font-size:10px;letter-spacing:0}
+ #sections button{min-width:28px}
+ .order select{max-width:110px}
+ #singers button:last-child{font-size:14px}
+ #singers button:first-child{font-size:clamp(8px,2.65vw,11px)}
+ #singers{gap:2px;padding:1px}
+ #singers button{padding:0}
+ #grid{height:clamp(205px,34svh,340px)}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #display{grid-row:4;grid-column:2;font-size:10px;margin:0}
+ #singers>div{gap:1px}
+ #singers button:first-child{font-size:9px}
+ #singers button:last-child{font-size:13px}
+ #sections button{min-width:27px;padding:2px}
+ .order select{max-width:105px}
+ #grid,.perform #grid{height:39svh}
+}
