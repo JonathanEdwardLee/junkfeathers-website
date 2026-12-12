@@ -66,7 +66,7 @@ export function stage(el){
      if(loud){
        const h=5+Math.round(2*Math.sin(time*20))
        box(x-5,y+42,11,h,ink);box(x-3,y+41+h,7,2,'#ff8e89')
-       const h=y-10+Math.round(3*Math.cos(time*5));box(x+25,h,2,7,color);box(x+27,h,3,2,color);box(x+22,h+6,5,3,color)
+       const noteY=y-10+Math.round(3*Math.cos(time*5));box(x+25,noteY,2,7,color);box(x+27,noteY,3,2,color);box(x+22,noteY+6,5,3,color)
      }else box(x-3,y+43,7,2,ink)
      box(x-18,y+49,36,5,color);box(x+7,y+54,6,9,color)
      if(v===0||v===5){
