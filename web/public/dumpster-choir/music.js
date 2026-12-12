@@ -11,6 +11,7 @@ export const patterns={
  'Scat crew':['Doo','Bee','Dah','Bop','Shoo','Wah'],
  'Night shift':['Mm','Oo','Ah','Oh','Oo','Mm']
 }
+export const voiceChoices=['Follow choir',...Object.keys(patterns).filter(p=>p!=='Vowel'),'Bom bom','Ah','Oo','Ee','Oh','Mm']
 export const notes='C C# D D# E F F# G G# A A# B'.split(' ')
 export const scales={
  Minor:[0,2,3,5,7,8,10],Major:[0,2,4,5,7,9,11],
@@ -179,6 +180,14 @@ export function timings(s){
  const beat=60/s.bpm
  return seq(33).map(i=>beat*(Math.floor(i/2)+(i%2)*[.5,.59,2/3][s.groove]))
 }
+export function diction(s,v,index){
+ const choice=s.voices?.[v]||'Follow choir'
+ const style=choice==='Follow choir'?s.pattern:choice
+ const words=style==='Scat crew'&&v===3?['Bom','Dum']:style==='Scat crew'&&v>0?['Shoo','Bop','Ba','Dah']:style==='Bom bom'?['Bom']:patterns[style]
+ const syllable=words?.length?words[index%words.length]:''
+ const vowel=({Zip:'Ee',Zap:'Ah',Zoo:'Oo',Bee:'Ee',Dah:'Ah',Wee:'Ee',Ya:'Ah',Bom:'Oh',Dum:'Oo',Doo:'Oo',Ba:'Ah',Wah:'Ah',La:'Ah',Shoo:'Oo',Bop:'Oh'})[syllable]||syllable||(vowels[choice]?choice:s.vowel)
+ return {syllable,vowel}
+}
 export function events(s,p){
  const lines=score(s,p), times=timings(s), out=[]
  for(let v=0;v<s.count;v++)for(let i=0;i<32;i++){
@@ -190,11 +199,8 @@ export function events(s,p){
  if(s.backing)p.chords.forEach((d,b)=>chord(s,d).pc.forEach(pc=>{
    out.push({v:6,n:48+pc,i:b*8,j:b*8+8})
  }))
- const pattern=patterns[s.pattern]||[], index=seq(6).map(()=>0)
- return out.map(e=>{
-   const words=s.pattern==='Scat crew'&&e.v===3?['Bom','Dum']:s.pattern==='Scat crew'&&e.v>0?['Shoo','Bop','Ba','Dah']:pattern
-   const syllable=e.v===6||!words.length?'':words[index[e.v]++%words.length]
-   const vowel=({Zip:'Ee',Zap:'Ah',Zoo:'Oo',Bee:'Ee',Dah:'Ah',Wee:'Ee',Ya:'Ah',Bom:'Oh',Dum:'Oo',Doo:'Oo',Ba:'Ah',Wah:'Ah',La:'Ah',Shoo:'Oo',Bop:'Oh'})[syllable]||syllable||s.vowel
-   return {...e,syllable,vowel,t:times[e.i],len:times[e.j]-times[e.i]}
- })
+ const index=seq(6).map(()=>0)
+ return out.map(e=>({
+   ...e,...(e.v===6?{syllable:'',vowel:s.vowel}:diction(s,e.v,index[e.v]++)),t:times[e.i],len:times[e.j]-times[e.i]
+ }))
 }
