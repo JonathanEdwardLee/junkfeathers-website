@@ -5,14 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <title>Dumpster Choir • Junkfeathers Tech</title>
-<link rel="stylesheet" href="panel.css?v=3.1">
+<link rel="stylesheet" href="panel.css?v=4">
 </head>
 <body>
 <main>
-<header><span>JUNKFEATHERS TECH<br>DC–01 / PREVIEW 03</span><h1>DUMPSTER CHOIR</h1><button id="show" aria-pressed="false">Stage view</button></header>
+<header><span>JUNKFEATHERS TECH<br>DC–01 / PREVIEW 04</span><h1>DUMPSTER CHOIR</h1><button id="show" aria-pressed="false">Stage view</button></header>
 <div class="stage">
 <canvas width="480" height="114" id="stage" title="Tap a raccoon to sleep or wake" aria-label="Six singing raccoons. Tap to sleep or wake or use the mixer buttons below."></canvas>
 <div id="singers"></div>
+<dialog id="channel" aria-labelledby="partTitle">
+<div class="strip"><strong id="partTitle"></strong><button id="closeMix">Done</button></div>
+<div id="mixer"></div><button id="flat">Reset part</button>
+</dialog>
 </div>
 <div class="transport">
 <button class="hot" id="roll">⚄ Roll song</button>
@@ -21,24 +25,38 @@
 <label>Volume<input type="range" id="volume" value="65" aria-label="Volume"></label>
 </div>
 
-<div class="strip score"><span id="status">Tap a part to switch it off or on.</span><div id="sections"></div><label><input type="checkbox" id="chain"> A → B → C</label></div>
+<div class="strip score">
+<span id="status">Play the lead. Tap a part to wake it.</span><div id="sections"></div>
+<div class="order"><select aria-label="Playback order" id="order"><option value="">Loop section</option><option>AB</option><option>ABC</option><option>AABA</option><option>ABABCB</option><option value="custom">Custom</option></select><button id="arrange">Arrange</button></div>
+</div>
+<dialog id="song" aria-labelledby="songTitle">
+<strong id="songTitle">SONG ORDER</strong>
+<p>Build up to 12 sections. Each letter plays four bars. Repeating a letter reuses its music.</p>
+<div id="sequence"></div>
+<div class="tools" id="add"></div>
+<div class="tools"><button id="remove">⌫ Back</button><button id="empty">Clear</button></div>
+<div class="tools"><button id="discard">Cancel</button><button id="apply" class="hot">Use order</button></div>
+</dialog>
+<div id="display"></div>
 
 <div id="scroll"><canvas id="grid" width="960" height="350" tabindex="0" aria-label="Lead piano roll. Arrow keys move, space toggles a note, delete removes." ></canvas></div>
 <div id="desk">
-<div id="chords"></div>
+<details open><summary>01 / Song <span id="songData"></span></summary>
 <section id="settings"></section>
-<div class="strip"><label><input type="checkbox" id="paintMode"> Touch paint</label><span id="hint"></span><label><input type="checkbox" id="snap"> Snap to scale</label></div>
-<div class="tools">
-<button id="melody">⚄ Melody</button><button id="changes">⚄ Chords</button><button id="mutate">Vary</button>
-<button id="clear">Clear lead</button><button id="copy">Copy to B</button>
-</div>
-<div class="strip"><label><input type="checkbox" id="lockLead"> Lock lead</label><label><input type="checkbox" id="lockChords"> Lock chords</label><label><input type="checkbox" id="backing" checked> Chord backing</label></div>
-<details open><summary>01 / Stereo mixer</summary><div id="mixer"></div><button id="flat">Reset mix</button></details>
-<details><summary>02 / Choir rehearsal</summary>
+<div class="strip"><label><input type="checkbox" id="paintMode"> Touch paint</label><span id="hint"></span><label><input type="checkbox" id="snap"> Snap to scale</label></div></details>
+<details open><summary><i id="choirLight"></i>02 / Singers <span id="vocalData"></span></summary>
+<section id="voices"></section>
+<div class="tools"><button id="demo">Lead only</button><button id="melody">⚄ Melody</button><button id="mutate">Vary</button><button id="clear">Clear lead</button><button id="copy">Copy to B</button><label><input type="checkbox" id="lockLead"> Lock lead</label></div></details>
+<details open><summary><i id="backLight"></i>03 / Chords <span id="backData"></span></summary>
+<div class="strip"><label><input type="checkbox" id="backing"> Chord backing</label><label class="level">Level <input id="bed" type="range" min="0" max="100" aria-label="Backing level"><output id="bedValue"></output></label>
+<button id="changes">⚄ Chords</button><label><input type="checkbox" id="lockChords"> Lock chords</label></div>
+<div id="chords"></div></details>
+<details><summary><i id="practiceLight"></i>04 / Choir rehearsal</summary>
 <div class="strip"><span>Select a part to rehearse. Each pass lowers the guide voice.</span><label><input id="fade" type="checkbox"> Fade guide</label></div>
 <div id="guide"></div><p id="practice">Pick a singer and start the loop. Their guide fades over eight passes.</p>
 </details>
-<details><summary>03 / Songbook &amp; instructions</summary>
+<details><summary>05 / Songbook &amp; instructions</summary>
+<p>Lead only recalls the opening Doo ba doo wah sound without changing your melody. Press M to mute, S to solo, or the gear to mix a part. The colored bars show awake singers, with muted parts dimmed. The grid edits the lead. Other voices follow its notes and the chord progression even when the chord audio is off.</p><p>Loop section repeats the selected letter. Select a song order or use Arrange to build one. Play starts at the first letter. WAV and MIDI follow the order once with the current mix.</p>
 <p>Each section loops four bars in 4/4. Tap a cell to add or remove a note. Drag across cells to paint. Hold Shift while dragging to sustain. On phones turn on Touch paint to draw, then turn it off to scroll sideways. With snap off, every note is fair game.</p>
 <p>Roll regenerates the current section and starts playback. Locks protect against rolls and variations. Changing key or scale updates the chord degrees and future rolls, preserving your painted notes. Tap the part or raccoon to sleep or wake. Mute keeps a singer awake. Solo isolates a line. Full mix wakes and unmutes everyone. Stage view shows all six parts. Return to Edit to paint the lead.</p>
 <p>Edits autosave on this device when storage is available. Save a copy before clearing browser data. A song file contains all three sections and their settings.</p>
@@ -47,5 +65,5 @@
 </details>
 </div>
 </main>
-<script type="module" src="choir.js?v=3.1"></script>
+<script type="module" src="choir.js?v=4"></script>
 </body></html>
