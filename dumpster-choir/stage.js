@@ -21,7 +21,9 @@ const head=[
 // Use the audio clock for each syllable, including repeated pitches and rests.
 export function articulation(event,t){
  if(!event)return 0
- const age=t-event.t, left=event.len-age
+ const age=t-event.t
+ const short=['Zip','Zap'].includes(event.syllable)
+ const left=(short?Math.min(.25,event.len*.75):event.len)-age
  if(age<=0||left<=0)return 0
  const attack=Math.min(1,age/Math.min(.048,event.len*.25))
  const release=Math.min(1,left/Math.min(.085,event.len*.3))
@@ -86,8 +88,11 @@ export function stage(el,moonX=238){
      const accent=!reduced&&event?Math.max(0,1-age*6):0
      const lift=event?Math.min(5,Math.max(0,(event.n-49)/6)):0
      const sway=reduced?0:Math.sin((beat===null?time*.9:beat*Math.PI/2)+v*.75)
-     const x=center+Math.round(sway*(event?3:1))
-     const bob=reduced?0:Math.round(Math.sin(time*2+v)*1.1-lift-3*accent+2*pulse)
+     const performing=event&&!reduced
+     const sustained=performing?Math.min(1,age*4,(event.len-age)*5):0
+     const lean=performing?[accent*3,sway*3,-accent*4,0,sway*2,-sway*3][v]:0
+     const x=center+Math.round(sway*(event?3:1)+lean)
+     const bob=reduced?0:Math.round(Math.sin(time*2+v)*1.1-lift-3*accent+2*pulse+(v===3?5*pulse:v===4?-4*sustained:0))
      const y=34+bob+[0,5,2,-4,6,1][v]+(on?0:3)
      const blink=!reduced&&((time+v*.74)%4<.14||event&&age>.45&&event.n>71)
      c.globalAlpha=1
@@ -137,14 +142,37 @@ export function stage(el,moonX=238){
      head.forEach((row,j)=>[...row].forEach((ch,i)=>{if(pal[ch])box(x-31+i*3,y+j*3,3,3,pal[ch])}))
      const scarf=y+49+Math.round(open*4)
      box(x-18,scarf,36,5,color);box(x+7,scarf+5,6,9,color)
-     mouth(x,y+42,event?.vowel||vowel,open)
+     const humming=['Bom','Dum'].includes(event?.syllable)&&age>event.len*.55
+     mouth(x,y+42,humming?'Mm':event?.vowel||vowel,open)
+     if(performing){
+       // Lead winks on the pickup. Alto arches a brow. Tenor looks
+       // across the stage. Soprano squeezes both eyes shut on a held note.
+       for(const eye of [-1,1]){
+         const ex=x+eye*11
+         if((v===0&&eye===1&&event.i%8===0&&age<.17)||(v===4&&sustained>.65)){
+           box(ex-5,y+27,11,6,ink)
+           box(ex-4,y+29,9,2,light);box(ex-2,y+28,5,1,light)
+         }
+         if(v===1||v===5){
+           const by=y+23-(v===1&&eye<0?4*accent:2*sustained)
+           box(ex-4,by,9,2,pal.c);box(ex+(eye>0?4:-6),by+1,3,2,pal.c)
+         }
+         if(v===2&&!blink)box(ex+(sway<0?-3:0),y+28,3,3,ink)
+       }
+     }
      if(event&&!reduced){
        const ny=Math.max(3,y-4-Math.round(Math.min(1,age*2)*12))
        box(x+25,ny,2,7,color);box(x+27,ny,3,2,color);box(x+22,ny+6,5,3,color)
      }
      for(const hand of [-1,1]){
-       const px=x+hand*(on?18:9)
-       const py=on?93-Math.round(4*pulse+(hand===side?accent*10:0)):95
+       // Conduct, sway, clap, thump, reach and cup one headphone.
+       const clap=performing&&v===2?Math.max(accent,pulse):0
+       const reach=performing?[hand===1?19*accent:4*pulse,hand*sway*7+6,9*clap,10*pulse,17*sustained,hand===-1?24*sustained:8*accent][v]:0
+       const px=x+hand*Math.round(on?18-13*clap+(v===5&&hand<0?9*sustained:0):9)
+       const py=on?93-Math.round(4*pulse+reach):95
+       if(py<86&&v!==2){
+         box(px-4,py+5,9,88-py,ink);box(px-2,py+5,5,87-py,fur)
+       }
        box(px-5,py,11,9,ink);box(px-4,py+1,9,5,pal.b)
        for(let k=-3;k<=3;k+=3)box(px+k,py+1,1,2,pal.c)
      }
@@ -153,7 +181,7 @@ export function stage(el,moonX=238){
      }
      if(v===1||v===4){box(x-15,y,31,9,color);box(x-20,y+7,41,4,ink);box(x-5,y-6,10,6,color)}
      if(v===2){box(x-24,y+6,17,7,color);box(x-19,y+2,7,15,color);box(x-17,y+7,4,4,light)}
-     if(v===3){for(const a of [-20,4]){box(x+a,y+23,17,13,ink);box(x+a+2,y+24,13,2,color)}}
+     if(v===3){for(const a of [-20,4]){box(x+a,y+23,17,13,ink);box(x+a+2,y+24,13,2,color);if(performing&&pulse>.35)box(x+a+4,y+26,3,4,light)}}
      box(center-1,94,3,20,ink);box(center-6,88,13,13,ink);box(center-4,89,9,8,'#9599a1')
      for(let k=0;k<3;k++)box(center-4,91+2*k,9,1,'#434653')
      box(center-2,102,5,2,event?color:pal.b)

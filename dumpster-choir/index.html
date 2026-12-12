@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <title>Dumpster Choir • Junkfeathers Tech</title>
-<link rel="stylesheet" href="panel.css?v=5">
+<link rel="stylesheet" href="panel.css?v=6">
 </head>
 <body>
 <main>
-<header><span>JUNKFEATHERS TECH<br>DC–01 / PREVIEW 05</span><h1>DUMPSTER CHOIR</h1><button id="show" aria-pressed="false">Stage view</button></header>
+<header><span>JUNKFEATHERS TECH<br>DC–01 / PREVIEW 06</span><h1>DUMPSTER CHOIR</h1><button id="show" aria-pressed="false">Stage view</button></header>
 <div class="stage">
 <canvas width="480" height="114" id="stage" title="Tap a raccoon to sleep or wake" aria-label="Six singing raccoons. Tap to sleep or wake or use the mixer buttons below."></canvas>
 <div id="singers"></div>
@@ -19,7 +19,7 @@
 </dialog>
 </div>
 <div class="transport">
-<button class="hot" id="roll"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><rect x="2" y="2" width="20" height="20" rx="4" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="7" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg> Roll song</button>
+<button class="hot" id="roll"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><rect x="2" y="2" width="20" height="20" rx="4" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="7" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg> Roll section</button>
 <button id="play">▶ Play</button><button id="stop">↤ Reset</button>
 <button id="all">Full mix</button><button id="undo">↶ Undo</button><button id="redo">↷ Redo</button>
 <label>Volume<input type="range" id="volume" value="65" aria-label="Volume"></label>
@@ -43,6 +43,8 @@
 <div id="desk">
 <details open><summary><i id="choirLight"></i>01 / Singers <span id="vocalData"></span></summary>
 <section id="voices"></section>
+<div class="jam"><button class="hot" id="surprise" aria-describedby="scope">✦ Surprise me</button>
+<div><strong id="feel"></strong><span id="scope">New song &amp; mix across A, B and C · Respects locks · Undo to restore</span></div></div>
 <div class="tools"><button id="demo">Lead only</button><button id="melody"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><rect x="2" y="2" width="20" height="20" rx="4" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="7" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg> Melody</button><button id="mutate">Vary</button><button id="clear">Clear lead</button><button id="copy">Copy to B</button><label><input type="checkbox" id="lockLead"> Lock lead</label><label><input type="checkbox" id="paintMode"> Touch paint</label></div></details>
 <details open><summary><i id="backLight"></i>02 / Chords <span id="backData"></span></summary>
 <section id="settings"></section>
@@ -60,7 +62,7 @@
 <details><summary>05 / Songbook &amp; instructions</summary>
 <p>Lead only recalls the opening Doo ba doo wah sound without changing your melody. Press M to mute, S to solo, or the gear to mix a part. The colored bars show awake singers, with muted parts dimmed. The grid edits the lead. Other voices follow its notes and the chord progression even when the chord audio is off.</p><p>Loop section repeats the selected letter. Select a song order or use Arrange to build one. Play starts at the first letter. WAV and MIDI follow the order once with the current mix.</p>
 <p>Each section loops four bars in 4/4. Tap a cell to add or remove a note. Drag across cells to paint. Hold Shift while dragging to sustain. On phones turn on Touch paint to draw, then turn it off to scroll sideways. With snap off, every note is fair game.</p>
-<p>Roll regenerates the current section and starts playback. Locks protect against rolls and variations. Changing key or scale updates the chord degrees and future rolls, preserving your painted notes. Tap the part or raccoon to sleep or wake. Mute keeps a singer awake. Solo isolates a line. Full mix wakes and unmutes everyone. Stage view shows all six parts. Return to Edit to paint the lead.</p>
+<p>Surprise Me builds a full performance and starts at A. Lock lead or chords to keep those parts in all three sections and preserve the key and scale. Undo restores the previous song during this session. Roll regenerates the current section and starts playback. Locks protect against rolls and variations. Changing key or scale updates the chord degrees and future rolls, preserving your painted notes. Tap the part or raccoon to sleep or wake. Mute keeps a singer awake. Solo isolates a line. Full mix wakes and unmutes everyone. Stage view shows all six parts. Return to Edit to paint the lead.</p>
 <p>Edits autosave on this device when storage is available. Save a copy before clearing browser data. A song file contains all three sections and their settings.</p>
 <button id="save">Save song</button> <button id="open">Load song</button><input hidden type="file" id="file" accept=".json">
 <button id="midi">Export MIDI</button> <button id="wav">Export WAV</button>
@@ -75,5 +77,5 @@
 <div class="strip"><a id="clip" hidden>Save video</a><button id="finish">Cancel</button></div>
 </dialog>
 </main>
-<script type="module" src="choir.js?v=5"></script>
+<script type="module" src="choir.js?v=6"></script>
 </body></html>
