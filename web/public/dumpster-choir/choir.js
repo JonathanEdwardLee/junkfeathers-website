@@ -1,6 +1,6 @@
 import {roles as names,patterns,notes,scales,styles,vowels,seq,nearest,inScale,chord,rows,generate,guess,timings,events} from './music.js?v=3'
-import {channel,bus,sing,download,wav,midi} from './sound.js?v=3'
-import {stage,colors} from './stage.js?v=3'
+import {channel,bus,sing,download,wav,midi} from './sound.js?v=5'
+import {stage,colors} from './stage.js?v=5'
 const $=id=>document.getElementById(id), key='jf-dc-01-v1'
 const options={key:notes,scale:Object.keys(scales),bpm:seq(201).map(i=>i+40),groove:['Straight','Lilt','Swing'],style:styles,vowel:Object.keys(vowels),pattern:Object.keys(patterns),chaos:seq(11).map(i=>i*10)}
 const defaultPan=[0,-25,25,0,48,-48]
@@ -55,7 +55,7 @@ function menu(parent,label,items,index,act){
 }
 const menus={}
 Object.keys(options).forEach((k,i)=>{
- menus[k]=menu(i>=4&&k!=='chaos'?'voices':'settings',['Key','Scale','BPM','Groove','Harmony','Vowel','Syllables','Chaos %'][i],options[k],0,
+ menus[k]=menu(i<2?'settings':i<4?'rhythm':'voices',['Key','Scale','BPM','Groove','Harmony','Vowel','Syllables','Chaos %'][i],options[k],0,
    j=>edit(()=>{s[k]=['key','groove'].includes(k)?j:options[k][j];if(k==='vowel')s.pattern='Vowel'},k==='chaos'))
 })
 for(const k of flags)$(k).onchange=()=>edit(()=>s[k]=$(k).checked,true)
@@ -224,9 +224,9 @@ function indicators(){
  if(s.snap)text.push('Snap')
  if(s.lockLead||s.lockChords)text.push('Lock '+[s.lockLead?'lead':'',s.lockChords?'chords':''].join(' ').trim())
  $('display').textContent=text.join('  ·  ')
- $('songData').textContent=notes[s.key]+' '+s.scale+' / '+s.bpm
+ $('songData').textContent=s.bpm+' BPM / '+options.groove[s.groove]
  $('vocalData').textContent=active.length+' ON / '+vocal
- $('backData').textContent=backing
+ $('backData').textContent=notes[s.key]+' '+s.scale+' / '+backing
  $('bed').value=s.bed;$('bedValue').textContent=s.bed+'%'
  $('choirLight').classList.toggle('lit',singing)
  $('backLight').classList.toggle('lit',s.backing&&solo<0&&s.bed>0)
@@ -489,3 +489,29 @@ for(const type of ['midi','wav'])$(type).onclick=async()=>{
  finally{$(type).disabled=false}
 }
 refresh();requestAnimationFrame(frame)
+
+let taps=[]
+$('tap').onclick=()=>{
+ const now=performance.now()
+ if(now-taps.at(-1)>1600)taps=[]
+ taps.push(now)
+ if(taps.length>5)taps.shift()
+ if(taps.length===1){$('pulse').textContent='Tap again…';return}
+ const bpm=Math.round(60000*(taps.length-1)/(now-taps[0]))
+ if(bpm<40||bpm>240){taps=[now];$('pulse').textContent='Tap 40–240 BPM';return}
+ if(s.bpm!==bpm)edit(()=>s.bpm=bpm)
+ $('pulse').textContent='4/4 · '+taps.length+' taps'
+}
+$('video').onclick=async()=>{
+ const mix=levels()
+ if(!volume()||!mix.some(Boolean)){msg('Turn up a part and the master volume first.');return}
+ stop()
+ $('video').disabled=true
+ try{
+   ctx??=new AudioContext()
+   await ctx.resume()
+   const {record}=await import('./video.js?v=5')
+   record(ctx,s,s.order||'ABC'[part],mix,volume())
+ }catch{msg('Video unavailable. Try WAV or another browser.')}
+ finally{$('video').disabled=false}
+}
