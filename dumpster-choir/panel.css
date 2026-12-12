@@ -170,3 +170,20 @@ summary i.lit{background:#fff;box-shadow:0 0 4px #fff7}
  .order select{max-width:105px}
  #grid,.perform #grid{height:39svh}
 }
+
+#settings,#rhythm{display:grid;gap:5px;margin-top:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#tap{max-width:180px}
+#roll,#melody,#changes{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;white-space:nowrap}
+button svg{flex:none;transform:rotate(-10deg)}
+.capture{border-top:1px solid #555;padding:10px 0;color:#ccc;font-size:12px}
+#film :is(video,canvas):not([hidden]){display:block;height:54svh;max-width:100%;width:auto;margin:auto}
+#film [hidden]{display:none}
+#clip{background:white;color:black;font-weight:bold;padding:9px;text-transform:uppercase}
+@media(max-width:600px) and (orientation:portrait){
+ .transport{display:grid;grid-template-columns:1.4fr 1fr 1fr}
+ .transport button{font-size:12px;min-height:34px}
+ .transport label{grid-column:1/-1}
+ .transport input{flex:1}
+ summary{letter-spacing:0}
+}
+@media(max-height:500px) and (orientation:landscape){.capture{grid-column:1/-1}}

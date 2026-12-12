@@ -39,11 +39,12 @@ export function sing(ctx,dest,e,start,s,level){
  gain.gain.linearRampToValueAtTime(0,end)
  osc.connect(gain).connect(dest);osc.start(t);osc.stop(end)
 }
-export function bus(ctx,volume){
+export function bus(ctx,volume,recording){
  const g=ctx.createGain(), c=ctx.createDynamicsCompressor()
  g.gain.value=volume
  c.threshold.value=-10;c.ratio.value=5
  g.connect(c).connect(ctx.destination)
+ if(recording)c.connect(recording)
  return g
 }
 export function download(data,name){

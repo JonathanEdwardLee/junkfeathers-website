@@ -27,14 +27,14 @@ export function articulation(event,t){
  const release=Math.min(1,left/Math.min(.085,event.len*.3))
  return attack*release*(.8+.2*Math.exp(-age*10)+.055*Math.sin(age*30))
 }
-export function stage(el){
+export function stage(el,moonX=238){
  const c=el.getContext('2d')
  function box(x,y,w,h,color){c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h)}
  const ink='#10111c', light='#fff0cb'
  function alley(){
    for(let y=0;y<65;y++)box(0,y,480,1,'hsl('+(235+y*.6)+' 35% '+(14+y*.36)+'%)')
    for(let k=0;k<65;k++)box(k*137%480,k*k*7%46,1,1,'#e9dfaa')
-   for(let y=-12;y<=12;y++){const x=Math.round(Math.sqrt(144-y*y));box(238-x,17+y,x*2,1,light)}
+   for(let y=-12;y<=12;y++){const x=Math.round(Math.sqrt(144-y*y));box(moonX-x,17+y,x*2,1,light)}
    for(let k=0;k<37;k++){
      const x=k*14-8,h=18+(k*17)%32
      for(let j=0;j<h;j+=2){const w=Math.floor(j*.27)%10+2;box(x-w,64-h+j,w*2,6,'#19242e')}
