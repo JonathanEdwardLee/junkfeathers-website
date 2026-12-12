@@ -1,0 +1,50 @@
+*{box-sizing:border-box}
+body{margin:0;background:#0e1012;color:#f4efdb;font:14px 'Courier New',monospace}
+main{max-width:1000px;margin:16px auto;background:linear-gradient(117deg,#303335,#1c1e20 40%,#292b2c);padding:clamp(10px,2vw,25px);border:2px solid #525456;box-shadow:inset 0 0 0 4px #18191a,0 20px 50px #0008;border-radius:13px}
+header,footer{color:#bebdb1;font-size:12px;letter-spacing:2px}
+header,.strip,.transport,.tools,#guide{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}
+h1{font:1000 clamp(27px,6vw,62px)/1 Impact,'Arial Black',sans-serif;letter-spacing:-.035em;margin:12px 0;text-shadow:0 3px #000}
+b,strong,#hint{color:#ffc564}
+.stage,#scroll{border:4px solid #111315;border-radius:6px;overflow:hidden;background:#13171f}
+canvas{display:block;width:100%;image-rendering:pixelated}
+#singers,#settings,#chords{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+#settings{grid-template-columns:repeat(8,1fr)}
+#grid.paint{touch-action:none}
+#scroll:focus-within{border-color:#7c846e}
+#singers>div{display:flex;min-width:0}
+#singers button{padding:5px 2px;font-size:12px;flex:1}
+#singers button+button{flex:0 0 29px}
+.strip,.tools,.transport{padding:9px 0}
+button,select{font-size:14px;font-family:inherit;font-weight:bold;background:#414547;border:1px solid #626664;border-radius:5px;color:inherit;box-shadow:0 2px #101112;padding:8px;min-height:36px;cursor:pointer}
+button:hover,select:hover{border-color:#f9cf8d}
+button:disabled{opacity:.4;cursor:default}
+button:active{transform:translateY(1px)}
+button.on,button[aria-pressed=true]{background:#93e0ca;color:#152527}
+button.hot{background:#ffb451;color:#221708}
+.transport{border-block:1px solid #515352;margin-bottom:12px}
+.transport button,.tools button{flex:1;white-space:nowrap}
+.transport button{min-height:45px;font-size:16px}
+label{color:#d5d4c8;font-size:13px}
+input{accent-color:#ffb451;vertical-align:middle}
+input[type=range]{display:block;width:95px}
+select{display:block;width:100%;min-width:0;background:#151b1a;color:#a0ead3;margin-top:4px}
+#settings label,#chords label{min-width:0}
+#chords{grid-template-columns:repeat(4,1fr);margin-bottom:6px}
+#sections button{min-width:42px}
+#scroll{overflow-x:auto}
+#grid{min-width:640px;touch-action:pan-x;cursor:crosshair;image-rendering:auto}
+#guide button{flex:1}
+details{padding:12px 0;border-top:1px solid #545653}
+summary{cursor:pointer;color:#ffc564;font-weight:bold;text-transform:uppercase}
+p{line-height:1.55;color:#d1d1c8}
+footer{text-align:center;margin:15px 0 4px}
+@media(max-width:700px){
+main{margin:0}header,footer{font-size:10px;letter-spacing:1px}
+#singers{grid-template-columns:repeat(3,1fr)}#settings{grid-template-columns:repeat(4,1fr)}
+#settings{row-gap:10px}
+.transport button{font-size:14px}
+#guide button{flex-basis:28%}
+#singers button{min-height:32px}
+#status{font-size:12px;max-width:74%}
+select{padding:6px 1px}
+}
