@@ -1,72 +1,299 @@
-import {vowels,seq,events,timings,roles} from './music.js?v=110'
+import {vowels,seq,events,timings,roles,diction} from './music.js?v=200'
+
+const glottalCache=new WeakMap()
+const noiseCache=new WeakMap()
+const irCache=new WeakMap()
+
+function glottalWave(ctx){
+ if(glottalCache.has(ctx))return glottalCache.get(ctx)
+ const n=48, real=new Float32Array(n), imag=new Float32Array(n)
+ for(let k=1;k<n;k++){
+   // Warm vocal-fold harmonic rolloff with slight odd-harmonic richness
+   imag[k]=(k%2?1:0.84)/Math.pow(k,0.78)
+ }
+ const wave=ctx.createPeriodicWave(real,imag,{disableNormalization:false})
+ glottalCache.set(ctx,wave)
+ return wave
+}
+
+function noiseBuffer(ctx){
+ if(noiseCache.has(ctx))return noiseCache.get(ctx)
+ const len=Math.floor(ctx.sampleRate*0.6)
+ const buf=ctx.createBuffer(1,len,ctx.sampleRate)
+ const ch=buf.getChannelData(0)
+ for(let i=0;i<len;i++)ch[i]=Math.random()*2-1
+ noiseCache.set(ctx,buf)
+ return buf
+}
+
+function impulseResponse(ctx,space){
+ let map=irCache.get(ctx)
+ if(!map){map=new Map();irCache.set(ctx,map)}
+ if(map.has(space))return map.get(space)
+ const cfg={
+   'Alley':{dur:0.95,decay:2.7,damp:0.42,slap:0.055},
+   'Cathedral':{dur:2.4,decay:1.85,damp:0.25,slap:0.095},
+   'Tape Room':{dur:0.52,decay:3.8,damp:0.65,slap:0.028},
+   'Dry':{dur:0.05,decay:8,damp:0.9,slap:0}
+ }[space]||{dur:0.95,decay:2.7,damp:0.42,slap:0.055}
+ const sr=ctx.sampleRate, len=Math.max(128,Math.floor(sr*cfg.dur))
+ const buf=ctx.createBuffer(2,len,sr)
+ for(let c=0;c<2;c++){
+   const data=buf.getChannelData(c)
+   let lp=0
+   for(let i=0;i<len;i++){
+     const t=i/len
+     const env=Math.pow(1-t,cfg.decay)
+     const raw=(Math.random()*2-1)*env
+     lp=lp*cfg.damp+raw*(1-cfg.damp)
+     data[i]=lp*0.55
+   }
+   if(cfg.slap){
+     const tap=Math.min(len-1,Math.floor((cfg.slap+(c?0.011:0))*sr))
+     data[tap]+=0.48
+     const tap2=Math.min(len-1,Math.floor((cfg.slap*1.9+(c?0:0.014))*sr))
+     data[tap2]+=0.24
+   }
+ }
+ map.set(space,buf)
+ return buf
+}
+
+function makeDistortionCurve(amount=24){
+ const n=256, curve=new Float32Array(n)
+ for(let i=0;i<n;i++){
+   const x=i*2/n-1
+   curve[i]=((3+amount)*x*20*(Math.PI/180))/(Math.PI+amount*Math.abs(x))
+ }
+ return curve
+}
+
 export function channel(ctx,dest,pan=0){
  const gain=ctx.createGain(), stereo=ctx.createStereoPanner()
  stereo.pan.value=pan/100
  gain.connect(stereo).connect(dest)
  return {gain:gain.gain,pan:stereo.pan,input:gain,disconnect:()=>stereo.disconnect()}
 }
-// An oscillator with a vowel-shaped harmonic spectrum, a short scoop and delayed vibrato.
+
+export function fadeDisconnect(node,ctx){
+ if(!node)return
+ try{
+   const now=ctx.currentTime
+   if(node.gain){
+     node.gain.cancelScheduledValues(now)
+     node.gain.setValueAtTime(node.gain.value,now)
+     node.gain.linearRampToValueAtTime(0,now+0.018)
+     setTimeout(()=>{try{node.disconnect()}catch{}},30)
+   }else node.disconnect()
+ }catch{try{node.disconnect()}catch{}}
+}
+
+const diphthongs={
+ Wah:['Oo','Ah',0.115],
+ Wee:['Oo','Ee',0.105],
+ Ya:['Ee','Ah',0.085],
+ Zoo:['Ee','Oo',0.095]
+}
+const sibilants={Shoo:[4100,2.2,0.055,0.09],Zip:[5800,3.4,0.032,0.08],Zap:[5200,3.0,0.034,0.085],Zoo:[4800,3.2,0.042,0.07]}
+const plosives={Ba:[680,0.016,0.12],Bop:[720,0.018,0.14],Bom:[520,0.022,0.14],Bee:[880,0.016,0.11],Doo:[1350,0.015,0.11],Dum:[1050,0.018,0.13],Dah:[1250,0.016,0.11]}
+
+// Dynamic 3-band formant vocal synthesizer with diphthong morphs,
+// real consonant transients, vibrato, and ensemble humanization.
 export function sing(ctx,dest,e,start,s,level){
  if(!level)return
- const t=start+e.t, end=t+e.len, pad=e.v===6
+ const pad=e.v===6
+ // Subtle deterministic micro-timing humanization so 6 voices feel alive
+ const humanize=pad?0:(((e.v*7+(e.i||0)*3)%9)*0.0014)
+ const t=start+e.t+humanize, end=Math.max(t+0.04,start+e.t+e.len)
+ const dur=end-t
  const osc=ctx.createOscillator(), gain=ctx.createGain()
  const hz=440*2**((e.n-69)/12)
- if(pad)osc.type=s.timbre==='Soft sine'?'sine':'triangle'
- else{
-   const peaks=vowels[e.vowel||s.vowel], size=[1,.98,.93,.77,1.14,.87][e.v]
-   const warmth=[.53,.69,.45,.79,.38,.62][e.v]
-   const wave=new Float32Array(40)
-   for(let k=1;k<wave.length;k++){
-     const f=k*hz/size
-     wave[k]=(.55/k+peaks.reduce((a,p,i)=>a+[1,.54,.22][i]*Math.exp(-(((f-p)/[175,225,300][i])**2)),0))/k**warmth
-   }
-   osc.setPeriodicWave(ctx.createPeriodicWave(new Float32Array(40),wave))
-   const lfo=ctx.createOscillator(), depth=ctx.createGain()
-   lfo.frequency.value=4.6+e.v*.21
-   depth.gain.setValueAtTime(0,t)
-   depth.gain.linearRampToValueAtTime([14,19,11,6,23,9][e.v],t+.24)
-   lfo.connect(depth).connect(osc.detune)
-   lfo.start(t);lfo.stop(end)
- }
- // Popped consonants, glides and closed-mouth endings share the
- // note clock with the stage, WAV render and video recorder.
  const clipped=['Zip','Zap'].includes(e.syllable)
  const hum=['Bom','Dum'].includes(e.syllable)
- const onset=({Zip:1.08,Zap:1.12,Zoo:.84,Bee:.96,Dah:.93,Wee:.76,Ya:.81,Bom:1.07,Dum:1.04,Wah:.72,La:.91,Doo:.96,Ba:.94,Shoo:.87,Bop:.94})[e.syllable]
- osc.frequency.setValueAtTime(hz*(pad?1:onset||.972),t)
- osc.frequency.exponentialRampToValueAtTime(hz,t+(['Wah','Wee','Ya','Zoo'].includes(e.syllable)?.107:.046))
- const amp=(pad?.055:e.v===0?.24:.146)*level
- const attack=({Zip:.008,Zap:.007,Zoo:.066,Bee:.011,Dah:.015,Wee:.064,Ya:.048,Bom:.012,Dum:.01,Doo:.014,Ba:.009,La:.032,Wah:.095,Shoo:.075,Bop:.011})[e.syllable]||.034
- gain.gain.setValueAtTime(0,t)
- gain.gain.linearRampToValueAtTime(amp,t+Math.min(e.len*.28,pad?(s.timbre==='Pluck'?.006:.18):attack))
- const release=clipped?t+Math.min(.25,e.len*.75):end
- if(hum){
-   gain.gain.linearRampToValueAtTime(amp*.42,t+e.len*.55)
-   osc.frequency.exponentialRampToValueAtTime(hz*.975,end)
+
+ if(pad){
+   osc.type=s.timbre==='Soft sine'?'sine':'triangle'
+   const lp=ctx.createBiquadFilter()
+   lp.type='lowpass';lp.frequency.value=s.timbre==='Pluck'?2400:1350
+   osc.connect(lp).connect(gain)
+ }else{
+   osc.setPeriodicWave(glottalWave(ctx))
+   const size=[1.0,1.07,0.93,0.78,1.16,0.86][e.v]
+   const targetV=vowels[e.vowel||s.vowel]||vowels.Ah
+   const morph=diphthongs[e.syllable]
+   const startV=morph?vowels[morph[0]]:targetV
+   const endV=morph?vowels[morph[1]]:targetV
+   const morphDur=morph?Math.min(dur*0.55,morph[2]):0
+
+   // 3 parallel bandpass formant filters (F1, F2, F3)
+   const qs=[6.5,8.5,11.5]
+   const weights=[1.0,0.58,0.24]
+   for(let f=0;f<3;f++){
+     const bp=ctx.createBiquadFilter(), fg=ctx.createGain()
+     bp.type='bandpass';bp.Q.value=qs[f]
+     const f0=Math.min(7500,startV[f]*size)
+     const f1=Math.min(7500,endV[f]*size)
+     bp.frequency.setValueAtTime(f0,t)
+     if(morphDur>0)bp.frequency.exponentialRampToValueAtTime(f1,t+morphDur)
+     if(hum){
+       const mm=Math.min(7500,vowels.Mm[f]*size)
+       bp.frequency.setValueAtTime(f1,t+dur*0.42)
+       bp.frequency.exponentialRampToValueAtTime(mm,Math.min(end,t+dur*0.72))
+     }
+     fg.gain.value=weights[f]
+     osc.connect(bp).connect(fg).connect(gain)
+   }
+   // Warm fundamental chest-voice body so bass/baritone stay full
+   const body=ctx.createBiquadFilter(), bodyG=ctx.createGain()
+   body.type='lowpass';body.frequency.value=Math.max(240,hz*1.5)
+   bodyG.gain.value=[0.22,0.18,0.26,0.42,0.14,0.34][e.v]
+   osc.connect(body).connect(bodyG).connect(gain)
+
+   // Delayed vibrato unique per raccoon
+   const lfo=ctx.createOscillator(), depth=ctx.createGain()
+   lfo.frequency.value=4.7+e.v*0.24
+   depth.gain.setValueAtTime(0,t)
+   depth.gain.linearRampToValueAtTime([13,17,11,6,21,9][e.v],t+Math.min(0.24,dur*0.6))
+   lfo.connect(depth).connect(osc.detune)
+   lfo.start(t);lfo.stop(end+0.02)
+
+   // Consonant transient bursts (sibilants & plosives)
+   const sib=sibilants[e.syllable]
+   const plo=plosives[e.syllable]
+   if(sib||plo){
+     const ns=ctx.createBufferSource(), nf=ctx.createBiquadFilter(), ng=ctx.createGain()
+     ns.buffer=noiseBuffer(ctx)
+     if(sib){
+       nf.type='bandpass';nf.frequency.value=sib[0];nf.Q.value=sib[1]
+       ng.gain.setValueAtTime(0.0001,t)
+       ng.gain.linearRampToValueAtTime(sib[3]*level,t+0.008)
+       ng.gain.exponentialRampToValueAtTime(0.0001,t+sib[2])
+       ns.connect(nf).connect(ng).connect(dest)
+       ns.start(t);ns.stop(t+sib[2]+0.01)
+     }else if(plo){
+       nf.type='bandpass';nf.frequency.value=plo[0];nf.Q.value=1.8
+       ng.gain.setValueAtTime(plo[2]*level,t)
+       ng.gain.exponentialRampToValueAtTime(0.0001,t+plo[1])
+       ns.connect(nf).connect(ng).connect(dest)
+       ns.start(t);ns.stop(t+plo[1]+0.01)
+     }
+   }
  }
- if(pad&&s.timbre==='Pluck')gain.gain.exponentialRampToValueAtTime(amp*.025,t+e.len*.85)
- else gain.gain.linearRampToValueAtTime(amp*(hum?.31:.83),release-Math.min(.085,(release-t)*.36))
- gain.gain.linearRampToValueAtTime(0,release)
- osc.connect(gain).connect(dest);osc.start(t);osc.stop(end)
+
+ const onset=({Zip:1.07,Zap:1.10,Zoo:0.86,Bee:0.96,Dah:0.94,Wee:0.79,Ya:0.83,Bom:1.06,Dum:1.04,Wah:0.75,La:0.92,Doo:0.96,Ba:0.94,Shoo:0.89,Bop:0.95})[e.syllable]
+ osc.frequency.setValueAtTime(hz*(pad?1:onset||0.975),t)
+ osc.frequency.exponentialRampToValueAtTime(hz,t+(['Wah','Wee','Ya','Zoo'].includes(e.syllable)?0.095:0.042))
+
+ const amp=(pad?0.055:e.v===0?0.34:0.22)*level
+ const attack=({Zip:0.008,Zap:0.007,Zoo:0.058,Bee:0.011,Dah:0.014,Wee:0.056,Ya:0.042,Bom:0.012,Dum:0.01,Doo:0.013,Ba:0.009,La:0.028,Wah:0.082,Shoo:0.062,Bop:0.011})[e.syllable]||0.032
+ gain.gain.setValueAtTime(0.0001,t)
+ gain.gain.linearRampToValueAtTime(amp,t+Math.min(dur*0.28,pad?(s.timbre==='Pluck'?0.006:0.16):attack))
+ const release=clipped?t+Math.min(0.24,dur*0.75):end
+ if(hum){
+   gain.gain.linearRampToValueAtTime(amp*0.44,t+dur*0.52)
+   osc.frequency.exponentialRampToValueAtTime(hz*0.978,end)
+ }
+ if(pad&&s.timbre==='Pluck')gain.gain.exponentialRampToValueAtTime(amp*0.02,t+dur*0.85)
+ else gain.gain.linearRampToValueAtTime(amp*(hum?0.32:0.85),Math.max(t+0.01,release-Math.min(0.08,(release-t)*0.34)))
+ gain.gain.linearRampToValueAtTime(0.0001,release)
+ gain.connect(dest);osc.start(t);osc.stop(end+0.02)
  return gain
 }
-export function bus(ctx,volume,recording){
- const g=ctx.createGain(), c=ctx.createDynamicsCompressor()
+
+export function auditionNote(ctx,dest,v,n,s){
+ const voice=diction(s,v,0)
+ const ch=channel(ctx,dest,s.pan?.[v]||0)
+ const t=ctx.currentTime+0.01
+ sing(ctx,ch.input,{v,n,t:0,len:0.24,...voice},t,s,0.85)
+ setTimeout(()=>ch.disconnect(),420)
+}
+
+export function bus(ctx,volume,recording,space='Alley'){
+ const g=ctx.createGain()
+ const dry=ctx.createGain(), wet=ctx.createGain()
+ const conv=ctx.createConvolver()
+ const c=ctx.createDynamicsCompressor()
  g.gain.value=volume
- c.threshold.value=-10;c.ratio.value=5
- g.connect(c).connect(ctx.destination)
+ c.threshold.value=-11;c.ratio.value=4.5;c.attack.value=0.006;c.release.value=0.14
+
+ // O-FX live performance chain (bypassed when all FX are off)
+ const fxIn=ctx.createGain()
+ const lofiHp=ctx.createBiquadFilter(), lofiLp=ctx.createBiquadFilter(), lofiDrive=ctx.createWaveShaper()
+ lofiHp.type='highpass';lofiHp.frequency.value=20
+ lofiLp.type='lowpass';lofiLp.frequency.value=20000
+ lofiDrive.curve=null
+
+ const echoDelay=ctx.createDelay(1.5), echoFb=ctx.createGain(), echoWet=ctx.createGain()
+ echoDelay.delayTime.value=0.35;echoFb.gain.value=0.44;echoWet.gain.value=0
+
+ const stutterGate=ctx.createGain()
+ stutterGate.gain.value=1
+ let stutterLfo=null, stutterDepth=null
+
+ // Space reverb setup
+ const wetMap={'Alley':0.24,'Cathedral':0.38,'Tape Room':0.17,'Dry':0}
+ function setSpace(name='Alley'){
+   const w=wetMap[name]??0.24
+   if(w>0)conv.buffer=impulseResponse(ctx,name)
+   wet.gain.setTargetAtTime(w,ctx.currentTime,0.02)
+   dry.gain.setTargetAtTime(1-w*0.25,ctx.currentTime,0.02)
+ }
+ setSpace(space)
+
+ // Routing: g -> dry/wet -> fxIn -> lofiHp -> lofiLp -> lofiDrive -> stutterGate -> c -> destination
+ g.connect(dry).connect(fxIn)
+ g.connect(conv).connect(wet).connect(fxIn)
+ fxIn.connect(lofiHp).connect(lofiLp).connect(lofiDrive)
+ lofiDrive.connect(stutterGate)
+ // Parallel Alley Echo
+ lofiDrive.connect(echoDelay)
+ echoDelay.connect(echoFb).connect(echoDelay)
+ echoDelay.connect(echoWet).connect(stutterGate)
+
+ stutterGate.connect(c).connect(ctx.destination)
  if(recording)c.connect(recording)
+
+ const distCurve=makeDistortionCurve(26)
+ g.setSpace=setSpace
+ g.setFx=(fx={},bpm=96)=>{
+   const now=ctx.currentTime
+   const isLofi=!!fx.lofi, isSlow=!!fx.slow, isEcho=!!fx.echo, isStutter=!!fx.stutter
+   lofiHp.frequency.setTargetAtTime(isLofi?340:20,now,0.02)
+   lofiLp.frequency.setTargetAtTime(isSlow?920:isLofi?2400:20000,now,0.025)
+   lofiDrive.curve=isLofi?distCurve:null
+   echoDelay.delayTime.setTargetAtTime(Math.min(1.4,(60/bpm)*0.75),now,0.02)
+   echoWet.gain.setTargetAtTime(isEcho?0.48:0,now,0.02)
+   if(isStutter&&!stutterLfo){
+     stutterLfo=ctx.createOscillator()
+     stutterDepth=ctx.createGain()
+     stutterLfo.type='square'
+     stutterLfo.frequency.value=(bpm/60)*4
+     stutterDepth.gain.value=0.46
+     stutterGate.gain.setValueAtTime(0.54,now)
+     stutterLfo.connect(stutterDepth).connect(stutterGate.gain)
+     stutterLfo.start(now)
+   }else if(!isStutter&&stutterLfo){
+     try{stutterLfo.stop();stutterLfo.disconnect();stutterDepth.disconnect()}catch{}
+     stutterLfo=stutterDepth=null
+     stutterGate.gain.setTargetAtTime(1,now,0.015)
+   }else if(isStutter&&stutterLfo){
+     stutterLfo.frequency.setTargetAtTime((bpm/60)*4,now,0.02)
+   }
+ }
  return g
 }
+
 export function download(data,name){
  const a=document.createElement('a')
  a.href=URL.createObjectURL(data);a.download='Dumpster-Choir.'+name;a.click()
  setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
+
 export async function wav(s,parts,levels,volume){
  const rate=44100, duration=timings(s)[32]
- const ctx=new OfflineAudioContext(2,Math.ceil(rate*(parts.length*duration+.15)),rate)
- const g=bus(ctx,volume)
+ const tail=s.space==='Cathedral'?2.2:s.space==='Dry'?0.2:1.0
+ const ctx=new OfflineAudioContext(2,Math.ceil(rate*(parts.length*duration+tail)),rate)
+ const g=bus(ctx,volume,null,s.space||'Alley')
  const inputs=seq(7).map(v=>channel(ctx,g,s.pan[v]).input)
  parts.forEach((p,i)=>events(s,p).forEach(e=>sing(ctx,inputs[e.v],e,i*duration,s,levels[e.v])))
  const result=await ctx.startRendering(),buf=result.getChannelData(0),right=result.getChannelData(1)
@@ -82,6 +309,7 @@ export async function wav(s,parts,levels,volume){
  })
  download(new Blob([bytes],{type:'audio/wav'}),'wav')
 }
+
 export function midi(s,parts,levels){
  const word=n=>[n>>8&255,n&255]
  const variable=n=>{const a=[n&127];while(n>>=7)a.unshift(128|n&127);return a}
