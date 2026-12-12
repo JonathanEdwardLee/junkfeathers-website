@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <title>Dumpster Choir • Junkfeathers Tech</title>
-<link rel="stylesheet" href="panel.css">
+<link rel="stylesheet" href="panel.css?v=2">
 </head>
 <body>
 <main>
-<header><span>JUNKFEATHERS <b>TECH</b></span><span>DC–01 &nbsp; / &nbsp; PREVIEW 01</span></header>
+<header><span>JUNKFEATHERS <b>TECH</b></span><span>DC–01 &nbsp; / &nbsp; PREVIEW 02</span></header>
 <h1>DUMPSTER CHOIR</h1>
 <div class="stage">
-<canvas width="480" height="114" id="stage" aria-label="Six pixel raccoons sing in a moonlit Ozarks alley"></canvas>
+<canvas width="480" height="114" id="stage" title="Tap a raccoon to mute or unmute" aria-label="Six singing raccoons. Tap to mute or use the mixer buttons below."></canvas>
 <div id="singers"></div>
 </div>
-<div class="strip"><span id="status" role="status">Roll a tune or paint the lead below.</span><button id="all">Full mix</button></div>
+<div class="strip"><span id="status" role="status">Roll a tune · tap a raccoon to mute · tap a name to solo.</span><button id="all">Full mix</button></div>
 <div class="transport">
 <button class="hot" id="roll">⚄ Roll song</button>
 <button id="play">▶ Play</button><button id="stop">↤ Reset</button>
@@ -33,7 +33,7 @@
 </div>
 <div class="strip"><label><input type="checkbox" id="lockLead"> Lock lead</label><label><input type="checkbox" id="lockChords"> Lock chords</label><label><input type="checkbox" id="backing" checked> Chord backing</label></div>
 <details open><summary>02 / Choir rehearsal</summary>
-<div class="strip"><span>Tap a name to solo. Tap − to mute.</span><label><input id="fade" type="checkbox"> Fade guide</label></div>
+<div class="strip"><span>Tap a name to solo. Use − and + to drop out and rejoin on the beat.</span><label><input id="fade" type="checkbox"> Fade guide</label></div>
 <div id="guide"></div><p id="practice">Pick a singer and start the loop. Their guide fades over eight passes.</p>
 </details>
 <details><summary>03 / Songbook &amp; instructions</summary>
@@ -45,5 +45,5 @@
 </details>
 <footer>JUNKFEATHERS TECH &nbsp; • &nbsp; OZARKS AFTER DARK</footer>
 </main>
-<script type="module" src="choir.js"></script>
+<script type="module" src="choir.js?v=2"></script>
 </body></html>
