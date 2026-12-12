@@ -1,14 +1,15 @@
-import {roles as names,patterns,notes,scales,styles,vowels,seq,nearest,inScale,chord,rows,generate,surprise,guess,timings,events} from './music.js?v=6'
-import {channel,bus,sing,download,wav,midi} from './sound.js?v=6'
-import {stage,colors} from './stage.js?v=6'
+import {roles as names,patterns,diction,voiceChoices,notes,scales,styles,vowels,seq,nearest,inScale,chord,rows,generate,surprise,guess,timings,events} from './music.js?v=100'
+import {channel,bus,sing,download,wav,midi} from './sound.js?v=100'
+import {stage,colors} from './stage.js?v=100'
 const $=id=>document.getElementById(id), key='jf-dc-01-v1'
 const options={key:notes,scale:Object.keys(scales),bpm:seq(201).map(i=>i+40),groove:['Straight','Lilt','Swing'],style:styles,vowel:Object.keys(vowels),pattern:Object.keys(patterns),chaos:seq(11).map(i=>i*10)}
 const defaultPan=[0,-25,25,0,48,-48]
-const defaults=()=>({order:'',bed:85,pattern:'Vowel',enabled:Array(6).fill(true),pan:defaultPan.slice(),level:Array(6).fill(85)})
+const defaults=()=>({voices:Array(6).fill('Follow choir'),order:'',bed:85,pattern:'Vowel',enabled:Array(6).fill(true),pan:defaultPan.slice(),level:Array(6).fill(85)})
 let s={...defaults(),enabled:seq(6).map(i=>i===0),pattern:'Doo ba doo wah',key:9,scale:'Minor',bpm:96,groove:0,style:'Campfire',vowel:'Ah',count:6,chaos:30,
  lockLead:false,lockChords:false,backing:false,snap:false,
  parts:seq(3).map(()=>({lead:Array(32).fill(0),chords:[0,5,2,6]}))}
 s.parts.forEach(p=>generate(s,p,'roll'))
+s.parts[0].chords=[0,5,2,6]
 s.parts[0].lead=[69,-1,72,71,69,-1,64,0,65,-1,69,67,65,-1,64,0,64,-1,67,69,72,-1,71,0,67,-1,71,69,67,-1,-1,0]
 function decode(raw){
  const rawSong=JSON.parse(raw)
@@ -21,6 +22,7 @@ function decode(raw){
  if(!index(a.count-1,6))throw Error()
  if(!rawSong.enabled)a.enabled=seq(6).map(i=>i<a.count)
  a.count=6
+ if(!arr(a.voices,6,x=>voiceChoices.includes(x)))throw Error()
  if(!arr(a.enabled,6,x=>typeof x==='boolean')||!arr(a.level,6,x=>index(x,101))||
     !arr(a.pan,6,x=>Number.isInteger(x)&&Math.abs(x)<=100))throw Error()
  for(const k in options)if(['key','groove'].includes(k)?!index(a[k],options[k].length):!options[k].includes(a[k]))throw Error()
@@ -78,12 +80,40 @@ function levels(round=pass){
 let selected=0
 function openMix(i){
  selected=i
- $('partTitle').textContent=names[i].toUpperCase()+' / MIX'
+ $('partTitle').textContent=names[i].toUpperCase()+' / SETTINGS'
  $('partTitle').style.setProperty('--part',colors[i])
  controls.forEach((strip,k)=>strip.hidden=k!==i)
+ updateHint()
  $('channel').showModal()
 }
 $('closeMix').onclick=()=>$('channel').close()
+function updateHint(){
+ const i=selected
+ $('wake').textContent=s.enabled[i]?'Sleep':'Wake'
+ const state=!s.enabled[i]?'Asleep':muted.has(i)?'Muted':solo>=0&&solo!==i?'Another part is soloed':!s.level[i]?'Level is zero':'Awake'
+ $('mixHint').textContent=state+' · Choir sings '+(s.pattern==='Vowel'?s.vowel:s.pattern)
+}
+$('wake').onclick=()=>strips[selected].b.onclick()
+let sample,previewId=0
+function endSample(){previewId++;sample?.disconnect();sample=null}
+$('channel').onclose=endSample
+$('audition').onclick=async()=>{
+ endSample()
+ const id=previewId,v=selected
+ try{
+   ctx??=new AudioContext()
+   master??=bus(ctx,volume())
+   await ctx.resume()
+   if(id!==previewId)return
+   if(!volume()){$('mixHint').textContent='Turn up the master volume to preview.';return}
+   sample=channel(ctx,master,s.pan[v])
+   const start=ctx.currentTime+.03
+   for(let i=0;i<6;i++){
+     const n=[65,69,60,45,76,53][v]+[0,4,7,4,2,0][i]
+     sing(ctx,sample.input,{v,n,t:i*.29,len:.28,...diction(s,v,i)},start,s,.8)
+   }
+ }catch{$('mixHint').textContent='Audio unavailable in this browser.'}
+}
 const strips=names.map((n,i)=>{
  const pair=document.createElement('div')
  pair.style.setProperty('--part',colors[i]);pair.id='voice'+i;$('singers').append(pair)
@@ -115,7 +145,7 @@ const strips=names.map((n,i)=>{
    guide=i;solo=-1;muted.clear();$('fade').checked=true;mixChanged(true)
  })
  g.setAttribute('aria-label','Rehearse '+n)
- return {b,m,g,readout,soloButton}
+ return {b,m,g,readout,soloButton,gear}
 })
 // The stage is a large touch target. The adjacent buttons provide keyboard access.
 $('stage').onclick=e=>{
@@ -127,30 +157,49 @@ const updates=names.map((partName,i)=>{
  const strip=document.createElement('div')
  strip.id='mix'+i
  $('mixer').append(strip)
- return ['level','pan'].map(k=>{
+ const choice=menu(strip.id,partName+' voice',voiceChoices,0,j=>{
+   endSample()
+   edit(()=>s.voices[i]=voiceChoices[j],true)
+   retune(i)
+ })
+ const sliders=['level','pan'].map(k=>{
    const label=document.createElement('label'), slider=document.createElement('input'), value=document.createElement('output')
    label.textContent=k==='pan'?'Pan':'Level'
    slider.type='range';slider.min=k==='pan'?-100:0;slider.max=100
    slider.setAttribute('aria-label',partName+' '+k)
    label.append(value,slider);strip.append(label)
+   let moving=false
    slider.oninput=()=>{
+     if(!moving){snapshot();moving=true;$('undo').disabled=false;$('redo').disabled=true}
      s[k][i]=Number(slider.value)
      mixChanged()
    }
-   slider.onchange=persist
+   slider.onchange=()=>{moving=false;persist()}
    return ()=>{
      const x=s[k][i]
      slider.value=x
      value.textContent=k==='level'?x+'%':x===0?'C':(x<0?'L':'R')+Math.abs(x)
    }
  })
+ return [...sliders,()=>choice.selectedIndex=voiceChoices.indexOf(s.voices[i])]
 })
 const controls=names.map((_,i)=>$('mix'+i))
-$('flat').onclick=()=>edit(()=>{s.pan[selected]=0;s.level[selected]=85},true)
-$('bed').oninput=()=>{s.bed=Number($('bed').value);mixChanged()}
-$('bed').onchange=persist
+$('flat').onclick=()=>{
+ endSample()
+ edit(()=>{s.pan[selected]=0;s.level[selected]=85;s.voices[selected]='Follow choir'},true)
+ retune(selected)
+}
+let adjustingBed=false
+$('bed').oninput=()=>{
+ if(!adjustingBed){snapshot();adjustingBed=true;$('undo').disabled=false;$('redo').disabled=true}
+ s.bed=Number($('bed').value);mixChanged()
+}
+$('bed').onchange=()=>{adjustingBed=false;persist()}
 function singers(){
- strips.forEach(({b,m,g,soloButton},i)=>{
+ updateHint()
+ strips.forEach(({b,m,g,soloButton,gear},i)=>{
+   gear.classList.toggle('custom',s.voices[i]!=='Follow choir')
+   gear.title=names[i]+' settings · '+s.voices[i]
    const off=muted.has(i)
    m.disabled=soloButton.disabled=g.disabled=!s.enabled[i]
    b.setAttribute('aria-pressed',s.enabled[i])
@@ -178,15 +227,15 @@ function mixChanged(restartGuide=false){
  }
  singers();draw();practice()
 }
-$('all').onclick=()=>{solo=-1;muted.clear();$('fade').checked=false;edit(()=>s.enabled.fill(true),true)}
+$('all').onclick=()=>edit(()=>{solo=-1;muted.clear();$('fade').checked=false;s.enabled.fill(true)},true)
 $('fade').onchange=()=>{solo=-1;muted.clear();if(!s.enabled[guide])guide=s.enabled.indexOf(true);if(guide<0){guide=0;$('fade').checked=false}mixChanged(true)}
 // The order contains section references. Repeated letters share one score.
 $('demo').onclick=()=>{
- const same=s.pattern==='Doo ba doo wah'
+ const same=s.pattern==='Doo ba doo wah'&&s.voices[0]==='Follow choir'
  edit(()=>{
    solo=-1;muted.clear();$('fade').checked=false
    s.enabled=seq(6).map(i=>i===0);s.pattern='Doo ba doo wah';s.backing=false
-   s.level[0]=85;s.pan[0]=0
+   s.voices[0]='Follow choir';s.level[0]=85;s.pan[0]=0
  },same)
 }
 const presets=['','AB','ABC','AABA','ABABCB']
@@ -221,13 +270,15 @@ $('discard').onclick=()=>$('song').close()
 $('apply').onclick=()=>{if(draft)setOrder(draft);$('song').close()}
 function indicators(){
  const active=names.filter((_,i)=>s.enabled[i])
- const singing=active.length>0
+ const singing=levels().slice(0,6).some(Boolean)
  const vocal=s.pattern==='Vowel'?s.vowel:s.pattern
  const order=s.order||'Loop '+ 'ABC'[part]
  const pos=playing&&live&&live.position>=0&&s.order?' '+(live.position+1)+'/'+s.order.length:''
  const backing=!s.backing?'OFF':solo>=0?'SOLO CUT':s.bed+'%'
  const text=[notes[s.key]+' '+s.scale,s.bpm+' BPM',options.groove[s.groove],order+pos,
    active.length+'V '+s.style,vocal,'CHD '+backing]
+ const custom=names.flatMap((name,v)=>s.enabled[v]&&s.voices[v]!=='Follow choir'?[name+' '+s.voices[v]]:[])
+ if(custom.length)text.push(...custom)
  if(solo>=0)text.push('Solo '+names[solo])
  if(muted.size)text.push('M '+[...muted].map(i=>names[i]).join('/'))
  if($('fade').checked)text.push('Guide '+names[guide])
@@ -252,8 +303,14 @@ function section(){
  $('hint').textContent=guess(current().lead)
  draw()
 }
+let stored=false,backup
+try{
+ const previous=localStorage.getItem(key+'-backup')
+ if(previous)backup=decode(previous)
+}catch{}
 function persist(){
- try{localStorage.setItem(key,JSON.stringify(s))}catch{msg('Storage unavailable. Save a song file.')}
+ try{localStorage.setItem(key,JSON.stringify(s));stored=true}
+ catch{stored=false;msg('Storage unavailable. Save a song file.')}
 }
 const feels={
  Campfire:'Close chords follow the lead',Grunge:'Parallel scale harmonies',
@@ -263,12 +320,16 @@ const feels={
  Stomp:'Bass and baritone trade hits under the backbeat'
 }
 $('surprise').onclick=()=>{
+ backup=structuredClone(s)
+ try{localStorage.setItem(key+'-backup',JSON.stringify(backup))}catch{}
  edit(()=>{
    surprise(s);part=0;solo=-1;muted.clear();$('fade').checked=false
  })
  if(!playing)play()
 }
 function refresh(keepTime=false){
+ if(!playing&&!levels().some(Boolean))msg('Wake or unmute a singer to hear the choir.')
+ else if($('status').textContent==='Wake or unmute a singer to hear the choir.')msg('Press Play to hear your mix.')
  $('feel').textContent=s.style+' · '+feels[s.style]
  syncOrder()
  if(!s.enabled[solo])solo=-1
@@ -367,7 +428,7 @@ function put(i,n,mode){
  }else a[i]=n
  draw()
 }
-let drag=null
+let drag=null,painted=false
 function point(e){
  const r=grid.getBoundingClientRect()
  return [Math.max(0,Math.min(31,Math.floor(((e.clientX-r.left)*960/r.width-32)/29))),topNote-Math.floor((e.clientY-r.top)*rowCount/r.height)]
@@ -375,11 +436,11 @@ function point(e){
 $('paintMode').onchange=()=>grid.classList.toggle('paint',$('paintMode').checked)
 grid.onpointerdown=e=>{
  if(drag||performanceView)return
- if(!rows.includes(point(e)[1]))return
+ if(!rows.includes(point(e)[1])){msg('Paint the lead between G3 and G5.');return}
  if(!s.enabled[0]){msg('Wake Lead to paint notes.');return}
  grid.setPointerCapture(e.pointerId)
- drag=cursor=point(e);snapshot()
- if(e.pointerType==='mouse')put(...cursor,'toggle')
+ drag=cursor=point(e);painted=e.pointerType==='mouse'
+ if(painted){snapshot();put(...cursor,'toggle')}
 }
 grid.onpointermove=e=>{
  if(!drag||!grid.hasPointerCapture(e.pointerId))return
@@ -387,16 +448,16 @@ grid.onpointermove=e=>{
  if(!rows.includes(n))return
  if(i===cursor[0]&&n===cursor[1])return
  if(e.pointerType!=='mouse'&&!$('paintMode').checked)return
- if(e.pointerType!=='mouse'&&cursor===drag)put(...drag,'paint')
+ if(!painted){snapshot();painted=true;put(...drag,'paint')}
  for(let j=cursor[0];j!==i;){j+=Math.sign(i-j);put(j,n,e.shiftKey?'sustain':'paint')}
  cursor=[i,n];if(!e.shiftKey)put(i,n,'paint')
 }
 grid.onpointerup=e=>{
  if(!drag)return
- if(e.pointerType!=='mouse'&&cursor===drag)put(...cursor,'toggle')
+ if(!painted){snapshot();put(...cursor,'toggle')}
  drag=null;refresh()
 }
-grid.onpointercancel=()=>{if(drag){s=decode(history.pop().song);drag=null;refresh()}}
+grid.onpointercancel=()=>{if(drag&&painted){s=decode(history.pop().song);drag=null;refresh()}else drag=null}
 grid.onkeydown=e=>{
  if(performanceView||!s.enabled[0])return
  const [i,n]=cursor
@@ -419,8 +480,24 @@ function schedule(sectionIndex,at,round,position=0){
    strip.gain.value=level
    return strip
  })
- list.forEach(e=>sing(ctx,channels[e.v].input,e,at,s,1))
+ list.forEach(e=>{e.output=sing(ctx,channels[e.v].input,e,at,s,1)})
  return {sectionIndex,position,at,round,list,channels,mix,clock:timings(s)}
+}
+// Replace only future attacks. A sounding vowel finishes naturally.
+function retune(v){
+ if(!playing)return
+ for(const loop of [live,next]){
+   if(!loop)continue
+   let index=0
+   for(const e of loop.list){
+     if(e.v!==v)continue
+     const voice=diction(s,v,index++)
+     if(loop.at+e.t<=ctx.currentTime+.025)continue
+     e.output.disconnect()
+     Object.assign(e,voice)
+     e.output=sing(ctx,loop.channels[v].input,e,loop.at,s,1)
+   }
+ }
 }
 let next,live
 function begin(fromStart=false){
@@ -444,7 +521,7 @@ function begin(fromStart=false){
      live=next;next=null;beat=-1;part=live.sectionIndex;pass=live.round;section();practice()
    }
  },35)
- $('play').textContent='■ Stop';msg('Playing · '+names[0]+' on lead')
+ $('play').textContent='■ Stop';msg('Playing')
 }
 async function play(){
  const id=++run
@@ -482,7 +559,7 @@ function frame(time){
          scroller.scrollLeft=Math.max(0,left-32)
        }
      }
-     beat=i;draw();msg('Section '+'ABC'[part]+' · bar '+(1+(i>>3))+' · '+chord(s,current().chords[i>>3]).name+' · '+s.bpm+' BPM')}
+     beat=i;draw();msg(!volume()?'Turn up volume':!mix.some(Boolean)?'Wake or unmute a singer':'Section '+'ABC'[part]+' · bar '+(1+(i>>3))+' · '+chord(s,current().chords[i>>3]).name+' · '+s.bpm+' BPM')}
    for(const e of live.list)if(e.t<=t&&t<e.t+e.len)active[e.v]=e
  }
  strips.forEach(({readout},v)=>{
@@ -492,24 +569,47 @@ function frame(time){
  })
  paintStage(active,s.enabled,mix,time/1000,t,s.vowel,playing?t*s.bpm/60:null,reduced.matches)
 }
+$('help').onclick=()=>$('helpBox').showModal()
+$('closeHelp').onclick=()=>$('helpBox').close()
+$('files').onclick=()=>{
+ $('storage').textContent=stored?'Autosaved in this browser. Save a file to keep another copy.':'Browser storage unavailable. Save a file before leaving.'
+ $('recover').hidden=!backup
+ $('fileStatus').textContent=''
+ $('exportOrder').textContent='One pass · '+(s.order||'Section '+'ABC'[part])+' · '+s.bpm+' BPM'
+ $('fileBox').showModal()
+}
+$('closeFiles').onclick=()=>$('fileBox').close()
+function loadSong(song){
+ edit(()=>{
+   s=song;part=s.order?'ABC'.indexOf(s.order[0]):0;solo=-1;muted.clear();$('fade').checked=false
+ })
+ $('fileBox').close()
+ msg('Song restored · Undo to go back')
+}
+$('recover').onclick=()=>{if(backup)loadSong(structuredClone(backup))}
 $('save').onclick=()=>download(new Blob([JSON.stringify(s)],{type:'application/json'}),'json')
 $('open').onclick=()=>$('file').click()
 $('file').onchange=async()=>{
  try{
    const f=$('file').files[0];if(!f||f.size>50000)throw Error()
-   const song=decode(await f.text());edit(()=>{s=song;part=0;solo=-1;muted.clear()})
- }catch{msg('Choose a valid Dumpster Choir song file.')}
+   loadSong(decode(await f.text()))
+ }catch{$('fileStatus').textContent='Choose a valid Dumpster Choir song file.'}
  $('file').value=''
 }
 for(const type of ['midi','wav'])$(type).onclick=async()=>{
  const parts=s.order?[...s.order].map(letter=>s.parts['ABC'.indexOf(letter)]):[current()]
  try{
    $(type).disabled=true
-   if(!levels().some(Boolean))throw Error()
+   const mix=levels()
+   if(!parts.some(p=>events(s,p).some(e=>mix[e.v]))||type==='wav'&&!volume()){
+     $('fileStatus').textContent='No audible notes. Check the melody, mutes and volume.'
+     return
+   }
+   $('fileStatus').textContent='Preparing '+type.toUpperCase()+'…'
    if(type==='midi')midi(s,parts,levels())
    else await wav(s,parts,levels(),volume())
-   msg('Export ready')
- }catch{msg('Check your mix or try a different browser.')}
+   $('fileStatus').textContent='Export ready. Check your downloads.'
+ }catch{$('fileStatus').textContent='Check your mix or try a different browser.'}
  finally{$(type).disabled=false}
 }
 refresh();requestAnimationFrame(frame)
@@ -526,6 +626,7 @@ $('tap').onclick=()=>{
  if(s.bpm!==bpm)edit(()=>s.bpm=bpm)
  $('pulse').textContent='4/4 · '+taps.length+' taps'
 }
+$('recordHere').onclick=()=>{$('fileBox').close();$('video').onclick()}
 $('video').onclick=async()=>{
  const mix=levels()
  if(!volume()||!mix.some(Boolean)){msg('Turn up a part and the master volume first.');return}
@@ -534,7 +635,7 @@ $('video').onclick=async()=>{
  try{
    ctx??=new AudioContext()
    await ctx.resume()
-   const {record}=await import('./video.js?v=6')
+   const {record}=await import('./video.js?v=100')
    record(ctx,s,s.order||'ABC'[part],mix,volume())
  }catch{msg('Video unavailable. Try WAV or another browser.')}
  finally{$('video').disabled=false}
