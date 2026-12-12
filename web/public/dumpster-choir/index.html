@@ -5,45 +5,47 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <title>Dumpster Choir • Junkfeathers Tech</title>
-<link rel="stylesheet" href="panel.css?v=2">
+<link rel="stylesheet" href="panel.css?v=3">
 </head>
 <body>
 <main>
-<header><span>JUNKFEATHERS <b>TECH</b></span><span>DC–01 &nbsp; / &nbsp; PREVIEW 02</span></header>
-<h1>DUMPSTER CHOIR</h1>
+<header><span>JUNKFEATHERS TECH<br>DC–01 / PREVIEW 03</span><h1>DUMPSTER CHOIR</h1><button id="show" aria-pressed="false">Stage view</button></header>
 <div class="stage">
-<canvas width="480" height="114" id="stage" title="Tap a raccoon to mute or unmute" aria-label="Six singing raccoons. Tap to mute or use the mixer buttons below."></canvas>
+<canvas width="480" height="114" id="stage" title="Tap a raccoon to sleep or wake" aria-label="Six singing raccoons. Tap to sleep or wake or use the mixer buttons below."></canvas>
 <div id="singers"></div>
 </div>
-<div class="strip"><span id="status" role="status">Roll a tune · tap a raccoon to mute · tap a name to solo.</span><button id="all">Full mix</button></div>
 <div class="transport">
 <button class="hot" id="roll">⚄ Roll song</button>
 <button id="play">▶ Play</button><button id="stop">↤ Reset</button>
-<button id="undo">↶ Undo</button><button id="redo">↷ Redo</button>
+<button id="all">Full mix</button><button id="undo">↶ Undo</button><button id="redo">↷ Redo</button>
 <label>Volume<input type="range" id="volume" value="65" aria-label="Volume"></label>
 </div>
-<section id="settings"></section>
-<div class="strip"><strong>01 / SCORE</strong><div id="sections"></div><label><input type="checkbox" id="chain"> A → B → C</label></div>
-<div id="chords"></div>
+
+<div class="strip score"><span id="status">Tap a part to switch it off or on.</span><div id="sections"></div><label><input type="checkbox" id="chain"> A → B → C</label></div>
+
 <div id="scroll"><canvas id="grid" width="960" height="350" tabindex="0" aria-label="Lead piano roll. Arrow keys move, space toggles a note, delete removes." ></canvas></div>
+<div id="desk">
+<div id="chords"></div>
+<section id="settings"></section>
 <div class="strip"><label><input type="checkbox" id="paintMode"> Touch paint</label><span id="hint"></span><label><input type="checkbox" id="snap"> Snap to scale</label></div>
 <div class="tools">
 <button id="melody">⚄ Melody</button><button id="changes">⚄ Chords</button><button id="mutate">Vary</button>
 <button id="clear">Clear lead</button><button id="copy">Copy to B</button>
 </div>
 <div class="strip"><label><input type="checkbox" id="lockLead"> Lock lead</label><label><input type="checkbox" id="lockChords"> Lock chords</label><label><input type="checkbox" id="backing" checked> Chord backing</label></div>
-<details open><summary>02 / Choir rehearsal</summary>
-<div class="strip"><span>Tap a name to solo. Use − and + to drop out and rejoin on the beat.</span><label><input id="fade" type="checkbox"> Fade guide</label></div>
+<details open><summary>01 / Stereo mixer</summary><div id="mixer"></div><button id="flat">Reset mix</button></details>
+<details><summary>02 / Choir rehearsal</summary>
+<div class="strip"><span>Select a part to rehearse. Each pass lowers the guide voice.</span><label><input id="fade" type="checkbox"> Fade guide</label></div>
 <div id="guide"></div><p id="practice">Pick a singer and start the loop. Their guide fades over eight passes.</p>
 </details>
 <details><summary>03 / Songbook &amp; instructions</summary>
 <p>Each section loops four bars in 4/4. Tap a cell to add or remove a note. Drag across cells to paint. Hold Shift while dragging to sustain. On phones turn on Touch paint to draw, then turn it off to scroll sideways. With snap off, every note is fair game.</p>
-<p>Roll regenerates the current section and starts playback. Locks protect against rolls and variations. Changing key or scale updates the chord degrees and future rolls, preserving your painted notes. Select a singer to hear their line and see its outline on the score.</p>
+<p>Roll regenerates the current section and starts playback. Locks protect against rolls and variations. Changing key or scale updates the chord degrees and future rolls, preserving your painted notes. Tap the part or raccoon to sleep or wake. Mute keeps a singer awake. Solo isolates a line. Full mix wakes and unmutes everyone. Stage view shows all six parts. Return to Edit to paint the lead.</p>
 <p>Edits autosave on this device when storage is available. Save a copy before clearing browser data. A song file contains all three sections and their settings.</p>
 <button id="save">Save song</button> <button id="open">Load song</button><input hidden type="file" id="file" accept=".json">
 <button id="midi">Export MIDI</button> <button id="wav">Export WAV</button>
 </details>
-<footer>JUNKFEATHERS TECH &nbsp; • &nbsp; OZARKS AFTER DARK</footer>
+</div>
 </main>
-<script type="module" src="choir.js?v=2"></script>
+<script type="module" src="choir.js?v=3"></script>
 </body></html>

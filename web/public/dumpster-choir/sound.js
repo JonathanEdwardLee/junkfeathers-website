@@ -1,4 +1,10 @@
-import {vowels,seq,events,timings} from './music.js'
+import {vowels,seq,events,timings,roles} from './music.js?v=3'
+export function channel(ctx,dest,pan=0){
+ const gain=ctx.createGain(), stereo=ctx.createStereoPanner()
+ stereo.pan.value=pan/100
+ gain.connect(stereo).connect(dest)
+ return {gain:gain.gain,pan:stereo.pan,input:gain,disconnect:()=>stereo.disconnect()}
+}
 // An oscillator with a vowel-shaped harmonic spectrum, a short scoop and delayed vibrato.
 export function sing(ctx,dest,e,start,s,level){
  if(!level)return
@@ -7,25 +13,28 @@ export function sing(ctx,dest,e,start,s,level){
  const hz=440*2**((e.n-69)/12)
  if(pad)osc.type='triangle'
  else{
-   const peaks=vowels[s.vowel], size=[1,1.09,.95,.82,1.04,.91][e.v]
+   const peaks=vowels[e.vowel||s.vowel], size=[1,.98,.93,.77,1.14,.87][e.v]
+   const warmth=[.53,.69,.45,.79,.38,.62][e.v]
    const wave=new Float32Array(40)
    for(let k=1;k<wave.length;k++){
      const f=k*hz/size
-     wave[k]=(.55/k+peaks.reduce((a,p,i)=>a+[1,.54,.22][i]*Math.exp(-(((f-p)/[175,225,300][i])**2)),0))/Math.sqrt(k)
+     wave[k]=(.55/k+peaks.reduce((a,p,i)=>a+[1,.54,.22][i]*Math.exp(-(((f-p)/[175,225,300][i])**2)),0))/k**warmth
    }
    osc.setPeriodicWave(ctx.createPeriodicWave(new Float32Array(40),wave))
    const lfo=ctx.createOscillator(), depth=ctx.createGain()
    lfo.frequency.value=4.6+e.v*.21
    depth.gain.setValueAtTime(0,t)
-   depth.gain.linearRampToValueAtTime(15,t+.24)
+   depth.gain.linearRampToValueAtTime([14,19,11,6,23,9][e.v],t+.24)
    lfo.connect(depth).connect(osc.detune)
    lfo.start(t);lfo.stop(end)
  }
- osc.frequency.setValueAtTime(hz*(pad?1:.972),t)
- osc.frequency.exponentialRampToValueAtTime(hz,t+.046)
+ const onset=({Wah:.72,La:.91,Doo:.96,Ba:.94,Shoo:.87,Bop:.94})[e.syllable]
+ osc.frequency.setValueAtTime(hz*(pad?1:onset||.972),t)
+ osc.frequency.exponentialRampToValueAtTime(hz,t+(e.syllable==='Wah'?.107:.046))
  const amp=(pad?.055:e.v===0?.24:.146)*level
+ const attack=({Doo:.014,Ba:.009,La:.032,Wah:.095,Shoo:.075,Bop:.011})[e.syllable]||.034
  gain.gain.setValueAtTime(0,t)
- gain.gain.linearRampToValueAtTime(amp,t+Math.min(e.len*.28,pad?.18:.034))
+ gain.gain.linearRampToValueAtTime(amp,t+Math.min(e.len*.28,pad?.18:attack))
  gain.gain.linearRampToValueAtTime(amp*.83,end-Math.min(.085,e.len*.36))
  gain.gain.linearRampToValueAtTime(0,end)
  osc.connect(gain).connect(dest);osc.start(t);osc.stop(end)
@@ -44,16 +53,21 @@ export function download(data,name){
 }
 export async function wav(s,parts,levels,volume){
  const rate=44100, duration=timings(s)[32]
- const ctx=new OfflineAudioContext(1,Math.ceil(rate*(parts.length*duration+.15)),rate)
+ const ctx=new OfflineAudioContext(2,Math.ceil(rate*(parts.length*duration+.15)),rate)
  const g=bus(ctx,volume)
- parts.forEach((p,i)=>events(s,p).forEach(e=>sing(ctx,g,e,i*duration,s,levels[e.v])))
- const buf=(await ctx.startRendering()).getChannelData(0)
- const bytes=new ArrayBuffer(44+buf.length*2), view=new DataView(bytes)
+ const inputs=seq(7).map(v=>channel(ctx,g,s.pan[v]).input)
+ parts.forEach((p,i)=>events(s,p).forEach(e=>sing(ctx,inputs[e.v],e,i*duration,s,levels[e.v])))
+ const result=await ctx.startRendering(),buf=result.getChannelData(0),right=result.getChannelData(1)
+ const bytes=new ArrayBuffer(44+buf.length*4), view=new DataView(bytes)
  function str(i,t){[...t].forEach((c,k)=>view.setUint8(i+k,c.charCodeAt(0)))}
  function u(i,n){view.setUint32(i,n,true)}
- str(0,'RIFF');u(4,bytes.byteLength-8);str(8,'WAVEfmt ');u(16,16);u(20,65537)
- u(24,rate);u(28,2*rate);u(32,1048578);str(36,'data');u(40,buf.length*2)
- buf.forEach((v,i)=>view.setInt16(44+i*2,Math.min(1,Math.max(-1,v))*32767,true))
+ str(0,'RIFF');u(4,bytes.byteLength-8);str(8,'WAVEfmt ');u(16,16);u(20,131073)
+ u(24,rate);u(28,4*rate);u(32,1048580);str(36,'data');u(40,buf.length*4)
+ const pcm=v=>Math.min(1,Math.max(-1,v))*32767
+ buf.forEach((v,i)=>{
+   view.setInt16(44+i*4,pcm(v),true)
+   view.setInt16(46+i*4,pcm(right[i]),true)
+ })
  download(new Blob([bytes],{type:'audio/wav'}),'wav')
 }
 export function midi(s,parts,levels){
@@ -63,7 +77,8 @@ export function midi(s,parts,levels){
  const tracks=[],times=timings(s).map(t=>Math.round(t*s.bpm*8))
  for(const v of seq(7)){
    if(!levels[v]||(v===6&&!s.backing))continue
-   const data=[0,255,81,3,tempo>>16,...word(tempo),0,192+v,v===6?0:52]
+   const name=roles[v]||'Chords'
+   const data=[0,255,3,name.length,...new TextEncoder().encode(name),0,255,81,3,tempo>>16,...word(tempo),0,192+v,v===6?0:52,0,176+v,10,Math.round(63.5*(1+(s.pan[v]||0)/100)),0,176+v,7,Math.round(110*levels[v])]
    const msgs=[]
    parts.forEach((p,b)=>events(s,p).filter(e=>e.v===v).forEach(e=>{
      msgs.push([b*7680+times[e.i],144+v,e.n,90],[b*7680+times[e.j],128+v,e.n,0])
