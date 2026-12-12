@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <title>Dumpster Choir • Junkfeathers Tech</title>
-<link rel="stylesheet" href="panel.css?v=4">
+<link rel="stylesheet" href="panel.css?v=5">
 </head>
 <body>
 <main>
-<header><span>JUNKFEATHERS TECH<br>DC–01 / PREVIEW 04</span><h1>DUMPSTER CHOIR</h1><button id="show" aria-pressed="false">Stage view</button></header>
+<header><span>JUNKFEATHERS TECH<br>DC–01 / PREVIEW 05</span><h1>DUMPSTER CHOIR</h1><button id="show" aria-pressed="false">Stage view</button></header>
 <div class="stage">
 <canvas width="480" height="114" id="stage" title="Tap a raccoon to sleep or wake" aria-label="Six singing raccoons. Tap to sleep or wake or use the mixer buttons below."></canvas>
 <div id="singers"></div>
@@ -19,7 +19,7 @@
 </dialog>
 </div>
 <div class="transport">
-<button class="hot" id="roll">⚄ Roll song</button>
+<button class="hot" id="roll"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><rect x="2" y="2" width="20" height="20" rx="4" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="7" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg> Roll song</button>
 <button id="play">▶ Play</button><button id="stop">↤ Reset</button>
 <button id="all">Full mix</button><button id="undo">↶ Undo</button><button id="redo">↷ Redo</button>
 <label>Volume<input type="range" id="volume" value="65" aria-label="Volume"></label>
@@ -41,16 +41,18 @@
 
 <div id="scroll"><canvas id="grid" width="960" height="350" tabindex="0" aria-label="Lead piano roll. Arrow keys move, space toggles a note, delete removes." ></canvas></div>
 <div id="desk">
-<details open><summary>01 / Song <span id="songData"></span></summary>
-<section id="settings"></section>
-<div class="strip"><label><input type="checkbox" id="paintMode"> Touch paint</label><span id="hint"></span><label><input type="checkbox" id="snap"> Snap to scale</label></div></details>
-<details open><summary><i id="choirLight"></i>02 / Singers <span id="vocalData"></span></summary>
+<details open><summary><i id="choirLight"></i>01 / Singers <span id="vocalData"></span></summary>
 <section id="voices"></section>
-<div class="tools"><button id="demo">Lead only</button><button id="melody">⚄ Melody</button><button id="mutate">Vary</button><button id="clear">Clear lead</button><button id="copy">Copy to B</button><label><input type="checkbox" id="lockLead"> Lock lead</label></div></details>
-<details open><summary><i id="backLight"></i>03 / Chords <span id="backData"></span></summary>
+<div class="tools"><button id="demo">Lead only</button><button id="melody"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><rect x="2" y="2" width="20" height="20" rx="4" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="7" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg> Melody</button><button id="mutate">Vary</button><button id="clear">Clear lead</button><button id="copy">Copy to B</button><label><input type="checkbox" id="lockLead"> Lock lead</label><label><input type="checkbox" id="paintMode"> Touch paint</label></div></details>
+<details open><summary><i id="backLight"></i>02 / Chords <span id="backData"></span></summary>
+<section id="settings"></section>
+<div class="strip"><span id="hint"></span><label><input type="checkbox" id="snap"> Snap to scale</label></div>
 <div class="strip"><label><input type="checkbox" id="backing"> Chord backing</label><label class="level">Level <input id="bed" type="range" min="0" max="100" aria-label="Backing level"><output id="bedValue"></output></label>
-<button id="changes">⚄ Chords</button><label><input type="checkbox" id="lockChords"> Lock chords</label></div>
+<button id="changes"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><rect x="2" y="2" width="20" height="20" rx="4" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="7" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg> Chords</button><label><input type="checkbox" id="lockChords"> Lock chords</label></div>
 <div id="chords"></div></details>
+<details open><summary>03 / Rhythm <span id="songData"></span></summary>
+<section id="rhythm"></section>
+<div class="tools"><button id="tap">Tap tempo</button><span id="pulse" aria-live="polite">4/4 · Tap to set BPM</span></div></details>
 <details><summary><i id="practiceLight"></i>04 / Choir rehearsal</summary>
 <div class="strip"><span>Select a part to rehearse. Each pass lowers the guide voice.</span><label><input id="fade" type="checkbox"> Fade guide</label></div>
 <div id="guide"></div><p id="practice">Pick a singer and start the loop. Their guide fades over eight passes.</p>
@@ -64,6 +66,14 @@
 <button id="midi">Export MIDI</button> <button id="wav">Export WAV</button>
 </details>
 </div>
+<div class="strip capture"><button id="video">Record video</button><span>9:16 · One pass with audio · Saved locally</span></div>
+<dialog id="film" aria-label="Record vertical video">
+<strong>DC–01 / VIDEO</strong>
+<p id="report" role="status"></p>
+<canvas id="portrait" width="720" height="1280" hidden></canvas>
+<video controls playsinline id="preview" hidden></video>
+<div class="strip"><a id="clip" hidden>Save video</a><button id="finish">Cancel</button></div>
+</dialog>
 </main>
-<script type="module" src="choir.js?v=4.1"></script>
+<script type="module" src="choir.js?v=5"></script>
 </body></html>
