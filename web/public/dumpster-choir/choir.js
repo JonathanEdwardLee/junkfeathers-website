@@ -216,7 +216,7 @@ function indicators(){
  const order=s.order||'Loop '+ 'ABC'[part]
  const pos=playing&&live&&live.position>=0&&s.order?' '+(live.position+1)+'/'+s.order.length:''
  const backing=!s.backing?'OFF':solo>=0?'SOLO CUT':s.bed+'%'
- const text=[notes[s.key]+' '+s.scale,s.bpm+' BPM',s.groove,order+pos,
+ const text=[notes[s.key]+' '+s.scale,s.bpm+' BPM',options.groove[s.groove],order+pos,
    active.length+'V '+s.style,vocal,'CHD '+backing]
  if(solo>=0)text.push('Solo '+names[solo])
  if(muted.size)text.push('M '+[...muted].map(i=>names[i]).join('/'))
