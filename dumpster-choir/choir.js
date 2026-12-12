@@ -1,3 +1,4 @@
+import {apply,clip,group,shift,spans,valid} from './roll.js?v=120'
 import {score,reroll,roles as names,patterns,diction,voiceChoices,notes,scales,styles,vowels,seq,nearest,inScale,chord,rows,generate,surprise,guess,timings,events} from './music.js?v=110'
 import {channel,bus,sing,download,wav,midi} from './sound.js?v=110'
 import {stage,colors} from './stage.js?v=110'
@@ -307,6 +308,7 @@ function indicators(){
  $('practiceLight').classList.toggle('lit',$('fade').checked)
 }
 function section(){
+ resetSelection()
  $('sections').replaceChildren()
  seq(3).forEach(i=>button('sections','ABC'[i],()=>{part=i;hold=!!s.order;refresh()},part===i))
  updateEditor()
@@ -342,6 +344,7 @@ $('surprise').onclick=()=>{
  if(!playing)play()
 }
 function refresh(keepTime=false){
+ resetSelection()
  updateEditor()
  if(!playing&&!levels().some(Boolean))msg('Wake or unmute a singer to hear the choir.')
  else if($('status').textContent==='Wake or unmute a singer to hear the choir.')msg('Press Play to hear your mix.')
@@ -353,7 +356,7 @@ function refresh(keepTime=false){
  for(const k in menus)menus[k].selectedIndex=['key','groove'].includes(k)?s[k]:options[k].indexOf(s[k])
  flags.forEach(k=>$(k).checked=s[k])
  $('undo').disabled=!history.length;$('redo').disabled=!future.length
- $('roll').disabled=drawer==='edit'?target===0&&s.lockLead:s.lockLead&&s.lockChords
+ $('roll').disabled=all()||(drawer==='edit'?target===0&&s.lockLead:s.lockLead&&s.lockChords)
  $('melody').disabled=$('mutate').disabled=target===0&&s.lockLead
  $('changes').disabled=s.lockChords
  persist()
@@ -366,7 +369,7 @@ function practice(){
  $('practice').textContent=$('fade').checked?names[guide]+' · pass '+Math.min(8,pass+1)+'/8 · guide '+Math.round(Math.max(0,1-pass/7)*100)+'% · '+(pass>=7?'Your turn!':'Sing along.'):'Pick a singer and start the loop. Their guide fades over eight passes.'
 }
 for(const what of ['roll','changes'])$(what).onclick=()=>{
- if(what==='roll'&&drawer==='edit')return $('melody').onclick()
+ if(what==='roll'&&drawer==='edit'&&!all())return $('melody').onclick()
  edit(()=>{hold=!!s.order;generate(s,current(),what)});if(!playing)play()
 }
 
@@ -374,7 +377,7 @@ $('copy').onclick=()=>edit(()=>{s.parts[(part+1)%3]=structuredClone(current());m
 let cursor=[0,69]
 let performanceView=false
 $('show').onclick=()=>{
- performanceView=!performanceView
+ resetSelection();performanceView=!performanceView
  document.querySelector('main').classList.toggle('perform',performanceView)
  $('show').textContent=performanceView?'Edit':'Stage view'
  $('show').setAttribute('aria-pressed',performanceView)
@@ -410,7 +413,7 @@ function draw(){
  rect(0,0,960,350,'#0c1014')
  for(let r=0;r<rowCount;r++){
    const n=topNote-r,y=r*step
-   rect(0,y,960,step-.65,$('shade').checked&&inScale(s,n)?colors[target]+(n%12===s.key?'55':'26'):'#111319')
+   rect(0,y,960,step-.65,$('shade').checked&&inScale(s,n)?(colors[target]||'#ffffff')+(n%12===s.key?'55':'26'):'#111319')
    if(step>=11||n%12===0||n%12===7){
      pen.fillStyle='#ced7c9';pen.font='11px monospace'
      pen.fillText(notes[n%12]+(Math.floor(n/12)-1),4,y+Math.min(step,11))
@@ -429,60 +432,242 @@ function draw(){
      const h=(step-1)/stack.length
      const y=(topNote-e.n)*step+stack.indexOf(e)*h
      const x=32+i*29
-     rect(x+Number(i===e.i),y,29-Number(i===e.i)-Number(i===e.j-1),h,colors[e.v]+(!mix[e.v]?'45':drawer==='edit'&&e.v!==target?'83':'ff'))
+     rect(x+Number(i===e.i),y,29-Number(i===e.i)-Number(i===e.j-1),h,colors[e.v]+(!mix[e.v]?'45':drawer==='edit'&&!all()&&e.v!==target?'83':'ff'))
      if(beat===i&&mix[e.v])rect(x+1,y,27,1,'white')
    }
  }
- if(document.activeElement===grid){pen.strokeStyle='white';pen.strokeRect(33+29*cursor[0],(topNote-cursor[1])*step,26,step-1)}
+ highlight(rect,step)
+ if(document.activeElement===grid&&!selection){pen.strokeStyle='white';pen.strokeRect(33+29*cursor[0],(topNote-cursor[1])*step,26,step-1)}
 }
-function put(i,n,mode){
- const a=editable()
- if(s.snap)n=nearest(paintRange().filter(x=>inScale(s,x)),n)
- if(mode==='sustain'&&i>0&&a[i-1])a[i]=-1
- else if(mode==='erase'||mode==='toggle'&&a[i]===n){
-   a[i]=0;while(a[++i]===-1)a[i]=0
- }else a[i]=n
+let drag=null,selection=null,clipboard=null,at=0,hover=null
+const all=()=>target===6
+const voices=()=>all()?seq(6):[target]
+const popup=$('rollMenu')
+const barButtons=Array.from($('bars').children).slice(1)
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
+const titleFor=()=>all()?'All':names[target]
+function resetSelection(){
+ selection=drag=hover=null
+ popup.hidePopover?.()
+}
+function pin(){
+ if(!hold&&s.order){hold=true;syncOrder();updateEditor();beginIfPlaying();indicators()}
+}
+function beginIfPlaying(){if(playing)begin()}
+function commit(remove,insert){
+ const before=score(s,current())
+ const after=apply(before,remove,insert)
+ const touched=new Set([...(remove?.voices||[]),...(insert?.voices||[])])
+ edit(()=>{
+   hold=!!s.order
+   for(const v of touched){
+     if(v)current().manual[v]=after[v]
+     else current().lead=after[v]
+   }
+ })
+ selection=insert
+ if(insert)at=insert.i
  draw()
 }
-let drag=null,painted=false
+function command(id){
+ popup.hidePopover()
+ grid.focus({preventScroll:true})
+ const sel=selection
+ if(id==='pasteNotes'){
+   if(!clipboard)return
+   const paste=shift(clipboard,at)
+   if(!valid(paste)){msg('Choose an earlier position so the notes fit.');return}
+   commit(null,paste)
+ }else if(sel){
+   if(['cutNotes','copyNotes'].includes(id)){
+     clipboard=structuredClone(sel)
+     msg('Copied · choose a destination bar or right-click the grid.')
+   }
+   if(['cutNotes','eraseNotes'].includes(id))commit(sel,null)
+   if(id==='doubleNotes'||id==='fillNotes'){
+     const length=sel.j-sel.i
+     if(sel.j+length>32){msg('No room left in this section.');return}
+     let copies=shift(sel,sel.j)
+     if(id==='fillNotes')while(copies.j+length<=32){
+       copies.notes.push(...shift(sel,copies.j).notes)
+       copies.j+=length
+     }
+     commit(null,copies)
+   }
+ }
+}
+const actions=['cutNotes','copyNotes','pasteNotes','doubleNotes','fillNotes','eraseNotes']
+for(const id of actions)$(id).onclick=()=>command(id)
+function menuAt(x,y){
+ const sel=selection
+ const label=sel?.range&&sel.i%8===0&&sel.j===sel.i+8?'Bar '+(1+sel.i/8):sel?sel.notes.length+' notes':'Step '+(at+1)
+ $('region').textContent=titleFor()+' · '+letter()+' / '+label
+ for(const id of actions)$(id).disabled=!sel
+ $('pasteNotes').disabled=!clipboard||at+clipboard.j-clipboard.i>32
+ $('pasteNotes').textContent='Paste '+(clipboard?.voices.length===6?'all':clipboard?.voices.map(v=>names[v]).join('/')||'')+' at '+(at%8?'step '+(at+1):'bar '+(at/8+1))
+ $('doubleNotes').disabled=$('fillNotes').disabled=!sel||2*sel.j-sel.i>32
+ if(!popup.matches(':popover-open'))popup.showPopover()
+ popup.style.left=clamp(x,4,innerWidth-popup.offsetWidth-5)+'px'
+ popup.style.top=clamp(y,4,innerHeight-popup.offsetHeight-5)+'px'
+}
+barButtons.forEach((b,k)=>{
+ b.title='Select bar '+(k+1)+' with rests. Click for copy, repeat or delete.'
+ b.setAttribute('aria-label','Bar '+(k+1)+' notes')
+ b.onclick=b.oncontextmenu=e=>{
+   e.preventDefault()
+   pin()
+   at=k*8;cursor=[at,cursor[1]]
+   selection=clip(score(s,current()),voices(),at,at+8)
+   draw()
+   const r=b.getBoundingClientRect()
+   menuAt(e.clientX||r.left,e.clientY||r.bottom)
+ }
+})
 function point(e){
  const r=grid.getBoundingClientRect()
- return [Math.max(0,Math.min(31,Math.floor(((e.clientX-r.left)*960/r.width-32)/29))),topNote-Math.floor((e.clientY-r.top)*rowCount/r.height)]
+ const t=((e.clientX-r.left)*960/r.width-32)/29
+ const row=(e.clientY-r.top)*rowCount/r.height
+ return {t,i:clamp(Math.floor(t),0,31),n:topNote-clamp(Math.floor(row),0,rowCount-1),frac:row%1}
+}
+function hit(p){
+ const hits=events(s,current()).filter(e=>e.v<6&&s.enabled[e.v]&&e.n===p.n&&e.i<=p.i&&e.j>p.i)
+ const note=all()?hits[Math.floor(p.frac*hits.length)]:hits.find(e=>e.v===target)
+ return note?{i:note.i,j:note.j,n:note.n,v:note.v}:null
+}
+function pickBox(a,b){
+ const lines=score(s,current())
+ const low=Math.min(a.n,b.n),high=Math.max(a.n,b.n)
+ return group(voices().filter(v=>s.enabled[v]).flatMap(v=>spans(lines[v],v))
+   .filter(e=>e.n>=low&&e.n<=high&&e.i<=Math.max(a.i,b.i)&&e.j>Math.min(a.i,b.i)))
+}
+function highlight(rect,step){
+ const sel=drag?.preview||selection
+ for(const [k,b] of barButtons.entries())b.setAttribute('aria-pressed',!!sel?.range&&k*8>=sel.i&&k*8<sel.j)
+ if(sel?.range)rect(32+29*sel.i,0,29*(sel.j-sel.i),350,'#ffffff24')
+ function outline(i,j,lo,hi){
+   pen.strokeStyle='#fff';pen.lineWidth=1.5
+   pen.strokeRect(33+29*i,(topNote-hi)*step+1,29*(j-i)-2,Math.max(1,(hi-lo+1)*step-2))
+   pen.lineWidth=1
+ }
+ for(const e of sel?.notes||[])outline(e.i,e.j,e.n,e.n)
+ if(drag?.mode==='box'){
+   const {a,b}=drag
+   outline(Math.min(a.i,b.i),Math.max(a.i,b.i)+1,Math.min(a.n,b.n),Math.max(a.n,b.n))
+ }
+ const h=drag?.preview?.notes[0]||hover
+ if(h)rect(32+h.j*29-5,(topNote-h.n)*step,4,step,'white')
 }
 $('paintMode').onchange=()=>grid.classList.toggle('paint',$('paintMode').checked)
+grid.oncontextmenu=e=>e.preventDefault()
 grid.onpointerdown=e=>{
- if(drag||performanceView)return
- if(!paintRange().includes(point(e)[1])){msg('Outside the range for '+names[target]);return}
- if(!s.enabled[target]){msg('Wake '+names[target]+' to paint notes.');return}
+ if(drag||performanceView||![0,2].includes(e.button))return
+ pin()
+ const a=point(e),note=hit(a)
+ at=a.i;cursor=[a.i,a.n]
+ const member=selection&&(selection.range?a.i>=selection.i&&a.i<selection.j:note&&selection.notes.some(o=>o.v===note.v&&o.i===note.i))
+ const right=e.button===2
+ let mode='box'
+ if(!right&&!e.shiftKey){
+   if(note&&note.j-a.t<.32){mode='size';selection=group([note])}
+   else if(note||member){mode='move';if(!member)selection=group([note])}
+   else if(!all()){
+     if(!s.enabled[target]){msg('Wake '+names[target]+' to draw.');return}
+     if(!paintRange().includes(a.n)){msg('Outside this singer’s range.');return}
+     mode='draw';selection=null
+   }
+ }
  grid.setPointerCapture(e.pointerId)
- drag=cursor=point(e);painted=e.pointerType==='mouse'
- if(painted){snapshot();put(...cursor,'toggle')}
+ drag={mode,a,b:a,right,member,note,x:e.clientX,y:e.clientY,part,id:e.pointerId}
+ draw()
 }
 grid.onpointermove=e=>{
- if(!drag||!grid.hasPointerCapture(e.pointerId))return
- const [i,n]=point(e)
- if(!paintRange().includes(n))return
- if(i===cursor[0]&&n===cursor[1])return
- if(e.pointerType!=='mouse'&&!$('paintMode').checked)return
- if(!painted){snapshot();painted=true;put(...drag,'paint')}
- for(let j=cursor[0];j!==i;){j+=Math.sign(i-j);put(j,n,e.shiftKey?'sustain':'paint')}
- cursor=[i,n];if(!e.shiftKey)put(i,n,'paint')
+ if(performanceView)return
+ const p=point(e)
+ if(!drag){
+   hover=hit(p)
+   grid.style.cursor=hover?(hover.j-p.t<.32?'ew-resize':'grab'):'crosshair'
+   draw();return
+ }
+ if(e.pointerId!==drag.id||e.pointerType!=='mouse'&&!$('paintMode').checked)return
+ const {mode,a,note}=drag
+ if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<4)return
+ drag.moved=true;drag.b=p
+ if(mode==='box')selection=pickBox(a,p)
+ else if(mode==='size'){
+   drag.preview=group([{...note,j:clamp(Math.round(p.t),note.i+1,32)}])
+ }else if(mode==='move'){
+   const start=clamp(selection.i+Math.round(p.t-a.t),0,32-selection.j+selection.i)
+   let dy=selection.range?0:p.n-a.n
+   if(s.snap&&selection.notes.length===1&&!selection.range){
+     const n=selection.notes[0].n
+     dy=nearest(seq(55).map(i=>36+i).filter(x=>inScale(s,x)),n+dy)-n
+   }
+   const trial=shift(selection,start,dy)
+   if(valid(trial))drag.preview=trial
+ }else if(paintRange().includes(p.n)){
+   const path=drag.path??=new Map()
+   const n=s.snap?nearest(paintRange().filter(x=>inScale(s,x)),p.n):p.n
+   const prev=drag.last??a.i
+   for(let i=Math.min(prev,p.i);i<=Math.max(prev,p.i);i++)path.set(i,{v:target,i,j:i+1,n})
+   drag.last=p.i
+   drag.preview=group([...path.values()])
+ }
+ draw()
 }
 grid.onpointerup=e=>{
- if(!drag)return
- if(!painted){snapshot();put(...cursor,'toggle')}
- drag=null;refresh()
+ if(!drag||drag.id!==e.pointerId)return
+ const {mode,a,note,right,member,preview,moved}=drag
+ drag=hover=null
+ if(mode==='box'){
+   if(!moved&&!member)selection=note?group([note]):null
+   if(right||selection)menuAt(e.clientX,e.clientY)
+ }else if(preview)commit(mode==='draw'?null:selection,preview)
+ else if(mode==='move'&&!moved&&!note)selection=null
+ else if(mode==='draw'&&!moved){
+   const n=s.snap?nearest(paintRange().filter(x=>inScale(s,x)),a.n):a.n
+   commit(null,group([{v:target,i:a.i,j:a.i+1,n}]))
+ }
+ draw()
 }
-grid.onpointercancel=()=>{if(drag&&painted){s=decode(history.pop().song);drag=null;refresh()}else drag=null}
+grid.onpointercancel=()=>{drag=hover=null;draw()}
+grid.onpointerleave=()=>{hover=null;draw()}
+grid.ondblclick=e=>{
+ if(performanceView)return
+ const note=hit(point(e))
+ if(note)commit(group([note]),null)
+}
 grid.onkeydown=e=>{
- if(performanceView||!s.enabled[target])return
+ if(performanceView)return
+ const mod=e.ctrlKey||e.metaKey
  const [i,n]=cursor
- if(e.key===' '||e.key==='Delete')edit(()=>put(i,n,e.key===' '?'toggle':'erase'))
- else if(e.key.startsWith('Arrow'))cursor=[Math.min(31,Math.max(0,i+(e.key==='ArrowRight')-(e.key==='ArrowLeft'))),Math.min(paintRange().at(-1),Math.max(paintRange()[0],n+(e.key==='ArrowUp')-(e.key==='ArrowDown')))]
- else return
- e.preventDefault();draw()
+ const cmd={c:'copyNotes',v:'pasteNotes',x:'cutNotes',d:'doubleNotes'}[e.key.toLowerCase()]
+ if(e.key==='Escape'){resetSelection();grid.focus({preventScroll:true});draw()}
+ else if(mod&&cmd)command(cmd)
+ else if(mod&&e.key.toLowerCase()==='z')travel(e.shiftKey?future:history,e.shiftKey?history:future)
+ else if(mod&&e.key.toLowerCase()==='a'){selection=clip(score(s,current()),voices(),0,32);draw()}
+ else if(e.key==='Delete'||e.key==='Backspace'){
+   if(!selection){
+     const h=hit({i,n,frac:0})
+     if(h)selection=group([h])
+   }
+   if(selection)command('eraseNotes')
+ }else if(e.key===' '&&!all()&&s.enabled[target]){
+   const h=hit({i,n,frac:0})
+   if(h)selection=group([h])
+   else commit(null,group([{v:target,i,j:i+1,n}]))
+   draw()
+ }else if(e.key.startsWith('Arrow')){
+   at=clamp(i+(e.key==='ArrowRight')-(e.key==='ArrowLeft'),0,31)
+   cursor=[at,clamp(n+(e.key==='ArrowUp')-(e.key==='ArrowDown'),paintRange()[0],paintRange().at(-1))]
+   draw()
+ }else return
+ e.preventDefault()
+}
+$('bars').onkeydown=popup.onkeydown=e=>{
+ if(e.ctrlKey||e.metaKey||['Backspace','Delete','Escape'].includes(e.key))grid.onkeydown(e)
 }
 grid.onfocus=grid.onblur=draw
+
 
 const volume=()=>Number($('volume').value)/100
 $('volume').oninput=()=>{if(master)master.gain.setTargetAtTime(volume(),ctx.currentTime,.015)}
@@ -568,7 +753,7 @@ function frame(time){
    t=ctx.currentTime-live.at
    const i=Math.max(0,Math.min(31,live.clock.findLastIndex(x=>x<=t)))
    if(i!==beat){
-     if(!performanceView&&!drag&&$('scroll').clientWidth<grid.clientWidth){
+     if(!performanceView&&!drag&&!selection&&$('scroll').clientWidth<grid.clientWidth){
        const left=(32+29*i)*grid.clientWidth/960
        const scroller=$('scroll')
        if(left<scroller.scrollLeft||left+grid.clientWidth*29/960>scroller.scrollLeft+scroller.clientWidth){
@@ -631,13 +816,13 @@ for(const type of ['midi','wav'])$(type).onclick=async()=>{
 
 $('timbre').onchange=()=>edit(()=>{s.timbre=$('timbre').value;s.backing=true})
 const rangeFor=[55,55,48,36,63,42]
-const paintRange=()=>target===0?rows:seq([25,31,31,25,28,31][target]).map(i=>rangeFor[target]+i)
+const paintRange=()=>all()||target===0?rows:seq([25,31,31,25,28,31][target]).map(i=>rangeFor[target]+i)
 function editable(){
  const p=current()
  if(!target)return p.lead
  return p.manual[target]??=score(s,p)[target].slice()
 }
-const pickSinger=menu('quicktarget','Edit singer',names,0,i=>openPanel('edit',i))
+const pickSinger=menu('quicktarget','Edit singer',[...names,'All'],0,i=>openPanel('edit',i))
 const panels=['edit','group','music','tempo']
 function openPanel(id,i){
  const previousHold=hold
@@ -645,8 +830,8 @@ function openPanel(id,i){
  drawer=opening?id:''
  if(drawer==='edit'){
    target=i??target
-   if(!s.enabled[target])edit(()=>{s.enabled[target]=true;muted.delete(target)},true)
-   cursor=[0,[69,68,61,46,75,54][target]]
+   if(!all()&&!s.enabled[target])edit(()=>{s.enabled[target]=true;muted.delete(target)},true)
+   cursor=[0,[69,68,61,46,75,54,69][target]]
    hold=!!s.order
  }else target=0
  for(const k of panels){
@@ -666,24 +851,25 @@ $('undoLine').onclick=$('undo').onclick
 $('loop').onclick=()=>playing?stop():play()
 $('resumeOrder').onclick=()=>{hold=false;part='ABC'.indexOf(s.order[0]);refresh();if(!playing)play()}
 function updateEditor(){
- const title=names[target]+' · '+letter()
+ const title=titleFor()+' · '+letter()
+ for(const id of ['melody','mutate','clear'])$(id).hidden=all()
  pickSinger.selectedIndex=target
- $('quicktarget').style.setProperty('--chosen',colors[target])
+ $('quicktarget').style.setProperty('--chosen',(colors[target]||'#ffffff'))
  $('dial').setAttribute('aria-valuetext',notes[s.key])
  $('dial').value=s.key
  $('dial').style.setProperty('--angle',(s.key*26-143)+'deg')
- $('rollLabel').textContent=drawer==='edit'?'Roll '+title:'Roll '+letter()
+ $('rollLabel').textContent=all()?'Edit all':drawer==='edit'?'Roll '+title:'Roll '+letter()
  $('editorTag').textContent='Edit '+title+' · '
- $('editorTag').style.color=colors[target]
- $('roll').title=drawer==='edit'?'Roll only '+title:'Change the lead and chords in '+letter()+' only. Custom parts stay put.'
- $('editing').textContent=title+' / '+(!target?'Lead':current().manual[target]?'Custom':'Automatic')
- $('edit').style.setProperty('--ink',colors[target])
+ $('editorTag').style.color=(colors[target]||'#ffffff')
+ $('roll').title=all()?'Choose one singer to roll notes':drawer==='edit'?'Roll only '+title:'Change the lead and chords in '+letter()+' only. Custom parts stay put.'
+ $('editing').textContent=all()?'All singers · '+letter():title+' / '+(!target?'Lead':current().manual[target]?'Custom':'Automatic')
+ $('edit').style.setProperty('--ink',(colors[target]||'#ffffff'))
  $('rollLine').textContent='Roll '+title
  $('clear').textContent='Clear '+title
  $('mutate').textContent='Vary '+title
  $('undoLine').disabled=!history.length
- $('relink').hidden=!target||!current().manual[target]
- $('explain').textContent=target?'Only '+names[target]+' in '+letter()+' changes. Follow lead returns to automatic harmony.':'Lead edits change automatic harmonies in '+letter()+'. Custom lines stay put.'
+ $('relink').hidden=all()||!target||!current().manual[target]
+ $('explain').textContent=all()?'Bar edits include all six voices, even sleeping ones. Drag a box for visible notes. Choose one singer to draw.':target?'Only '+names[target]+' in '+letter()+' changes. Follow lead returns to automatic harmony.':'Lead edits change automatic harmonies in '+letter()+'. Custom lines stay put.'
  $('chordTitle').textContent='Chords · '+letter()
  $('resumeOrder').hidden=!hold||!s.order
  $('resumeOrder').textContent='▶ '+s.order
@@ -691,7 +877,7 @@ function updateEditor(){
  $('timbre').value=s.timbre
  $('loop').textContent=playing?'Stop':'▶ Hear '+letter()
  $('changes').lastChild.textContent=' Chords '+letter()
- grid.setAttribute('aria-label',performanceView?'Choir overview':title+' piano roll. Arrows move, space toggles a note, delete removes.')
+ grid.setAttribute('aria-label',performanceView?'Choir overview':title+' piano roll. Arrows move, space selects or draws, delete removes.')
 }
 $('dial').oninput=()=>{
  const k=Number($('dial').value)
