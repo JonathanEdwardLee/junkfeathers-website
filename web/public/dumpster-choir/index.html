@@ -6,11 +6,11 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="description" content="Make a song with six pixel raccoons. Paint a melody, stack harmonies and record a vertical music video in your browser.">
 <title>Dumpster Choir • Junkfeathers Tech</title>
-<link rel="stylesheet" href="panel.css?v=110">
+<link rel="stylesheet" href="panel.css?v=120">
 </head>
 <body>
 <main>
-<header><span>JUNKFEATHERS TECH<br>DC–01 / V1.1 TEST</span><h1>DUMPSTER CHOIR</h1><button id="show" aria-pressed="false">Stage view</button><button id="hamb" aria-label="Menu">☰</button></header>
+<header><span>JUNKFEATHERS TECH<br>DC–01 / V1.2 TEST</span><h1>DUMPSTER CHOIR</h1><button id="show" aria-pressed="false">Stage view</button><button id="hamb" aria-label="Menu">☰</button></header>
 <dialog id="nav" aria-label="Choir menu">
 <div class="strip"><b>DC–01 / MENU</b><button id="doneNav">Done</button></div>
 <button id="help">How to play</button><button id="files">Save / Export</button>
@@ -53,7 +53,17 @@
 </dialog>
 <div id="display"><span id="editorTag"></span><span id="dataText"></span></div>
 
-<div id="scroll"><canvas id="grid" width="960" height="350" tabindex="0" aria-label="Lead piano roll. Arrow keys move, space toggles a note, delete removes." ></canvas></div>
+<div id="scroll"><div id="rollSurface">
+<div id="bars" aria-label="Select a bar"><span>4/4</span><button>1 ▾</button><button>2 ▾</button><button>3 ▾</button><button>4 ▾</button></div><canvas id="grid" title="Drag a note to move it or its right edge to resize. Right-drag a selection. Click a bar number to repeat it." width="960" height="350" tabindex="0" aria-label="Lead piano roll. Arrow keys move, space toggles a note, delete removes." ></canvas></div></div>
+<div id="rollMenu" popover="auto" aria-label="Edit notes">
+<strong id="region"></strong>
+<button id="cutNotes">Cut <small>Ctrl X</small></button>
+<button id="copyNotes">Copy <small>Ctrl C</small></button>
+<button id="pasteNotes">Paste</button>
+<button id="doubleNotes">Duplicate <small>Ctrl D</small></button>
+<button id="fillNotes">Repeat to end</button>
+<button id="eraseNotes">Delete <small>Del</small></button>
+</div>
 <div id="desk">
 <div class="rack"><div class="tile" id="tileedit"><button class="lid" id="openedit" aria-controls="edit" aria-expanded="false">Melody <span aria-hidden="true">⚙︎</span></button><div id="quicktarget"></div></div><div class="tile" id="tilegroup"><button class="lid" id="opengroup" aria-controls="group" aria-expanded="false">Singers <span aria-hidden="true">⚙︎</span></button><div id="quickstyle"></div></div><div class="tile" id="tilemusic"><button class="lid" id="openmusic" aria-controls="music" aria-expanded="false">Music <span aria-hidden="true">⚙︎</span></button><div id="quickkey"><input id="dial" aria-label="Key knob" type="range" min="0" max="11"></div></div><div class="tile" id="tiletempo"><button class="lid" id="opentempo" aria-controls="tempo" aria-expanded="false">Tempo <span aria-hidden="true">⚙︎</span></button><div id="quickbpm"></div></div></div>
 <div id="edit" class="drawer" hidden>
@@ -89,7 +99,8 @@
 <dialog id="helpBox" aria-labelledby="quickTitle"><div class="strip"><strong id="quickTitle">HOW TO PLAY</strong><button id="closeHelp">Done</button></div>
 <p>Press Play. Tap a raccoon to wake it. M mutes and S solos. Use its gear for sounds, volume and pan.</p>
 <p>Choose A, B or C. Roll changes the lead and chords in that section. For just one singer, choose a name under Melody. Roll their notes or paint the grid. Undo brings back the previous edit.</p>
-<p>The main dice roll the displayed section’s lead and chords. While Melody is open, both dice change only the selected line. Colored rows show the key. Tap to add or remove a note. Turn on Touch paint to drag on a phone. Hold Shift while drawing to sustain.</p>
+<p>The main dice roll the displayed section’s lead and chords. While editing one singer, both dice change only that line. Colored rows show the key. Click empty space to draw. Select a note and drag its end to resize, drag its middle to move, or double-click to delete. Enable Touch paint for dragging on phones.</p>
+<p>Choose All under Melody for multi-part edits. Bar numbers select exact time ranges, including rests and sleeping voices in All mode. Right-drag or Shift-drag a box for individual visible notes. Right-click for commands or tap a bar. Paste replaces matching voices at the destination. Each singer can sing one note at a time. Ctrl/Cmd D duplicates and Ctrl/Cmd Z undoes.</p>
 <p>Follow lead restores automatic harmony for the selected singer and section. Repeated letters reuse the same notes. Surprise Me makes a new song. Save a file to keep yours.</p></dialog>
 <dialog id="fileBox" aria-labelledby="fileTitle">
 <div class="strip"><strong id="fileTitle">SAVE / EXPORT</strong><button id="closeFiles">Done</button></div>
@@ -112,5 +123,5 @@
 <div class="strip"><a id="clip" hidden>Save video</a><button id="finish">Cancel</button></div>
 </dialog>
 </main>
-<script type="module" src="choir.js?v=110"></script>
+<script type="module" src="choir.js?v=120"></script>
 </body></html>
