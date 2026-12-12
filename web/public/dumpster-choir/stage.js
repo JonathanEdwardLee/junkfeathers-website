@@ -18,6 +18,15 @@ const head=[
 '....#ccccccccccc#....',
 '.....##ccccccc##.....',
 '.......#######.......']
+// Use the audio clock for each syllable, including repeated pitches and rests.
+export function articulation(event,t){
+ if(!event)return 0
+ const age=t-event.t, left=event.len-age
+ if(age<=0||left<=0)return 0
+ const attack=Math.min(1,age/Math.min(.048,event.len*.25))
+ const release=Math.min(1,left/Math.min(.085,event.len*.3))
+ return attack*release*(.8+.2*Math.exp(-age*10)+.055*Math.sin(age*30))
+}
 export function stage(el){
  const c=el.getContext('2d')
  function box(x,y,w,h,color){c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h)}
@@ -51,33 +60,72 @@ export function stage(el){
  }
  alley()
  const bg=c.getImageData(0,0,480,114)
- return function draw(active,count,muted,time){
+ function mouth(x,y,vowel,amount){
+   const [width,height]={Ah:[8,10],Oh:[6,9],Oo:[4,7],Ee:[10,5],Mm:[6,2]}[vowel]
+   const w=Math.round(3+(width-3)*amount),h=Math.round(height*amount)
+   if(h<2||vowel==='Mm'){
+     box(x-w,y,2*w+1,2,ink)
+     if(amount>.1){box(x-w-1,y-1,2,2,ink);box(x+w,y-1,2,2,ink)}
+     return
+   }
+   box(x-w-2,y,2*w+5,h+1,'#eee2cd')
+   box(x-w+1,y,2*w-1,h,ink)
+   box(x-w,y+1,2*w+1,Math.max(1,h-2),ink)
+   if(h>=4)box(x-w+2,y+h-3,2*w-3,2,'#c45e6b')
+   if(h>=6)box(x-w+3,y+h-3,2*w-5,1,'#ffafb0')
+   if(vowel==='Ee'||vowel==='Ah'&&h>6)box(x-w+2,y+1,2*w-3,1,light)
+ }
+ return function draw(active,count,mix,time,t,vowel,beat,reduced){
    c.putImageData(bg,0,0)
+   const pulse=beat===null||reduced?0:Math.pow(Math.max(0,1-(beat%1)*2.6),2)
+   if(reduced)time=0
    for(let v=0;v<6;v++){
-     const x=40+v*80, note=active[v], color=colors[v], loud=note&&!muted[v]
-     const bob=loud?Math.round(Math.sin(time*9+v)*2)-3:0
-     const y=34+bob+[0,5,2,-4,6,1][v], blink=(time+v*.74)%4<.12
-     c.globalAlpha=v>=count?.27:muted[v]?.52:1
+     const center=40+v*80, color=colors[v], on=mix[v]>0
+     const event=on?active[v]:null, age=event?t-event.t:0
+     const open=articulation(event,t)
+     const accent=!reduced&&event?Math.max(0,1-age*6):0
+     const lift=event?Math.min(5,Math.max(0,(event.n-49)/6)):0
+     const sway=reduced?0:Math.sin((beat===null?time*.9:beat*Math.PI/2)+v*.75)
+     const x=center+Math.round(sway*(event?3:1))
+     const bob=reduced?0:Math.round(Math.sin(time*2+v)*1.1-lift-3*accent+2*pulse)
+     const y=34+bob+[0,5,2,-4,6,1][v]+(on?0:3)
+     const blink=!reduced&&((time+v*.74)%4<.14||event&&age>.45&&event.n>71)
+     c.globalAlpha=1
      const fur=['#92959e','#a49c8b','#8c9e9b','#797e92','#ada0a5','#ab8974'][v]
      const pal={'#':ink,a:fur,b:'#50505e',c:'#eee2cd',e:blink?ink:'#fff',p:'#cc8588'}
-     box(x-21,78,42,28,ink);box(x-18,77,36,29,fur);box(x-10,82,20,24,pal.c)
+     // Ringed tails follow the sway. Keep the microphone anchored to the stage.
+     const side=v%2?-1:1
+     for(let j=0;j<6;j++){
+       const tx=center+side*(15+Math.min(15,j*4))+Math.round(sway*j*.45)
+       const ty=100-j*4+Math.round(sway*j*.75)
+       box(tx-6,ty-2,13,10,ink);box(tx-5,ty-1,11,8,j%2?pal.b:fur)
+     }
+     box(x-21,75,42,31,ink);box(x-18,76,36,30,fur);box(x-10,82,20,24,pal.c)
      box(x-23,87,9,15,ink);box(x+14,87,9,15,ink)
      head.forEach((row,j)=>[...row].forEach((ch,i)=>{if(pal[ch])box(x-31+i*3,y+j*3,3,3,pal[ch])}))
-     if(loud){
-       const h=5+Math.round(2*Math.sin(time*20))
-       box(x-5,y+42,11,h,ink);box(x-3,y+41+h,7,2,'#ff8e89')
-       const noteY=y-10+Math.round(3*Math.cos(time*5));box(x+25,noteY,2,7,color);box(x+27,noteY,3,2,color);box(x+22,noteY+6,5,3,color)
-     }else box(x-3,y+43,7,2,ink)
-     box(x-18,y+49,36,5,color);box(x+7,y+54,6,9,color)
+     const scarf=y+49+Math.round(open*4)
+     box(x-18,scarf,36,5,color);box(x+7,scarf+5,6,9,color)
+     mouth(x,y+42,vowel,open)
+     if(event&&!reduced){
+       const ny=Math.max(3,y-4-Math.round(Math.min(1,age*2)*12))
+       box(x+25,ny,2,7,color);box(x+27,ny,3,2,color);box(x+22,ny+6,5,3,color)
+     }
+     for(const hand of [-1,1]){
+       const px=x+hand*(on?18:9)
+       const py=on?93-Math.round(4*pulse+(hand===side?accent*10:0)):95
+       box(px-5,py,11,9,ink);box(px-4,py+1,9,5,pal.b)
+       for(let k=-3;k<=3;k+=3)box(px+k,py+1,1,2,pal.c)
+     }
      if(v===0||v===5){
        box(x-21,y-2,42,4,ink);for(const a of [-32,25]){box(x+a,y+15,8,18,ink);box(x+a+2,y+18,4,11,color)}
      }
      if(v===1||v===4){box(x-15,y,31,9,color);box(x-20,y+7,41,4,ink);box(x-5,y-6,10,6,color)}
      if(v===2){box(x-24,y+6,17,7,color);box(x-19,y+2,7,15,color);box(x-17,y+7,4,4,light)}
      if(v===3){for(const a of [-20,4]){box(x+a,y+23,17,13,ink);box(x+a+2,y+24,13,2,color)}}
-     box(x-1,94,3,20,ink);box(x-6,88,13,13,ink);box(x-4,89,9,8,'#9599a1')
-     for(let k=0;k<3;k++)box(x-4,91+2*k,9,1,'#434653')
-     c.globalAlpha=1
+     box(center-1,94,3,20,ink);box(center-6,88,13,13,ink);box(center-4,89,9,8,'#9599a1')
+     for(let k=0;k<3;k++)box(center-4,91+2*k,9,1,'#434653')
+     box(center-2,102,5,2,event?color:pal.b)
+     if(!on)box(center-40,0,80,114,v>=count?'#10111cbe':'#10111c80')
    }
  }
 }
