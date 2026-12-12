@@ -1,37 +1,46 @@
-import {stage,colors} from './stage.js?v=110'
-import {events,timings,chord,notes} from './music.js?v=110'
-import {bus,channel,sing} from './sound.js?v=110'
+import {verticalStage,colors} from './stage.js?v=200'
+import {events,timings,chordForBar,notes} from './music.js?v=200'
+import {bus,channel,sing} from './sound.js?v=200'
 
 const $=id=>document.getElementById(id)
 export function scene(canvas,s,mix){
  const strip=document.createElement('canvas')
- strip.width=480;strip.height=114
- const paint=stage(strip,160),g=canvas.getContext('2d')
+ strip.width=240;strip.height=240
+ const paint=verticalStage(strip),g=canvas.getContext('2d')
  g.imageSmoothingEnabled=false
  g.textAlign='center'
  function title(text,y,size,color='#fff'){
-   g.fillStyle=color;g.font='bold '+size+'px monospace';g.fillText(text,360,y,650)
+   g.fillStyle=color;g.font='bold '+size+'px monospace';g.fillText(text,360,y,660)
  }
  return ({letter,part,list},time,t,duration)=>{
    const active=[]
    for(const e of list)if(t>=e.t&&t<e.t+e.len)active[e.v]=e
    paint(active,s.enabled,mix,time,t,s.vowel,t*s.bpm/60,false)
-   g.fillStyle='#090910';g.fillRect(0,0,720,1280)
-   title('J U N K F E A T H E R S   T E C H',85,20,colors[0])
-   title('DUMPSTER CHOIR',150,64)
-   for(let row=0;row<2;row++)g.drawImage(strip,row*240,0,240,114,0,184+row*350,720,342)
+   // Pure OLED black Orpheus Deck frame
+   g.fillStyle='#000000';g.fillRect(0,0,720,1280)
+   g.strokeStyle='#ffffff';g.lineWidth=4;g.strokeRect(18,18,684,1244)
+   title('JUNKFEATHERS TECH // DC-01',68,20,'#9a9a9a')
+   title((s.title||'DUMPSTER CHOIR').toUpperCase(),122,46,'#ffffff')
+   // Seamless 2-tier 720x720 pixel stage (scaled crisp 3x from 240x240)
+   g.strokeStyle='#ffffff';g.lineWidth=3;g.strokeRect(24,148,672,672)
+   g.drawImage(strip,0,0,240,240,24,148,672,672)
    const bar=Math.min(3,Math.floor(t*4/duration))
-   title(letter+'  /  '+chord(s,part.chords[bar]).name+'   ·   '+notes[s.key]+' '+s.scale+'   ·   '+s.bpm+' BPM',943,30)
+   const ch=chordForBar(s,part,bar)
+   title(letter+' / '+ch.name+' ('+ch.roman+')  ·  '+notes[s.key]+' '+s.scale.toUpperCase()+'  ·  '+s.bpm+' BPM',874,26,'#ffffff')
+   // 6-voice visualizer strip
+   g.fillStyle='#080808';g.fillRect(36,906,648,186)
+   g.strokeStyle='#333333';g.lineWidth=2;g.strokeRect(36,906,648,186)
    for(let i=0;i<16;i++){
-     g.fillStyle=i%4?'#242432':'#424251';g.fillRect(40+i*40,970,2,150)
+     g.fillStyle=i%4?'#1c1c1c':'#3a3a3a';g.fillRect(40+i*40,908,2,182)
    }
    for(const e of list)if(e.v<6){
      g.fillStyle=colors[e.v]
-     const y=975+e.v*24+Math.min(14,Math.max(0,(84-e.n)/3))
-     g.fillRect(40+640*e.t/duration,y,640*e.len/duration-2,8)
+     const y=916+e.v*28+Math.min(16,Math.max(0,(84-e.n)/3))
+     g.fillRect(40+640*e.t/duration,y,Math.max(4,640*e.len/duration-2),10)
    }
-   g.fillStyle='white';g.fillRect(40+t*640/duration,970,3,150)
-   title('junkfeathers.com/dumpster-choir',1180,25,'#c8c8d8')
+   g.fillStyle='#ffffff';g.fillRect(40+t*640/duration,908,3,182)
+   title((s.style||'CAMPFIRE').toUpperCase()+' · '+(s.space||'ALLEY').toUpperCase(),1144,20,'#a0a0a0')
+   title('junkfeathers.com/dumpster-choir',1212,24,colors[0])
  }
 }
 
@@ -74,7 +83,7 @@ export function record(ctx,s,order,mix,volume){
    const audio=ctx.createMediaStreamDestination()
    stream=canvas.captureStream(30)
    stream.addTrack(audio.stream.getAudioTracks()[0])
-   recorder=new MediaRecorder(stream,{mimeType,videoBitsPerSecond:3500000})
+   recorder=new MediaRecorder(stream,{mimeType,videoBitsPerSecond:3800000})
    recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}
    recorder.onerror=()=>fail('Video encoding failed. Try another browser.')
    recorder.onstop=()=>{
@@ -89,7 +98,7 @@ export function record(ctx,s,order,mix,volume){
      $('finish').textContent='Done'
    }
    output=ctx.createGain()
-   output.connect(bus(ctx,volume,audio))
+   output.connect(bus(ctx,volume,audio,s.space||'Alley'))
    const inputs=mix.map((_,v)=>channel(ctx,output,s.pan[v]).input)
    function schedule(i){
      for(const e of parts[i].list)sing(ctx,inputs[e.v],e,start+i*duration,s,mix[e.v])
