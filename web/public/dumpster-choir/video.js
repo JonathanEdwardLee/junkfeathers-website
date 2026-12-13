@@ -1,6 +1,7 @@
-import {verticalStage,colors} from './stage.js?v=210'
-import {events,timings,chordForBar,notes} from './music.js?v=210'
-import {bus,channel,sing} from './sound.js?v=210'
+import {playbackSong,playbackNote} from './transport.js?v=220'
+import {verticalStage,colors} from './stage.js?v=220'
+import {events,timings,chordForBar,notes} from './music.js?v=220'
+import {bus,channel,sing} from './sound.js?v=220'
 
 const $=id=>document.getElementById(id)
 export function scene(canvas,s,mix,fx=null){
@@ -45,12 +46,11 @@ export function scene(canvas,s,mix,fx=null){
 
 export function record(ctx,s,order,mix,volume,fx=null){
  const dialog=$('film'),canvas=$('portrait'),video=$('preview'),link=$('clip'),status=$('report')
- const slowMul=fx?.slow?0.88:1
- const effSong=slowMul<1?{...s,bpm:Math.round(s.bpm*slowMul)}:s
+ const effSong=playbackSong(s,fx)
  const duration=timings(effSong)[32],total=duration*order.length
  const chunks=[],parts=[...order].map(letter=>{
    const part=effSong.parts['ABC'.indexOf(letter)]
-   const list=events(effSong,part).filter(e=>mix[e.v]).map(e=>slowMul<1?{...e,n:e.n-2}:e)
+   const list=events(effSong,part).filter(e=>mix[e.v]).map(e=>playbackNote(e,fx))
    return {letter,part,list}
  })
  let stream,recorder,frame,output,url,aborted=false

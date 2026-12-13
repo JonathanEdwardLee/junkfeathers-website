@@ -1,0 +1,65 @@
+<!doctype html><meta charset="utf-8"><title>Choir QA</title>
+<pre id="report">Checking…</pre><iframe width="1100" height="900"></iframe>
+<script type="module">
+import {buildFromStarter,encodeShare,STORE_KEY} from '../public/dumpster-choir/storage.js'
+import {starters} from '../public/dumpster-choir/music.js'
+const frame=document.querySelector('iframe'),report=document.querySelector('pre')
+const check=(ok,name)=>{report.textContent+='\n'+(ok?'PASS ':'FAIL ')+name}
+const open=async hash=>{
+  await new Promise(resolve=>{frame.onload=resolve;frame.src='../public/dumpster-choir/index.html?test='+Date.now()+hash})
+  frame.contentWindow.addEventListener('error',e=>check(false,e.message))
+}
+const q=s=>frame.contentDocument.querySelector(s)
+const wait=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
+if(!['localhost','127.0.0.1'].includes(location.hostname))throw Error('Run on a fresh local test origin only')
+if(localStorage.getItem(STORE_KEY)&&!sessionStorage.getItem('choirQA'))throw Error('Use a fresh local test origin')
+sessionStorage.setItem('choirQA','yes')
+try{
+ const s=buildFromStarter(starters[0]);s.title='QA draft'
+ localStorage.setItem(STORE_KEY,JSON.stringify(s))
+ await open('#s=broken')
+ check(q('#songTitle').value===s.title,'bad link preserves draft')
+ await open('#s='+encodeShare(buildFromStarter(starters[1])))
+ check(q('#sharedMsg').textContent.includes(starters[1].title)&&JSON.parse(localStorage.getItem(STORE_KEY)).title===s.title,'shared listener isolation')
+ q('#surprise').click()
+ check(JSON.parse(localStorage.getItem(STORE_KEY)).title===s.title,'shared surprise preserves local song')
+ q('#stop').click()
+ q('#dismissShared').click()
+ await wait()
+ check(q('.sPrimary').textContent==='Bruth','name first')
+ const pos=()=>Array.from(frame.contentDocument.querySelectorAll('.sSub,.sPrimary'),el=>{const r=el.getBoundingClientRect();return [r.x,r.y].join()}).join()
+ const before=pos()
+ for(const label of ['MUTE','C#4','·']){
+   for(const el of frame.contentDocument.querySelectorAll('.sNote'))el.textContent=label
+   check(before===pos(),'fixed tab geometry '+label)
+ }
+ q('.singerTab').click()
+ check(q('#singerFolder').offsetHeight>0,'folder')
+ q('.singerTab').click()
+ q('#expandRoll').click()
+ const grid=q('#grid')
+ check(grid.height===Math.round(grid.clientHeight*devicePixelRatio)&&grid.clientHeight>=430,'expanded backing store')
+ q('#expandRoll').click()
+ const bytes=[0,255,81,3,7,161,32,0,144,60,80,96,60,0,48,145,64,90,48,129,64,0,0,255,47,0]
+ const data=Uint8Array.from([77,84,104,100,0,0,0,6,0,0,0,1,0,96,77,84,114,107,0,0,0,bytes.length,...bytes])
+ await grid.ondrop({preventDefault(){},dataTransfer:{files:[new File([data],'guide.mid')]}})
+ await wait()
+ const selects=q('#trackMap').querySelectorAll('select')
+ selects[1].value='1'
+ q('#useBpm').checked=true
+ q('#applyMidi').click()
+ const imported=JSON.parse(localStorage.getItem(STORE_KEY))
+ check(imported.parts[0].lead[0]===60&&imported.parts[0].manual[1]?.[3]===64&&imported.bpm===120,'two-channel MIDI and tempo')
+ q('#undo').click()
+ check(JSON.parse(localStorage.getItem(STORE_KEY)).bpm===s.bpm,'import undo')
+ frame.width=375
+ await wait()
+ for(const mode of ['play','edit','stage']){
+   q('[data-mmode='+mode+']').click()
+   await wait()
+   check(!!grid.offsetWidth===(mode==='edit')&&!!q('#ofxDeck').offsetWidth===(mode==='stage')&&!!q('#stage').offsetWidth===(mode!=='edit'),mode+' visibility')
+   check(frame.contentDocument.documentElement.scrollWidth<=375,mode+' width')
+ }
+ report.textContent+='\nDone'
+}catch(e){check(false,e.stack)}
+</script>

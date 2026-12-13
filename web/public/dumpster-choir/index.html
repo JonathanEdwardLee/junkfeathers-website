@@ -7,13 +7,13 @@
 <meta name="description" content="Make a song with six pixel raccoons. Map harmonies, sculpt vocal parts, and record a vertical music video in your browser.">
 <title>Dumpster Choir • Junkfeathers Tech</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="panel.css?v=210">
+<link rel="stylesheet" href="panel.css?v=220">
 </head>
 <body data-mobile-mode="play">
 <main>
 <header>
   <div class="brand">
-    <span class="kicker">JUNKFEATHERS TECH // DC–01 V2.1 BETA</span>
+    <span class="kicker">JUNKFEATHERS TECH // DC–01 V2.2 BETA</span>
     <div class="titleRow">
       <h1>DUMPSTER CHOIR</h1>
       <input id="songTitle" type="text" maxlength="26" value="3AM DOO-WOP" aria-label="Song title" title="Rename your song">
@@ -67,7 +67,7 @@
   <p><label><input id="shade" type="checkbox" checked> Shade notes in the scale</label></p>
   <p><label><input id="transposeKey" type="checkbox" checked> Transpose melodies when changing key</label></p>
   <p><label><input id="auditionOpt" type="checkbox" checked> Audition notes when clicking/dragging</label></p>
-  <p><label><input id="showNamesFirst" type="checkbox"> Show raccoon names above musical roles</label></p>
+  <p><label><input checked id="showNamesFirst" type="checkbox"> Show raccoon names above musical roles</label></p>
   <p class="small">Tinted rows are in key. Brighter rows mark the root. You can always place notes outside the scale.</p>
 </dialog>
 
@@ -218,6 +218,7 @@
     <span id="noteInspector"></span>
     <label class="miniChk" data-tip="Snap new notes to the active scale"><input type="checkbox" id="snap"> Snap</label>
     <label class="miniChk" data-tip="Enable touch drag drawing on phones"><input type="checkbox" id="paintMode"> Touch</label>
+    <label class="miniChk" data-tip="Other singers on the grid only. Audio is unchanged.">Others <select id="otherVoices" aria-label="Other singers on piano roll"><option value="dim">Dim</option><option value="full">Full</option><option value="solo">Solo view</option></select></label>
     <button id="expandRoll" class="miniBtn" aria-pressed="false" data-tip="Expand piano roll height for precision editing (or Ctrl+Scroll to zoom)">⤢ Expand</button>
   </div>
 </div>
@@ -277,6 +278,7 @@
 <dialog id="rehearse">
   <div class="strip"><strong><i id="practiceLight"></i>VOCAL PRACTICE</strong><button id="donePractice">Done</button></div>
   <div class="strip"><span>Select a part to rehearse. Each pass lowers the guide voice.</span><label><input id="fade" type="checkbox"> Fade guide</label></div>
+  <label><input type="checkbox" id="tempoRamp"> Speed up from 80% to 100% over eight guide passes</label>
   <div id="guide"></div>
   <p id="practice">Pick a singer and start the loop. Their guide fades over eight passes.</p>
   <button id="startPractice">Play / Stop</button>
@@ -293,7 +295,7 @@
 <dialog id="fileBox" aria-labelledby="fileTitle">
   <div class="strip"><strong id="fileTitle">SAVE / EXPORT</strong><button id="closeFiles">Done</button></div>
   <p>Song files keep all three sections, personalities, locks, voices, and mix settings.</p>
-  <div class="tools"><button id="save">Save JSON</button><button id="open">Load JSON</button><input hidden type="file" id="file" accept=".json"></div>
+  <div class="tools"><button id="save">Save JSON</button><button id="open">Load JSON</button><button id="importMidi">Import MIDI</button><input hidden type="file" id="midiFile" accept=".mid,.midi,audio/midi"><input hidden type="file" id="file" accept=".json"></div>
   <p id="storage"></p>
   <p id="exportOrder"></p>
   <div class="tools"><button id="midi">Export MIDI</button><button id="wav">Export WAV</button><button id="stems">WAV Stems</button></div>
@@ -302,6 +304,20 @@
   <p id="fileStatus" role="status"></p>
 </dialog>
 
+<dialog id="importBox" aria-label="Import MIDI">
+  <div class="strip"><strong>IMPORT MIDI</strong><button id="cancelMidi">Cancel</button></div>
+  <p id="importInfo" role="status"></p>
+  <div id="importSettings" hidden>
+    <strong id="importTarget"></strong>
+    <p>Four bars of 4/4, rounded to eighth notes. Lead changes update linked harmonies. Locked lines are protected.</p>
+    <label>Start at bar <input id="importBar" type="number" min="1" max="250000" value="1"></label>
+    <div id="trackMap"></div>
+    <p>Optional changes for the whole song</p>
+    <label><input type="checkbox" id="useBpm"> <span id="tempoInfo"></span></label>
+    <label><input type="checkbox" id="useKey"> <span id="keyInfo"></span></label>
+    <p><button id="applyMidi">Import selected lines</button></p>
+  </div>
+</dialog>
 <dialog id="film" aria-label="Record vertical video">
   <strong>DC–01 // 9:16 VIDEO</strong>
   <p id="report" role="status"></p>
@@ -310,6 +326,6 @@
   <div class="strip"><a id="clip" hidden>Save video</a><button id="finish">Cancel</button></div>
 </dialog>
 </main>
-<script type="module" src="choir.js?v=210"></script>
+<script type="module" src="choir.js?v=220"></script>
 </body>
 </html>
