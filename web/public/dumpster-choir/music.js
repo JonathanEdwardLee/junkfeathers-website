@@ -1,5 +1,6 @@
 export const roles=['Lead','Alto','Tenor','Bass','Soprano','Baritone']
-export const cast=['Scraps','Tinsy','Banjo','Big Tony','Sparkle','Crumb']
+export const cast=['Bruth','Zath','Clim','Grom','Spooter','Sack']
+export const personalities=['Classic','Opera','Robot','Ghost','Chip','Crooner','Monster','Human-ish']
 export const spaces=['Alley','Cathedral','Tape Room','Dry']
 export const voicings=['Close','Open','Wide']
 export const qualities=['','7','sus2','sus4','add9']
@@ -22,7 +23,7 @@ export const scales={
  Dorian:[0,2,3,5,7,9,10],Mixolydian:[0,2,4,5,7,9,10],
  Harmonic:[0,2,3,5,7,8,11],Phrygian:[0,1,3,5,7,8,10]
 }
-export const styles=['Campfire','Grunge','Cathedral','Doo-wop','Haunted','Echo','Pulse','Answer back','Staircase','Stomp']
+export const styles=['Campfire','Grunge','Cathedral','Doo-wop','Haunted','Echo','Pulse','Answer back','Conversation','Staircase','Stomp']
 export const vowels={'Ah':[800,1200,2600],'Oo':[340,780,2300],'Ee':[300,2200,3000],'Oh':[500,920,2500],'Mm':[270,1100,2100]}
 export const seq=n=>Array.from({length:n},(_,i)=>i)
 export const pick=a=>a[Math.floor(Math.random()*a.length)]
@@ -33,6 +34,8 @@ export const inScale=(s,n)=>scales[s.scale].includes((n-s.key+120)%12)
 const romanUpper=['I','II','III','IV','V','VI','VII']
 const romanLower=['i','ii','iii','iv','v','vi','vii']
 
+// Calculate chord qualities using true musical intervals (e.g. sus2=+2, sus4=+5, add9=+2)
+// and report whether any chord tone borrows outside the current scale.
 export function chord(s,d,q=''){
  const triad=[0,2,4].map(i=>pitch(s,d+i))
  const [r,t,f]=triad
@@ -46,21 +49,23 @@ export function chord(s,d,q=''){
    pcs=[...pcs,sev%12]
    suffix=dim?'ø7':aug?'+7':minor?(maj7?'mM7':'m7'):(maj7?'maj7':'7')
  }else if(q==='sus2'){
-   const second=pitch(s,d+1)
-   pcs=[r%12,second%12,f%12]
-   suffix='sus2'
+   // True major 2nd (+2 semitones) and perfect 5th (or diminished 5th if dim triad)
+   pcs=[r%12,(r+2)%12,f%12]
+   suffix=(dim?'°':'')+'sus2'
  }else if(q==='sus4'){
-   const fourth=pitch(s,d+3)
-   pcs=[r%12,fourth%12,f%12]
-   suffix='sus4'
+   // True perfect 4th (+5 semitones)
+   pcs=[r%12,(r+5)%12,f%12]
+   suffix=(dim?'°':'')+'sus4'
  }else if(q==='add9'){
-   const ninth=pitch(s,d+1)
-   pcs=[...pcs,ninth%12]
+   // True major 9th (+2 semitones) added to the triad
+   pcs=[...pcs,(r+2)%12]
    suffix=baseType+'add9'
  }
+ const unique=[...new Set(pcs)]
+ const outside=unique.filter(pc=>!inScale(s,60+pc))
  const deg=((d%7)+7)%7
  const roman=(minor||dim?romanLower[deg]:romanUpper[deg])+(dim?'°':aug?'+':'')+(q==='7'?'7':q)
- return {name:notes[r%12]+suffix,roman,root:r%12,pc:[...new Set(pcs)]}
+ return {name:notes[r%12]+suffix,roman,root:r%12,pc:unique,borrowed:outside.length>0,outside}
 }
 
 export function chordForBar(s,part,bar){
@@ -73,14 +78,14 @@ export function noteRole(s,ch,n,leadNote=0){
  const semi=(pc-ch.root+12)%12
  let role='!'
  if(idx===0)role='R'
- else if(semi===3)role='b3'
- else if(semi===4)role='3'
- else if(semi===7)role='5'
- else if(semi===6)role='b5'
+ else if(semi===3&&idx>=0)role='b3'
+ else if(semi===4&&idx>=0)role='3'
+ else if(semi===7&&idx>=0)role='5'
+ else if(semi===6&&idx>=0)role='b5'
  else if(semi===8&&idx>=0)role='#5'
  else if(semi===10&&idx>=0)role='b7'
  else if(semi===11&&idx>=0)role='7'
- else if(semi===2&&idx>=0)role='9'
+ else if(semi===2&&idx>=0)role=ch.name.includes('sus2')?'2':'9'
  else if(semi===5&&idx>=0)role='4'
  else if(inScale(s,n))role='S'
  let interval=''
@@ -91,7 +96,7 @@ export function noteRole(s,ch,n,leadNote=0){
    const label=abs===0?'UNI':abs===12?'8ve':(intervalNames[rem]+(oct?`+${oct}o`:''))
    interval=diff===0?'UNI':(diff>0?'+':'-')+label
  }
- return {role,interval,inChord:idx>=0,inScale:inScale(s,n)}
+ return {role,interval,inChord:idx>=0,inScale:inScale(s,n),borrowed:idx>=0&&!inScale(s,n)}
 }
 
 export function transposeSong(s,semitones){
@@ -114,12 +119,13 @@ export function transposeSong(s,semitones){
 export const rows=seq(25).map(i=>55+i)
 export function generate(s,part,what){
  const {lead}=part
+ const leadLocked=Boolean(s.lockLead||s.locked?.[0])
  if(!s.lockChords && ['roll','changes'].includes(what)){
    part.chords=pick([[0,5,2,6],[0,3,4,0],[0,6,5,4],[0,2,3,4],[0,4,5,3],[0,5,3,4]]).slice()
    part.chordQ=part.chords.map(()=>Math.random()<(s.chaos+15)/240?pick(['7','sus2','sus4','add9']):'')
    if(Math.random()<s.chaos/150) part.chords[pick([1,2])]=pick(seq(7))
  }
- if(s.lockLead || what==='changes')return
+ if(leadLocked || what==='changes')return
  const pool=rows.filter(n=>inScale(s,n))
  let last=nearest(pool,66+pick([-2,0,3]))
  const motif=seq(8).map(()=>pick([-2,-1,0,1,2]))
@@ -134,13 +140,13 @@ export function generate(s,part,what){
    let goal=last+motif[beat]*(s.style==='Cathedral'?1:2)+(bar===1?1:bar===3?-1:0)
    if(Math.random()<s.chaos/180)goal+=pick([-6,6])
    const candidates=beat%4===0||i===29?pool.filter(n=>pc.includes(n%12)):pool
-   last=nearest(candidates,Math.max(58,Math.min(76,goal)))
+   last=nearest(candidates.length?candidates:pool,Math.max(58,Math.min(76,goal)))
    lead[i]=last
  }
 }
-// One hook, a higher answer and a closing variation. Locks keep
-// the original tonal center as well as the protected material.
+
 const sets=[
+ ['Conversation','Scat crew','Major',2,112,[0,5,3,4],'Alley'],
  ['Answer back','Scat crew','Major',2,116,[0,5,3,4],'Alley'],
  ['Staircase','Night shift','Harmonic',0,84,[0,5,3,4],'Cathedral'],
  ['Stomp','Bom ba dum','Dorian',0,124,[0,6,3,0],'Alley'],
@@ -152,12 +158,14 @@ const sets=[
  ['Haunted','Night shift','Phrygian',0,88,[0,1,5,1],'Cathedral'],
  ['Campfire','Doo ba doo wah','Major',1,108,[0,4,5,3],'Alley']
 ]
+
 export function surprise(s){
+ const leadLocked=Boolean(s.lockLead||s.locked?.[0])
  const [style,pattern,scale,groove,tempo,changes,space]=pick(sets.filter(x=>x[0]!==s.style))
- if(!s.lockLead&&!s.lockChords){s.key=pick([0,2,4,5,7,9,10]);s.scale=scale}
+ if(!leadLocked&&!s.lockChords){s.key=pick([0,2,4,5,7,9,10]);s.scale=scale}
  Object.assign(s,{style,pattern,groove,space,bpm:tempo+pick([-4,0,4]),order:pick(['ABC','ABAC','ABABC']),
    enabled:Array(6).fill(true),level:[90,68,66,80,56,64],backing:true,bed:42})
- const rhythms=style==='Answer back'?[[0,1,2,3],[0,2,3]]:style==='Staircase'||style==='Cathedral'?[[0,4],[0,3,6]]:[[0,2,3,5,6],[0,1,3,4,6],[0,3,4,7]]
+ const rhythms=style==='Answer back'||style==='Conversation'?[[0,1,2,3],[0,2,3]]:style==='Staircase'||style==='Cathedral'?[[0,4],[0,3,6]]:[[0,2,3,5,6],[0,1,3,4,6],[0,3,4,7]]
  const hook=pick([[0,2,4,2,1],[4,3,2,0,2],[0,-1,0,2,4],[2,4,3,2,0]])
  const pool=rows.filter(n=>inScale(s,n))
  const root=pool.indexOf(nearest(pool.filter(n=>n%12===s.key),65))
@@ -167,7 +175,7 @@ export function surprise(s){
      p.chords=progressions[k].slice()
      p.chordQ=p.chords.map((_,b)=>b===3&&style==='Doo-wop'?'7':b===2&&style==='Cathedral'?'add9':'')
    }
-   if(s.lockLead)return
+   if(leadLocked)return
    p.lead.fill(0)
    for(let bar=0;bar<4;bar++){
      const pc=chordForBar(s,p,bar).pc
@@ -177,8 +185,8 @@ export function surprise(s){
        const degree=root+hook[j]+(k===1?2:0)+[0,1,0,-1][bar]
        const goal=pool[Math.max(0,Math.min(pool.length-1,degree))]
        const tones=pool.filter(n=>pc.includes(n%12))
-       p.lead[pos]=k===2&&bar===3?nearest(tones.filter(n=>n%12===pc[0]),65):step%4?goal:nearest(tones,goal)
-       const end=rhythm[j+1]??(style==='Answer back'?4:7)
+       p.lead[pos]=k===2&&bar===3?nearest(tones.filter(n=>n%12===pc[0]),65):step%4?goal:nearest(tones.length?tones:pool,goal)
+       const end=rhythm[j+1]??(style==='Answer back'||style==='Conversation'?4:7)
        for(let i=step+1;i<end;i++)p.lead[bar*8+i]=-1
      })
    }
@@ -191,6 +199,7 @@ export const starters=[
    key:0,scale:'Major',bpm:104,groove:2,style:'Doo-wop',pattern:'Wee ya oh',space:'Tape Room',voicing:'Close',
    order:'AB',backing:true,bed:40,enabled:[true,true,true,true,true,true],
    voices:['Doo ba doo wah','Follow choir','Follow choir','Bom bom','Follow choir','Bom ba dum'],
+   personalities:['Crooner','Classic','Classic','Monster','Opera','Classic'],
    level:[92,68,66,82,58,66],
    parts:[
      {chords:[0,5,3,4],chordQ:['','7','','7'],lead:[67,-1,72,-1,71,69,67,-1,69,-1,72,-1,69,-1,64,0,65,-1,69,-1,72,71,69,-1,67,-1,71,-1,74,-1,-1,0]},
@@ -199,10 +208,24 @@ export const starters=[
    ]
  },
  {
+   title:'BUILD A CHOIR',
+   key:9,scale:'Minor',bpm:98,groove:1,style:'Campfire',pattern:'Doo ba doo wah',space:'Alley',voicing:'Close',
+   order:'',backing:false,bed:40,enabled:[true,false,false,false,false,false],
+   voices:['Doo ba doo wah','Follow choir','Follow choir','Bom bom','Follow choir','Follow choir'],
+   personalities:['Classic','Classic','Classic','Classic','Classic','Classic'],
+   level:[92,70,68,82,60,66],
+   parts:[
+     {chords:[0,5,2,6],chordQ:['','','',''],lead:[69,-1,72,71,69,-1,64,0,65,-1,69,67,65,-1,64,0,64,-1,67,69,72,-1,71,0,67,-1,71,69,67,-1,-1,0]},
+     {chords:[3,4,0,5],chordQ:['','','',''],lead:[72,-1,74,72,69,-1,67,0,71,-1,74,71,69,-1,64,0,69,-1,72,71,69,-1,67,0,64,-1,67,69,72,-1,-1,0]},
+     {chords:[0,3,4,0],chordQ:['','','7',''],lead:[69,-1,72,-1,76,-1,74,0,72,-1,71,69,67,-1,64,0,67,-1,71,-1,74,-1,71,0,69,-1,-1,-1,-1,-1,-1,0]}
+   ]
+ },
+ {
    title:'ALLEY GRUNGE',
    key:4,scale:'Phrygian',bpm:94,groove:0,style:'Grunge',pattern:'Night shift',space:'Alley',voicing:'Open',
    order:'ABC',backing:true,bed:45,enabled:[true,true,true,true,true,false],
    voices:['Follow choir','Follow choir','Follow choir','Bom bom','Follow choir','Follow choir'],
+   personalities:['Classic','Classic','Robot','Monster','Ghost','Classic'],
    level:[92,70,68,84,56,64],
    parts:[
      {chords:[0,1,6,0],chordQ:['','','','sus4'],lead:[64,-1,-1,67,65,-1,64,0,65,-1,-1,69,67,-1,65,0,62,-1,-1,65,64,-1,62,0,64,-1,-1,-1,-1,-1,0,0]},
@@ -215,9 +238,10 @@ export const starters=[
    key:9,scale:'Harmonic',bpm:78,groove:0,style:'Cathedral',pattern:'Night shift',space:'Cathedral',voicing:'Wide',
    order:'AB',backing:true,bed:48,enabled:[true,true,true,true,true,true],
    voices:['Mm ah ee','Follow choir','Follow choir','Follow choir','Follow choir','Follow choir'],
+   personalities:['Ghost','Opera','Classic','Monster','Ghost','Opera'],
    level:[88,70,66,80,62,66],
    parts:[
-     {chords:[0,5,3,4],chordQ:['','maj7','','7'],lead:[69,-1,-1,-1,72,-1,71,-1,69,-1,-1,-1,65,-1,64,-1,65,-1,-1,-1,69,-1,68,-1,68,-1,-1,-1,71,-1,-1,0]},
+     {chords:[0,5,3,4],chordQ:['','7','','7'],lead:[69,-1,-1,-1,72,-1,71,-1,69,-1,-1,-1,65,-1,64,-1,65,-1,-1,-1,69,-1,68,-1,68,-1,-1,-1,71,-1,-1,0]},
      {chords:[3,0,1,4],chordQ:['','','','7'],lead:[74,-1,-1,-1,72,-1,69,-1,72,-1,-1,-1,71,-1,69,-1,71,-1,-1,-1,69,-1,68,-1,68,-1,-1,-1,71,-1,-1,0]},
      {chords:[0,3,4,0],chordQ:['','','7',''],lead:[69,-1,-1,-1,72,-1,-1,-1,74,-1,-1,-1,71,-1,-1,-1,68,-1,-1,-1,71,-1,-1,-1,69,-1,-1,-1,-1,-1,-1,0]}
    ]
@@ -227,6 +251,7 @@ export const starters=[
    key:2,scale:'Dorian',bpm:122,groove:1,style:'Stomp',pattern:'Scat crew',space:'Alley',voicing:'Open',
    order:'ABC',backing:true,bed:36,enabled:[true,true,true,true,true,true],
    voices:['Zip zap zoo','Shoo bop','Shoo bop','Bom ba dum','Wee ya oh','Bom ba dum'],
+   personalities:['Chip','Classic','Classic','Monster','Chip','Robot'],
    level:[92,68,66,86,58,72],
    parts:[
      {chords:[0,6,3,0],chordQ:['7','','7',''],lead:[62,0,65,67,69,-1,67,0,60,0,64,67,69,-1,65,0,67,0,69,71,72,-1,69,0,67,65,62,-1,-1,0,0,0]},
@@ -242,17 +267,39 @@ export function score(s,p){
  const prev=[0,68,62,48,75,55]
  const spread=s.voicing==='Wide'?4:s.voicing==='Open'?2:0
  for(let i=0;i<32;i++){
-   const n=p.lead[i], {pc}=chordForBar(s,p,i>>3)
+   const n=p.lead[i], bar=i>>3, {pc}=chordForBar(s,p,bar)
    const held=s.style==='Cathedral'||s.style==='Haunted'
    const doo=s.style==='Doo-wop'
    for(let v=1;v<6;v++){
      const line=lines[v]
+     if(s.style==='Conversation'){
+       // Musical conversation: Bar 1 Lead+Alto answer, Bar 2 Bass interrupts, Bar 3 Tenor/Soprano echo, Bar 4 full choir chord!
+       const step=i%8
+       const base=[0,68+spread,61-spread,45,75+spread,53][v]
+       const tone=(deg,target=base)=>nearest(seq(5).map(o=>36+12*o+pc[deg%pc.length]),target)
+       if(bar===3){
+         line[i]=step===0?tone([0,1,2,0,pc.length>3?3:2,2][v]):step<7?-1:0
+       }else if(bar===0&&v===1&&step>=4){
+         const src=p.lead[i-4]
+         line[i]=src>0?tone(1,base+Math.round((src-65)/2)):src
+       }else if(bar===1&&(v===3||v===5)){
+         if(v===3)line[i]=[0,3,6].includes(step)?tone(step===3?2:0,44):step===1?-1:0
+         else line[i]=[2,5].includes(step)?tone(2,54):0
+       }else if(bar===2&&(v===2||v===4)&&step>=2){
+         const src=p.lead[i-2]
+         line[i]=src>0?tone(v===4?2:1,base+Math.round((src-66)/2)):src
+       }else if(v===3&&step===0){
+         line[i]=tone(0,45)
+       }else if(v===3&&step<3){
+         line[i]=-1
+       }
+       continue
+     }
      if(['Answer back','Staircase','Stomp'].includes(s.style)){
        const step=i%8
        const base=[0,67+spread,60-spread,45,74+spread,54][v]
        const tone=(degree,target=base)=>nearest(seq(5).map(o=>36+12*o+pc[degree%pc.length]),target)
        if(s.style==='Staircase'){
-         // Bass to soprano, then let the entire chord ring.
          const entry=[0,3,2,0,4,1][v]
          const bass=tone(0,45)
          const interval=d=>(pc[d%pc.length]-pc[0]+12)%12
@@ -263,7 +310,6 @@ export function score(s,p){
          if(v===3)line[i]=step%4===0?tone(step?2:0):step%4===1?-1:0
          else if(v===5)line[i]=step===2||step===6?tone(0):0
          else if(step>=4){
-           // Repeat the lead's rhythm in three-part harmony.
            if(source>0)line[i]=tone([0,1,0,0,pc.length>3?3:2][v],base+Math.round((source-65)/3))
            else line[i]=source
          }
@@ -298,7 +344,6 @@ export function score(s,p){
      const choices=allowed.filter(k=>!used.includes(k)&&
         (v!==1||k>n)&&(v!==2||n<=0||k<n))
      const pool=choices.length?choices:allowed
-     // Smooth voice-leading: prefer minimal leap from prev[v] while honoring chord color & avoiding parallel octaves
      const note=v===3?base:pool.reduce((best,cand)=>{
        const scoreCand=x=>{
          let cost=Math.abs(x-target)*0.65+Math.abs(x-prev[v])*0.55
@@ -314,6 +359,7 @@ export function score(s,p){
  for(let v=1;v<6;v++)if(p.manual?.[v])lines[v]=p.manual[v].slice()
  return lines
 }
+
 export function guess(lead){
  const a=lead.filter(n=>n>0)
  if(a.length<3)return 'Paint a phrase to suggest a key'
@@ -355,6 +401,7 @@ export function events(s,p){
 }
 
 export function reroll(s,p,v,vary){
+ if(s.locked?.[v])return
  const previous=score(s,p)[v],range=[0,68,61,46,75,54][v]
  const line=previous.slice()
  const starts=seq(32).filter(i=>line[i]>0)
@@ -365,7 +412,7 @@ export function reroll(s,p,v,vary){
    if(vary&&i!==index)continue
    const pc=chordForBar(s,p,i>>3).pc
    const allowed=seq(21).map(j=>range-10+j).filter(n=>pc.includes(n%12)&&n!==previous[i])
-   last=nearest(allowed,last*.6+range*.4+pick([-6,-3,0,3,6]))
+   last=nearest(allowed.length?allowed:[range],last*.6+range*.4+pick([-6,-3,0,3,6]))
    line[i]=last
  }
  p.manual[v]=line

@@ -7,193 +7,237 @@
 <meta name="description" content="Make a song with six pixel raccoons. Map harmonies, sculpt vocal parts, and record a vertical music video in your browser.">
 <title>Dumpster Choir • Junkfeathers Tech</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="panel.css?v=200">
+<link rel="stylesheet" href="panel.css?v=210">
 </head>
-<body>
+<body data-mobile-mode="play">
 <main>
 <header>
   <div class="brand">
-    <span class="kicker">JUNKFEATHERS TECH // DC–01 V2.0 BETA</span>
+    <span class="kicker">JUNKFEATHERS TECH // DC–01 V2.1 BETA</span>
     <div class="titleRow">
       <h1>DUMPSTER CHOIR</h1>
       <input id="songTitle" type="text" maxlength="26" value="3AM DOO-WOP" aria-label="Song title" title="Rename your song">
     </div>
   </div>
   <div class="headActions">
-    <button id="shareLink" title="Copy a playable share link">Share link</button>
-    <button id="show" aria-pressed="false" title="Switch to Stage Performance View">Stage view</button>
+    <button id="shareLink" data-tip="Copy a playable URL link for this song">Share link</button>
+    <button id="show" aria-pressed="false" data-tip="Switch to Stage View with O-FX live deck">Stage view</button>
     <button id="hamb" aria-label="Menu">☰</button>
   </div>
 </header>
 
 <div id="sharedBanner" class="sharedBanner" hidden>
-  <span>SHARED CHOIR LOADED · PRESS PLAY TO LISTEN OR REMIX</span>
-  <div>
+  <span id="sharedMsg">SHARED CHOIR (LISTENING MODE) · YOUR SAVED SONG IS SAFE</span>
+  <div id="sharedBtns">
     <button id="playShared" class="hot">▶ Play</button>
-    <button id="remixShared">✎ Remix</button>
+    <button id="remixShared">✎ Remix copy</button>
+    <button id="dismissShared">✕ Back to mine</button>
   </div>
 </div>
 
+<nav class="mobileModes" aria-label="Mobile view mode">
+  <button data-mmode="play" aria-pressed="true">Play</button>
+  <button data-mmode="edit" aria-pressed="false">Edit</button>
+  <button data-mmode="stage" aria-pressed="false">Stage</button>
+</nav>
+
 <dialog id="nav" aria-label="Choir menu">
   <div class="strip"><b>DC–01 // MENU</b><button id="doneNav">Done</button></div>
-  <button id="help">How to play</button>
-  <button id="files">Save / Export (MIDI · WAV · JSON)</button>
+  <button id="mySongsBtn">My songs &amp; recovery</button>
+  <button id="files">Save / Export (MIDI · WAV · Stems)</button>
   <button id="practiceBtn">Vocal practice</button>
+  <button id="help">How to play</button>
   <button id="prefs">Settings</button>
   <a href="https://junkfeathers.com/orpheus-deck/" target="_blank" rel="noopener">Orpheus Deck ↗</a>
   <a href="https://junkfeathers.com/guitar-practice/" target="_blank" rel="noopener">GDM ↗</a>
   <a href="https://junkfeathers.com/tech/" target="_blank" rel="noopener">Junkfeathers Tech ↗</a>
 </dialog>
 
+<dialog id="mySongsBox" aria-labelledby="mySongsTitle">
+  <div class="strip"><strong id="mySongsTitle">MY SONGS &amp; RECOVERY</strong><button id="doneMySongs">Done</button></div>
+  <p class="small">Saved locally in this browser. No account required.</p>
+  <div class="tools"><button id="saveToLibrary" class="hot">Save current song</button></div>
+  <div id="libraryList" class="songList"></div>
+  <strong class="subHead">AUTOMATIC RECOVERY SNAPSHOTS</strong>
+  <div id="snapshotList" class="songList"></div>
+</dialog>
+
 <dialog id="options">
   <div class="strip"><strong>SETTINGS</strong><button id="doneOptions">Done</button></div>
-  <p><label><input id="tips" type="checkbox" checked> Show desktop hover tips</label></p>
   <p><label><input id="shade" type="checkbox" checked> Shade notes in the scale</label></p>
   <p><label><input id="transposeKey" type="checkbox" checked> Transpose melodies when changing key</label></p>
   <p><label><input id="auditionOpt" type="checkbox" checked> Audition notes when clicking/dragging</label></p>
+  <p><label><input id="showNamesFirst" type="checkbox"> Show raccoon names above musical roles</label></p>
   <p class="small">Tinted rows are in key. Brighter rows mark the root. You can always place notes outside the scale.</p>
 </dialog>
 
 <div class="stage">
-  <canvas width="480" height="114" id="stage" title="Tap a raccoon to sleep or wake" aria-label="Six singing raccoons. Tap to sleep or wake."></canvas>
+  <canvas width="480" height="114" id="stage" data-tip="Tap any raccoon on stage to wake or sleep it" aria-label="Six singing raccoons. Tap to sleep or wake."></canvas>
   <div id="singers"></div>
-  <dialog id="channel" aria-labelledby="partTitle">
-    <div class="strip"><strong id="partTitle"></strong><button id="closeMix">Done</button></div>
-    <button id="editFromGear">Edit this melody on piano roll</button>
-    <div id="mixer"></div>
-    <div id="mixHint" role="status"></div>
-    <div class="tools"><button id="audition" class="hot">Hear voice</button><button id="wake">Sleep</button><button id="flat">Reset part</button></div>
-    <p class="small">Hear voice plays a short sample even when asleep or muted. Reset part restores choir voice, 85% level, and stereo stage pan.</p>
-  </dialog>
+
+  <!-- Attached Tab Folder for Individual Singer Controls (opens/closes on singer tab click) -->
+  <section id="singerFolder" class="singerFolder" hidden aria-label="Individual singer controls">
+    <div class="folderHead">
+      <div class="folderTitleWrap">
+        <span class="folderScope">INDIVIDUAL SINGER</span>
+        <strong id="folderTitle">LEAD · BRUTH</strong>
+      </div>
+      <div class="folderQuick">
+        <label class="lockPill" data-tip="Lock this singer so Roll, Surprise, and Auto Harmony will not overwrite their notes"><input type="checkbox" id="lockSinger"> <span id="lockSingerLabel">Lock Lead</span></label>
+        <button id="audition" class="hot" data-tip="Hear a short vocal sample of this singer">Hear voice</button>
+        <button id="wake" data-tip="Put this raccoon to sleep or wake it up">Sleep</button>
+        <button id="flat" data-tip="Reset voice, personality, level (85%), and stereo pan">Reset</button>
+        <button id="closeFolder" title="Close singer folder">✕</button>
+      </div>
+    </div>
+    <div class="folderGrid">
+      <div id="folderVoiceWrap"></div>
+      <div id="folderPersonaWrap"></div>
+      <label class="sliderBox">Level <output id="folderLevelVal">85%</output><input type="range" id="folderLevel" min="0" max="100"></label>
+      <label class="sliderBox">Pan <output id="folderPanVal">C</output><input type="range" id="folderPan" min="-100" max="100"></label>
+    </div>
+    <div class="folderActions">
+      <button id="folderRoll" data-tip="Generate a new melody for ONLY this singer in the current section (opens Audition)">🎲 Roll line</button>
+      <button id="mutate" data-tip="Make a subtle variation on ONLY this singer’s line">Vary line</button>
+      <button id="clear" data-tip="Clear ONLY this singer’s notes in the current section">Clear line</button>
+      <button id="relink" data-tip="Discard custom edits and return this singer to automatic harmony">Follow lead</button>
+      <span id="folderExplain" class="small"></span>
+    </div>
+  </section>
 </div>
 
 <div id="ofxDeck" class="ofxDeck" hidden>
-  <div class="ofxLabel">O-FX LIVE DECK <small>HOLD OR TOGGLE · KEYS 1–6 WAKE/MUTE RACCOONS</small></div>
+  <div class="ofxTop">
+    <div class="ofxLabel">O-FX LIVE DECK <small>TAP TO TOGGLE · HOLD FOR MOMENTARY · KEYS 1–6 WAKE/MUTE</small></div>
+    <label class="fxAmt">FX INTENSITY <input type="range" id="fxIntensity" min="20" max="100" value="75"><output id="fxIntensityVal">75%</output></label>
+  </div>
   <div class="ofxPads">
-    <button class="ofxPad" data-fx="lofi" aria-pressed="false">LO-FI TRASH</button>
-    <button class="ofxPad" data-fx="echo" aria-pressed="false">ALLEY ECHO</button>
-    <button class="ofxPad" data-fx="slow" aria-pressed="false">TAPE SLOW</button>
-    <button class="ofxPad" data-fx="stutter" aria-pressed="false">STUTTER</button>
+    <button class="ofxPad" data-fx="lofi" aria-pressed="false" data-tip="Bandpass filter + warm trash grit (included in WAV & video)">LO-FI TRASH</button>
+    <button class="ofxPad" data-fx="echo" aria-pressed="false" data-tip="Tempo-synced dotted-eighth alley delay (included in WAV & video)">ALLEY ECHO</button>
+    <button class="ofxPad" data-fx="slow" aria-pressed="false" data-tip="Tape pitch wobble & speed sag (included in WAV & video)">TAPE SLOW</button>
+    <button class="ofxPad" data-fx="stutter" aria-pressed="false" data-tip="Rhythmic 16th-note gate & repeat chop (included in WAV & video)">STUTTER</button>
   </div>
 </div>
 
+<!-- Primary Controls: Immediate Fun & Transport -->
 <div class="transport">
-  <button class="hot" id="play">▶ Play</button>
-  <button id="stop" title="Rewind to start">↤</button>
-  <button id="roll"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><rect x="2" y="2" width="20" height="20" rx="4" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="7" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg> <span id="rollLabel">Roll A</span></button>
-  <button id="surprise" class="hot" title="Generate a brand-new 6-part song">✦ Surprise</button>
+  <button class="hot primaryBtn" id="play" data-tip="Start or stop playback (Spacebar)">▶ Play</button>
+  <button id="stop" data-tip="Rewind to the start of the song">↤</button>
+  <button id="surprise" class="hot primaryBtn" data-tip="Generate a brand-new 6-part song (locked singers stay safe)">✦ Surprise</button>
+  <button id="roll" data-tip="Roll new notes for the active target in this section (with Audition)"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><rect x="2" y="2" width="20" height="20" rx="4" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="7" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg> <span id="rollLabel">Roll A</span></button>
   <div class="secCluster">
     <div id="sections"></div>
-    <button id="modeToggle" title="Toggle between looping this section and playing the full arrangement">Loop A</button>
-    <button id="arrange" title="Edit A/B/C song order">Order</button>
+    <button id="modeToggle" data-tip="Toggle between looping this section and playing the full song order">Loop A</button>
+    <button id="arrange" data-tip="Edit the A / B / C whole-song arrangement">Order</button>
   </div>
   <div class="histCluster">
-    <button id="undo" title="Undo (Ctrl+Z)">↶</button>
-    <button id="redo" title="Redo (Ctrl+Shift+Z)">↷</button>
+    <button id="undo" data-tip="Undo last edit (Ctrl+Z)">↶</button>
+    <button id="redo" data-tip="Redo edit (Ctrl+Shift+Z)">↷</button>
   </div>
   <label class="volLabel">VOL<input type="range" id="volume" value="72" aria-label="Master Volume"></label>
 </div>
 
-<div class="telemetry" id="telemetry">
+<!-- Audition Compare Strip (appears after Roll / Vary so you can A/B live!) -->
+<div id="auditionBar" class="auditionBar" hidden>
+  <span id="auditionLabel">AUDITION · NEW LINE</span>
+  <div class="auditionBtns">
+    <button id="audOld" aria-pressed="false">OLD</button>
+    <button id="audNew" aria-pressed="true">NEW</button>
+    <button id="audAgain">🎲 Roll again</button>
+    <button id="audKeep" class="hot">✓ Keep</button>
+    <button id="audCancel">✕ Cancel</button>
+  </div>
+</div>
+
+<!-- Whole-Song Controls Strip (visually distinct from Individual Singer folder!) -->
+<div class="telemetry" id="telemetry" aria-label="Whole song controls">
   <div class="slot" id="slotEdit">
-    <span class="slotK">EDIT</span>
+    <span class="slotK">ROLL TARGET</span>
     <div id="quicktarget"></div>
-    <button class="slotBtn" id="openedit" aria-controls="edit" aria-expanded="false" title="Melody tools">Tools ▾</button>
   </div>
   <div class="slot" id="slotMusic">
-    <span class="slotK">KEY / SCALE</span>
-    <button class="slotBtn" id="openmusic" aria-controls="music" aria-expanded="false"><span id="keyReadout">C MAJOR</span> ▾</button>
+    <span class="slotK">SONG KEY</span>
+    <button class="slotBtn" id="openmusic" aria-controls="music" aria-expanded="false" data-tip="Whole song: Key, Scale, Backing Chords"><span id="keyReadout">C MAJOR</span> ▾</button>
   </div>
   <div class="slot" id="slotGroup">
-    <span class="slotK">HARMONY</span>
-    <button class="slotBtn" id="opengroup" aria-controls="group" aria-expanded="false"><span id="styleReadout">DOO-WOP</span> ▾</button>
+    <span class="slotK">CHOIR STYLE</span>
+    <button class="slotBtn" id="opengroup" aria-controls="group" aria-expanded="false" data-tip="Whole song: Harmony style, Voicing spread, Choir syllables"><span id="styleReadout">DOO-WOP</span> ▾</button>
   </div>
   <div class="slot" id="slotTempo">
     <span class="slotK">TEMPO</span>
-    <button class="slotBtn" id="opentempo" aria-controls="tempo" aria-expanded="false"><span id="bpmReadout">104 BPM</span> ▾</button>
+    <button class="slotBtn" id="opentempo" aria-controls="tempo" aria-expanded="false" data-tip="Whole song: BPM, Groove & Tap Tempo"><span id="bpmReadout">104 BPM</span> ▾</button>
   </div>
   <div class="slot" id="slotSpace">
     <span class="slotK">SPACE</span>
-    <div id="quickspace"></div>
+    <div id="quickspace" data-tip="Whole song: Acoustic environment reverb"></div>
   </div>
   <div class="slot" id="slotPreset">
-    <span class="slotK">PRESET</span>
-    <select id="presetPick" aria-label="Load starter preset">
+    <span class="slotK">PRESETS</span>
+    <select id="presetPick" aria-label="Load starter preset" data-tip="Load a curated starter song (including Build a Choir)">
       <option value="">Starter songs…</option>
     </select>
   </div>
 </div>
 
 <div id="desk">
-  <div id="edit" class="drawer" hidden>
-    <div class="strip">
-      <b id="editing"></b>
-      <div class="tools compact">
-        <button id="mutate">Vary</button>
-        <button id="clear">Clear</button>
-        <button id="relink">Follow lead</button>
-        <button id="copy">Copy A → B</button>
-        <button id="all">Wake all 6</button>
-      </div>
-      <button id="closeEdit">Done</button>
-    </div>
-    <div class="strip">
-      <span id="explain"></span>
-      <div class="checks">
-        <label><input type="checkbox" id="snap"> Snap to scale</label>
-        <label><input type="checkbox" id="lockLead"> Lock lead</label>
-        <label><input type="checkbox" id="paintMode"> Touch paint</label>
-      </div>
-    </div>
-  </div>
-
   <div id="group" class="drawer" hidden>
-    <div class="strip"><b><i id="choirLight"></i>HARMONY &amp; VOICES · WHOLE SONG</b><span id="vocalData"></span><button class="closeDrawer" data-close="group">Done</button></div>
+    <div class="strip"><b><i id="choirLight"></i>WHOLE SONG // HARMONY &amp; SYLLABLES</b><span id="vocalData"></span><button class="closeDrawer" data-close="group">Done</button></div>
     <section id="voices"></section>
-    <div class="jam"><div><strong id="feel"></strong><span id="scope">Tap any raccoon’s ⚙︎ for per-singer voice, level &amp; stereo pan.</span></div><button id="demo">Lead only</button></div>
+    <div class="jam">
+      <div><strong id="feel"></strong><span id="scope">Click any raccoon’s name tab above to edit its individual personality, voice, lock, level &amp; pan.</span></div>
+      <div class="tools compact"><button id="all">Wake all 6</button><button id="demo">Lead only</button></div>
+    </div>
   </div>
 
   <div id="music" class="drawer" hidden>
-    <div class="strip"><b>KEY, SCALE &amp; BACKING · WHOLE SONG</b><span id="hint"></span><button class="closeDrawer" data-close="music">Done</button></div>
+    <div class="strip"><b>WHOLE SONG // KEY, SCALE &amp; BACKING</b><span id="hint"></span><button class="closeDrawer" data-close="music">Done</button></div>
     <section id="settings">
       <label>Backing sound<select id="timbre"><option>Warm pad</option><option>Soft sine</option><option>Pluck</option></select></label>
     </section>
     <div class="strip">
       <label><input type="checkbox" id="backing"> <i id="backLight"></i> Chord backing</label>
       <label class="level">Level <input id="bed" type="range" min="0" max="100" aria-label="Backing level"><output id="bedValue"></output></label>
-      <button id="changes">🎲 Roll chords</button>
+      <button id="changes" data-tip="Roll new chords for the current section">🎲 Roll chords</button>
       <label><input type="checkbox" id="lockChords"> Lock chords</label>
+      <button id="copy" data-tip="Copy this section to the next section">Copy A → B</button>
     </div>
-    <p class="small">Click any bar’s chord header directly above the piano roll to change chords or add 7th / sus / add9 color.</p>
+    <p class="small">Click any bar’s chord header directly above the piano roll to edit chords or add true 7th / sus2 / sus4 / add9 intervals.</p>
   </div>
 
   <div id="tempo" class="drawer" hidden>
-    <div class="strip"><strong>TEMPO &amp; GROOVE · WHOLE SONG</strong><span id="songData"></span><button class="closeDrawer" data-close="tempo">Done</button></div>
+    <div class="strip"><strong>WHOLE SONG // TEMPO &amp; GROOVE</strong><span id="songData"></span><button class="closeDrawer" data-close="tempo">Done</button></div>
     <section id="rhythm"></section>
     <div class="tools"><button id="tap">Tap tempo</button><span id="pulse" aria-live="polite">4/4 · Tap to set BPM</span></div>
   </div>
 </div>
 
+<!-- Contextual OLED Info Strip -->
 <div class="statusStrip">
-  <span id="status">Press Play — tap raccoons to wake/sleep, click grid to draw.</span>
-  <span id="noteInspector">HOVER GRID FOR NOTE ROLE &amp; INTERVAL</span>
+  <span id="status">Press Play — tap a raccoon on stage to wake/sleep, or click its name tab for controls.</span>
+  <div class="rollTools">
+    <span id="noteInspector"></span>
+    <label class="miniChk" data-tip="Snap new notes to the active scale"><input type="checkbox" id="snap"> Snap</label>
+    <label class="miniChk" data-tip="Enable touch drag drawing on phones"><input type="checkbox" id="paintMode"> Touch</label>
+    <button id="expandRoll" class="miniBtn" aria-pressed="false" data-tip="Expand piano roll height for precision editing (or Ctrl+Scroll to zoom)">⤢ Expand</button>
+  </div>
 </div>
 
 <div id="scroll"><div id="rollSurface">
   <div id="bars" aria-label="Bar chords and selection">
     <span class="meter">4/4</span>
-    <div class="barCell"><button class="barChord" data-bar="0">1 · C</button><button class="barAct" data-bar="0" title="Bar 1 actions">⋮</button></div>
-    <div class="barCell"><button class="barChord" data-bar="1">2 · Am7</button><button class="barAct" data-bar="1" title="Bar 2 actions">⋮</button></div>
-    <div class="barCell"><button class="barChord" data-bar="2">3 · F</button><button class="barAct" data-bar="2" title="Bar 3 actions">⋮</button></div>
-    <div class="barCell"><button class="barChord" data-bar="3">4 · G7</button><button class="barAct" data-bar="3" title="Bar 4 actions">⋮</button></div>
+    <div class="barCell"><button class="barChord" data-bar="0">1 · C</button><button class="barAct" data-bar="0" data-tip="Select Bar 1 (Copy, Repeat to End, Delete)">⋮</button></div>
+    <div class="barCell"><button class="barChord" data-bar="1">2 · Am7</button><button class="barAct" data-bar="1" data-tip="Select Bar 2 (Copy, Repeat to End, Delete)">⋮</button></div>
+    <div class="barCell"><button class="barChord" data-bar="2">3 · F</button><button class="barAct" data-bar="2" data-tip="Select Bar 3 (Copy, Repeat to End, Delete)">⋮</button></div>
+    <div class="barCell"><button class="barChord" data-bar="3">4 · G7</button><button class="barAct" data-bar="3" data-tip="Select Bar 4 (Copy, Repeat to End, Delete)">⋮</button></div>
   </div>
-  <canvas id="grid" title="Click & drag to draw a held note. Drag middle to move, right edge to resize, double-click to delete. Right-drag to box-select." width="960" height="350" tabindex="0" aria-label="Piano roll. Arrow keys move, space adds a note, delete removes."></canvas>
+  <canvas id="grid" width="960" height="350" tabindex="0" aria-label="Piano roll. Click and drag to draw held notes. Ctrl+Wheel zooms vertically."></canvas>
 </div></div>
 
 <div id="chordPop" popover="auto" aria-label="Bar chord picker">
   <strong id="chordPopTitle">BAR 1 CHORD</strong>
   <div id="chordDegrees" class="chordGrid"></div>
   <div id="chordQuals" class="qualGrid"></div>
+  <p id="chordBorrowedNote" class="small" hidden></p>
 </div>
 
 <div id="rollMenu" popover="auto" aria-label="Edit notes">
@@ -208,11 +252,11 @@
 
 <div class="strip capture">
   <div class="capBtns">
-    <button id="videoClip">Record 9:16 clip</button>
-    <button id="video">Record full song</button>
-    <button id="saveQuick">Save / Export</button>
+    <button id="videoClip" data-tip="Record a quick 9:16 vertical video of this section (includes active O-FX)">Record 9:16 clip</button>
+    <button id="video" data-tip="Record a 9:16 vertical video of the full song (includes active O-FX)">Record full song</button>
+    <button id="saveQuick" data-tip="Save JSON, Export MIDI, Full WAV, or Individual WAV Stems">Save / Export</button>
   </div>
-  <span>9:16 vertical video · Live audio · MIDI &amp; WAV export</span>
+  <span>9:16 video · Live O-FX parity · MIDI &amp; WAV Stems</span>
 </div>
 
 <dialog id="song" aria-labelledby="songTitleDlg">
@@ -240,21 +284,20 @@
 
 <dialog id="helpBox" aria-labelledby="quickTitle">
   <div class="strip"><strong id="quickTitle">HOW TO PLAY</strong><button id="closeHelp">Done</button></div>
-  <p><b>Instant jam:</b> Press <b>Play</b> or <b>✦ Surprise</b>. Tap any raccoon on stage to sleep/wake it. Click a raccoon’s name below the stage to edit its notes on the piano roll.</p>
-  <p><b>Piano roll:</b> Click and drag right on empty space to draw a held note. Drag a note’s middle to move it, its right edge to resize, or double-click to delete. Click any bar’s chord header (e.g. <b>1 · C</b>) to pick diatonic chords and 7th / sus / add9 extensions.</p>
-  <p><b>Live keyboard:</b> Focus the grid and play notes with <b>Z–M</b> / <b>Q–U</b>. In <b>Stage View</b>, use keys <b>1–6</b> to toggle raccoons on the beat and hold the <b>O-FX</b> pads.</p>
-  <p><b>Share &amp; export:</b> Hit <b>Share link</b> to copy a playable URL for friends, or record a native <b>9:16 vertical video</b>, WAV, or multi-track MIDI.</p>
+  <p><b>Raccoons &amp; Tab Folders:</b> Tap a raccoon on stage to sleep/wake it. Click its name tab below the stage to open its <b>Individual Singer folder</b> (Lock, Vocal Personality, Syllables, Volume, Pan, Roll/Vary/Clear). Click the tab again to close.</p>
+  <p><b>Audition:</b> Rolling or varying a line opens the live <b>OLD · NEW · KEEP</b> bar so you can compare ideas while the choir keeps playing.</p>
+  <p><b>Piano Roll:</b> Click &amp; drag right to draw a held note. Drag middle to move, right edge to resize, double-click to delete. Hold <b>Ctrl + Scroll</b> or click <b>⤢ Expand</b> to zoom in. Click bar chord headers to pick true 7th / sus2 / sus4 / add9 chords.</p>
+  <p><b>Live Play &amp; O-FX:</b> Use <b>Z–M / Q–U</b> to play notes live. In <b>Stage View</b>, press <b>1–6</b> to toggle raccoons and tap/hold the <b>O-FX</b> pads — whatever you hear is included in your WAV &amp; 9:16 video export.</p>
 </dialog>
 
 <dialog id="fileBox" aria-labelledby="fileTitle">
   <div class="strip"><strong id="fileTitle">SAVE / EXPORT</strong><button id="closeFiles">Done</button></div>
-  <p>Song files keep all three sections, custom harmonies, voices, and mix settings.</p>
+  <p>Song files keep all three sections, personalities, locks, voices, and mix settings.</p>
   <div class="tools"><button id="save">Save JSON</button><button id="open">Load JSON</button><input hidden type="file" id="file" accept=".json"></div>
   <p id="storage"></p>
-  <button id="recover" hidden>Restore before Surprise</button>
   <p id="exportOrder"></p>
-  <div class="tools"><button id="midi">Export MIDI</button><button id="wav">Export WAV</button></div>
-  <p class="small">MIDI exports separate named tracks. WAV renders with the active Space reverb.</p>
+  <div class="tools"><button id="midi">Export MIDI</button><button id="wav">Export WAV</button><button id="stems">WAV Stems</button></div>
+  <p class="small">MIDI exports separate named tracks. WAV &amp; Stems include active Space reverb and O-FX.</p>
   <button id="recordHere">Record 9:16 vertical video</button>
   <p id="fileStatus" role="status"></p>
 </dialog>
@@ -267,6 +310,6 @@
   <div class="strip"><a id="clip" hidden>Save video</a><button id="finish">Cancel</button></div>
 </dialog>
 </main>
-<script type="module" src="choir.js?v=200"></script>
+<script type="module" src="choir.js?v=210"></script>
 </body>
 </html>
