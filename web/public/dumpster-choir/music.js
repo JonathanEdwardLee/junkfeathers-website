@@ -375,6 +375,12 @@ export function timings(s){
  const beat=60/s.bpm
  return seq(33).map(i=>beat*(Math.floor(i/2)+(i%2)*[.5,.59,2/3][s.groove]))
 }
+export const diphthongs={
+ Wah:['Oo','Ah',0.115],
+ Wee:['Oo','Ee',0.105],
+ Ya:['Ee','Ah',0.085],
+ Zoo:['Ee','Oo',0.095]
+}
 export function diction(s,v,index){
  const choice=s.voices?.[v]||'Follow choir'
  const style=choice==='Follow choir'?s.pattern:choice
@@ -389,7 +395,10 @@ export function events(s,p){
    if(lines[v][i]<=0)continue
    let j=i+1
    while(lines[v][j]===-1)j++
-   out.push({v,i,j,n:lines[v][i]})
+   const previous=out.at(-1)
+   const linked=previous?.v===v&&previous.j===i
+   out.push({v,i,j,n:lines[v][i],interval:linked?lines[v][i]-previous.n:0,
+     phraseStart:!linked,phraseEnd:!lines[v][j],persona:s.personalities?.[v]||'Classic'})
  }
  if(s.backing)p.chords.forEach((_,b)=>chordForBar(s,p,b).pc.forEach(pc=>{
    out.push({v:6,n:48+pc,i:b*8,j:b*8+8})

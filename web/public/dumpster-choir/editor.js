@@ -1,6 +1,6 @@
-import {apply,clip,group,shift,spans,valid} from './roll.js?v=220'
-import {score,events,chordForBar,noteRole,notes,rows,inScale,seq,nearest,cast,roles as names} from './music.js?v=220'
-import {colors} from './stage.js?v=220'
+import {apply,clip,group,shift,spans,valid} from './roll.js?v=230'
+import {score,events,chordForBar,noteRole,notes,rows,inScale,seq,nearest,cast,roles as names} from './music.js?v=230'
+import {colors} from './stage.js?v=230'
 export function mountEditor(state,{$,grid,clamp,current,levels,all,voices,edit,updateEditor,indicators,begin,msg,titleFor,letter,previewPitch,toggleSleep,travel}){
 const pen=grid.getContext('2d'),popup=$('rollMenu')
 const barActBtns=Array.from(document.querySelectorAll('.barAct'))

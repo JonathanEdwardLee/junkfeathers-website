@@ -1,14 +1,14 @@
-import {mountImport} from './midi-import.js?v=220'
-import {playbackSong,playbackNote} from './transport.js?v=220'
-import {mountEditor} from './editor.js?v=220'
-import {STORE_KEY,options,defaultPan,flags,buildFromStarter,decode,loadSavedSong,getLibrary,setLibrary,getSnapshots,pushRecoverySnapshot,persist,encodeShare,decodeShare} from './storage.js?v=220'
+import {mountImport} from './midi-import.js?v=230'
+import {playbackSong,playbackNote} from './transport.js?v=230'
+import {mountEditor} from './editor.js?v=230'
+import {STORE_KEY,options,defaultPan,flags,buildFromStarter,decode,loadSavedSong,getLibrary,setLibrary,getSnapshots,pushRecoverySnapshot,persist,encodeShare,decodeShare} from './storage.js?v=230'
 import {
   score,reroll,roles as names,cast,personalities,spaces,voicings,qualities,patterns,diction,
   voiceChoices,notes,scales,styles,vowels,seq,nearest,inScale,chord,chordForBar,
   noteRole,transposeSong,rows,generate,surprise,starters,guess,timings,events
-} from './music.js?v=220'
-import {channel,bus,sing,auditionNote,fadeDisconnect,download,wav,wavStems,midi} from './sound.js?v=220'
-import {stage,colors} from './stage.js?v=220'
+} from './music.js?v=230'
+import {channel,bus,sing,auditionNote,fadeDisconnect,download,wav,wavStems,midi} from './sound.js?v=230'
+import {stage,colors} from './stage.js?v=230'
 
 const $=id=>document.getElementById(id)
 // Initialize song state safely — NEVER overwrite localStorage from a shared or broken URL!
@@ -297,8 +297,9 @@ const strips=names.map((role,i)=>{
   m.setAttribute('aria-label','Mute '+cast[i])
   soloButton.setAttribute('aria-label','Solo '+cast[i])
   const g=button('guide',`${role} (${cast[i]})`,()=>{
-    guide=i;solo=-1;muted.clear();$('fade').checked=true;mixChanged(true)
+    guide=i;mixChanged(true)
   })
+  g.style.setProperty('--part',colors[i])
   return {b,m,g,primaryEl,subEl,readout,lockTag,soloButton}
 })
 
@@ -332,14 +333,14 @@ function singers(){
     b.classList.toggle('asleep',!s.enabled[i])
     m.setAttribute('aria-pressed',off)
     soloButton.setAttribute('aria-pressed',solo===i)
-    g.setAttribute('aria-pressed',$('fade').checked&&guide===i)
+    g.setAttribute('aria-pressed',guide===i)
   })
   syncFolder()
 }
 
 function mixChanged(restartGuide=false){
   if(playing){
-    if(restartGuide||live.song.bpm!==liveSong(pass).bpm)syncEffects(restartGuide)
+    if(restartGuide||live.song.bpm!==liveSong().bpm)syncEffects(restartGuide)
     for(const loop of [live,next]){
       if(!loop)continue
       const mix=levels(loop.round)
@@ -548,9 +549,19 @@ function syncRollButtons(){
 }
 
 function practice(){
-  if(!$('fade').checked)$('tempoRamp').checked=false
   indicators()
-  $('practice').textContent=$('fade').checked?`${names[guide]} (${cast[guide]}) · pass ${Math.min(8,pass+1)}/8 · ${liveSong(pass).bpm} BPM · guide ${Math.round(Math.max(0,1-pass/7)*100)}% · ${pass>=7?'Your turn!':'Sing along.'}`:'Pick a singer and start the loop. Their guide fades over eight passes.'
+  $('startPractice').textContent=playing?'Stop':'Play'
+  if(!$('rehearse').open)return
+  const fade=$('fade').checked
+  $('practiceTempo').textContent=liveSong().bpm+' BPM'
+  $('practiceName').textContent=names[guide]+' · '+cast[guide]
+  $('practiceScreen').style.setProperty('--part',colors[guide])
+  $('practice').textContent=!s.enabled[guide]?'Wake a singer in the choir first.':!s.level[guide]?'This singer’s level is zero.':!volume()?'Master volume is zero.':
+    !score(s,current())[guide].some(n=>n>0)?'No notes here. Try another section.':
+    !fade?'Full guide · Repeat at your own pace':pass>=7?'Your turn · Guide silent':
+    'Pass '+(pass+1)+' / 8 · Guide '+Math.round((1-pass/7)*100)+'%'
+  $('startPractice').disabled=!playing&&!s.enabled[guide]
+  practiceParts.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===part)))
 }
 
 // Audition workflow: OLD · NEW · ROLL AGAIN · KEEP · CANCEL (live A/B while playing!)
@@ -748,7 +759,7 @@ const volume=()=>Number($('volume').value)/100
 $('volume').oninput=()=>{if(master)master.gain.setTargetAtTime(volume(),ctx.currentTime,.015)}
 
 function schedule(sectionIndex,atTime,round,position=0,offset=0){
-  const song=liveSong(round)
+  const song=liveSong()
   const list=events({...song,count:6,backing:true},s.parts[sectionIndex]).map(e=>playbackNote(e,fxState))
   const mix=levels(round)
   const channels=mix.map((level,i)=>{
@@ -776,34 +787,28 @@ function retune(v){
       const voice=diction(s,v,index++)
       if(loop.at+e.t<=ctx.currentTime+.025)continue
       e.output?.disconnect()
-      Object.assign(e,voice)
-      e.output=sing(ctx,loop.channels[v].input,e,loop.at,loop.song,1)
+      Object.assign(e,voice,{persona:s.personalities[v]})
+      e.output=sing(ctx,loop.channels[v].input,e,loop.at,s,1)
     }
   }
 }
 
 let next,live
-const liveSong=round=>playbackSong(s,fxState,round,$('fade').checked&&$('tempoRamp').checked)
+const liveSong=()=>playbackSong(s,fxState)
 function syncEffects(restartGuide=false){
   const round=restartGuide?0:pass
-  const song=liveSong(round)
+  const song=liveSong()
   if(playing&&live&&(live.slow!==fxState.slow||live.song.bpm!==song.bpm||restartGuide)){
     const phase=clamp((ctx.currentTime-live.at)/live.clock[32],0,.9999)
     begin(false,phase,round)
   }else master?.setFx?.(fxState,song.bpm)
-}
-$('tempoRamp').onchange=()=>{
-  if($('tempoRamp').checked&&!$('fade').checked){
-    $('fade').checked=true
-    $('fade').onchange()
-  }else{syncEffects(true);practice()}
 }
 function begin(fromStart=false,phase=0,round=0){
   clearInterval(timer)
   if(loopBus)fadeDisconnect(loopBus,ctx)
   loopBus=ctx.createGain();loopBus.connect(master)
   master.setSpace?.(s.space||'Alley')
-  const song=liveSong(round)
+  const song=liveSong()
   master.setFx?.(fxState,song.bpm)
   const offset=phase*timings(song)[32]
   const position=fromStart?0:live&&orderNow()[live.position]==='ABC'[part]?live.position:orderNow().indexOf('ABC'[part])
@@ -875,7 +880,13 @@ function frame(time){
     const label=!s.enabled[v]?'Zzz':muted.has(v)?'MUTE':solo>=0&&solo!==v?'·':!mix[v]?($('fade').checked&&guide===v?'YOU':'0'):n?notes[n%12]+(Math.floor(n/12)-1):'·'
     if(readout.textContent!==label)readout.textContent=label
   })
+  if($('rehearse').open){
+    const note=active[guide]?.n
+    const pitch=note?notes[note%12]+(Math.floor(note/12)-1):'—'
+    if($('practicePitch').textContent!==pitch)$('practicePitch').textContent=pitch
+  }
   paintStage(active,s.enabled,mix,time/1000,t,s.vowel,playing?t*live.song.bpm/60:null,reduced.matches,all()?-1:target,solo,hasClash)
+  if($('rehearse').open)practicePen.drawImage($('stage'),0,0,480,114)
 }
 
 // My Songs & Automatic Recovery Snapshots dialog
@@ -1050,7 +1061,34 @@ $('doneNav').onclick=()=>$('nav').close()
 $('saveQuick').onclick=()=>$('files').onclick()
 $('prefs').onclick=()=>$('options').showModal()
 $('doneOptions').onclick=()=>$('options').close()
-$('practiceBtn').onclick=()=>$('rehearse').showModal()
+// Rehearsal is temporary. Keep its section, guide fade and mix out of song storage.
+const practicePen=$('practiceStage').getContext('2d')
+const practiceParts=seq(3).map(i=>button('practiceParts','ABC'[i],()=>{
+  part=i;pass=0;section()
+  if(playing)begin(true)
+  practice()
+},false))
+let beforePractice
+$('practiceBtn').onclick=()=>{
+  beforePractice={part,hold,solo,muted,playing,guide,fx:{...fxState}}
+  stop()
+  solo=-1;muted=new Set();hold=true
+  guide=s.enabled[target]?target:Math.max(0,s.enabled.indexOf(true))
+  $('fade').checked=true
+  Object.assign(fxState,{slow:false,echo:false,stutter:false,lofi:false})
+  syncEffects()
+  $('rehearse').showModal()
+  mixChanged()
+}
+$('rehearse').onclose=()=>{
+  stop()
+  const prev=beforePractice
+  part=prev.part;hold=prev.hold;solo=prev.solo;muted=prev.muted;guide=prev.guide
+  $('fade').checked=false
+  Object.assign(fxState,prev.fx)
+  syncEffects();section();mixChanged()
+  if(prev.playing){playing=true;begin()}
+}
 $('donePractice').onclick=()=>$('rehearse').close()
 $('startPractice').onclick=()=>{if(playing)stop();else play()}
 for(const id of ['mySongsBtn','help','files','practiceBtn','prefs']){
@@ -1101,7 +1139,7 @@ async function startVideo(orderStr){
   $('video').disabled=$('videoClip').disabled=true
   try{
     await ensureAudio()
-    const {record}=await import('./video.js?v=220')
+    const {record}=await import('./video.js?v=230')
     record(ctx,s,orderStr,mix,volume(),fxState)
   }catch{msg('Video unavailable. Try WAV or another browser.')}
   finally{$('video').disabled=$('videoClip').disabled=false}

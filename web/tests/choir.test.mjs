@@ -1,7 +1,8 @@
 // node --test web/tests/choir.test.mjs
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {starters,chord} from '../public/dumpster-choir/music.js'
+import {gesture,articulation} from '../public/dumpster-choir/stage.js'
+import {starters,chord,events} from '../public/dumpster-choir/music.js'
 import {buildFromStarter,encodeShare,decodeShare} from '../public/dumpster-choir/storage.js'
 import {parseMidi,phrase} from '../public/dumpster-choir/midi-import.js'
 import {playbackSong,playbackNote} from '../public/dumpster-choir/transport.js'
@@ -37,7 +38,20 @@ test('practice and tape leave written tempo and pitch intact',()=>{
   const s={bpm:100},fx={slow:true}
   assert.equal(playbackSong(s,fx).bpm,88)
   assert.equal(playbackNote({n:62},fx).n,60)
-  assert.equal(playbackSong(s,null,0,true).bpm,80)
-  assert.equal(playbackSong(s,null,7,true).bpm,100)
+  assert.equal(playbackSong(s,null).bpm,100)
+  const song=buildFromStarter(starters[0])
+  song.bed=200
+  assert.equal(decodeShare(encodeShare(song)).bed,200)
   assert.equal(s.bpm,100)
+})
+
+test('singer gestures follow phrase boundaries and local pitch jumps',()=>{
+ const s=buildFromStarter(starters[0])
+ s.parts[0].lead=[60,-1,72,0,64,...Array(27).fill(0)]
+ const [a,b,c]=events(s,s.parts[0]).filter(e=>e.v===0)
+ assert.equal(a.phraseStart,true)
+ assert.equal(a.phraseEnd,false)
+ assert.equal(gesture(b,b.t).leap,1)
+ assert.equal(c.interval,0)
+ assert.equal(articulation(c,c.t+c.len),0)
 })

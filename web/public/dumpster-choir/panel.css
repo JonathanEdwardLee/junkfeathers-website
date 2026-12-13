@@ -1206,3 +1206,15 @@ dialog p { margin: 10px 0; color: var(--dc-strong); }
 #trackMap select {width:100%;min-width:0}
 #importBar {width:8ch}
 #importSettings>label {display:block;margin-block:8px}
+
+#rehearse { width:min(620px,96vw); padding:14px; }
+#rehearse::backdrop { background:#030303f7; }
+#practiceStage { margin:12px 0; image-rendering:pixelated; }
+#practiceParts { display:flex; gap:4px; }
+#rehearse button { min-width:42px; min-height:40px; }
+#guide button { border-bottom:3px solid var(--part); }
+#practiceScreen { display:flex; align-items:center; gap:14px; border:1px solid #555; margin:12px 0; padding:12px; }
+#practiceScreen p { margin:4px 0 0; font-size:12px; }
+#practicePitch { color:var(--part); font: bold 32px monospace; min-width:3ch; text-align:center; }
+#startPractice { min-width:106px !important; }
+@media(max-width:480px){ #guide { grid-template-columns:repeat(2,1fr); } #rehearse { padding:9px; } }
