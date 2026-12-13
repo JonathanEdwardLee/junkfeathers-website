@@ -1,5 +1,5 @@
 /* ============================================================================
-   DC-01 — DUMPSTER CHOIR // JUNKFEATHERS TECH
+   DC-01 — DUMPSTER CHOIR V2.1 BETA // JUNKFEATHERS TECH
    Orpheus Deck / GDM Monochrome OLED Hardware System
    ============================================================================ */
 
@@ -29,18 +29,18 @@ body {
 
 main {
   width: min(calc(100% - 12px), 1080px);
-  margin: 4px auto 6px;
+  margin: 4px auto 8px;
   border: 2px solid var(--dc-fg);
   box-shadow: 5px 5px 0 #181818;
   padding: 5px 8px;
   background: var(--dc-bg);
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
 }
 
 main.perform {
-  width: min(calc(100% - 12px), 1440px);
+  width: min(calc(100% - 12px), 1320px);
 }
 
 /* Header */
@@ -49,7 +49,7 @@ header {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding-bottom: 5px;
+  padding-bottom: 4px;
   border-bottom: 1px solid var(--dc-line);
   flex-wrap: wrap;
 }
@@ -76,7 +76,7 @@ header {
 }
 
 h1 {
-  font: 700 clamp(17px, 2.5vw, 24px)/1 inherit;
+  font: 700 clamp(17px, 2.5vw, 23px)/1 inherit;
   margin: 0;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -111,24 +111,42 @@ h1 {
   padding: 0 9px;
 }
 
-/* Shared link welcome banner */
+/* Shared link welcome / warning banner */
 .sharedBanner {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   padding: 6px 8px;
-  border: 1px solid var(--dc-fg);
-  background: #111;
+  border: 2px solid var(--dc-fg);
+  background: #121212;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  font-size: 12px;
+  letter-spacing: 0.05em;
+  font-size: 11px;
   flex-wrap: wrap;
+}
+
+.sharedBanner.warn {
+  border-color: #ffb754;
+  color: #ffb754;
 }
 
 .sharedBanner > div {
   display: flex;
-  gap: 6px;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+/* Mobile 3-mode navigation (hidden on desktop) */
+.mobileModes {
+  display: none;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+}
+
+.mobileModes button {
+  min-height: 34px;
+  font-size: 12px;
 }
 
 /* Base Controls */
@@ -260,35 +278,32 @@ canvas {
   background: #10111c;
 }
 
-.perform #stage {
-  max-height: none;
-}
-
-/* Unified 6-Raccoon Strip */
+/* 6-Raccoon Strip with Attached Tab Folder Metaphor */
 #singers {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 3px;
-  padding: 4px;
+  padding: 4px 4px 0;
   background: var(--dc-bg);
   border-top: 1px solid var(--dc-line);
 }
 
 #singers > div {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 2px;
+  padding-bottom: 4px;
 }
 
 #singers button {
   padding: 2px;
-  min-height: 24px;
+  min-height: 22px;
   font-size: 11px;
 }
 
 #singers button.singerTab {
-  grid-column: span 3;
-  min-height: 34px;
+  grid-column: span 2;
+  min-height: 36px;
   padding: 3px 5px;
   display: flex;
   flex-direction: column;
@@ -299,13 +314,22 @@ canvas {
   color: var(--dc-fg);
   border: 1px solid var(--dc-dim);
   border-bottom: 3px solid var(--part);
+  position: relative;
 }
 
 #singers button.singerTab.editing {
+  border-color: var(--dc-fg);
+  box-shadow: inset 0 2px 0 var(--part);
+}
+
+/* When this singer's Tab Folder is OPEN, its tab turns bright white and connects into the folder! */
+#singers button.singerTab.folderOpen {
   background: var(--dc-fg);
   color: var(--dc-bg);
   border-color: var(--dc-fg);
-  border-bottom: 3px solid var(--part);
+  border-top: 3px solid var(--part);
+  border-bottom: 0;
+  z-index: 2;
 }
 
 #singers button.singerTab.asleep {
@@ -313,7 +337,7 @@ canvas {
   border-bottom-color: var(--dc-dim);
 }
 
-#singers .sName {
+#singers .sPrimary {
   font-size: 11px;
   font-weight: 700;
   line-height: 1.05;
@@ -323,19 +347,127 @@ canvas {
   max-width: 100%;
 }
 
-#singers .sMeta {
+#singers .sSub {
   font-size: 9px;
   opacity: 0.8;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
 }
 
-#singers button.gearBtn {
-  font: 14px/1 "Segoe UI Symbol", sans-serif;
+#singers .lockTag {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  font-size: 9px;
 }
 
-#singers .custom {
-  color: var(--part);
-  border-color: var(--part);
+/* Individual Singer Tab Folder (clearly separated from Whole-Song controls!) */
+.singerFolder {
+  border-top: 3px solid var(--part, #ffffff);
+  border-left: 2px solid var(--dc-fg);
+  border-right: 2px solid var(--dc-fg);
+  border-bottom: 2px solid var(--dc-fg);
+  background: #0b0b0b;
+  padding: 8px 10px;
+  margin: 0 3px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.folderHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--dc-line);
+}
+
+.folderTitleWrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.folderScope {
+  background: var(--part, #fff);
+  color: #000;
+  font-weight: 700;
+  font-size: 10px;
+  padding: 2px 6px;
+  letter-spacing: 0.08em;
+}
+
+#folderTitle {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
+
+.folderQuick {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.lockPill {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--dc-dim);
+  padding: 4px 7px;
+  min-height: 30px;
+  background: var(--dc-bg);
+  cursor: pointer;
+}
+
+.lockPill:has(input:checked) {
+  border-color: var(--part, #fff);
+  color: var(--part, #fff);
+}
+
+.folderGrid {
+  display: grid;
+  grid-template-columns: 1.15fr 1.1fr 1fr 1fr;
+  gap: 8px;
+  align-items: end;
+}
+
+.sliderBox {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sliderBox output {
+  float: right;
+  color: var(--dc-fg);
+  font-weight: 700;
+}
+
+.sliderBox input {
+  width: 100%;
+}
+
+.folderActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-top: 6px;
+  border-top: 1px solid var(--dc-line);
+}
+
+.folderActions button {
+  min-height: 28px;
+  font-size: 11px;
+}
+
+#folderExplain {
+  margin-left: auto;
+  color: var(--dc-mid);
 }
 
 /* O-FX Live Performance Deck (Stage View) */
@@ -345,23 +477,37 @@ canvas {
   padding: 6px 8px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
+}
+
+.ofxTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .ofxLabel {
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.1em;
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 6px;
 }
 
 .ofxLabel small {
   color: var(--dc-mid);
   font-weight: 400;
+  margin-left: 6px;
 }
+
+.fxAmt {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fxAmt input { width: 84px; }
+.fxAmt output { min-width: 4ch; color: var(--dc-fg); font-weight: 700; }
 
 .ofxPads {
   display: grid;
@@ -370,13 +516,14 @@ canvas {
 }
 
 .ofxPad {
-  min-height: 40px;
+  min-height: 42px;
   border: 1px solid var(--dc-strong);
   font-size: 12px;
   letter-spacing: 0.08em;
+  touch-action: manipulation;
 }
 
-/* Unified Transport */
+/* Primary Transport Bar (clear visual hierarchy) */
 .transport {
   display: flex;
   align-items: center;
@@ -390,9 +537,14 @@ canvas {
   min-height: 32px;
 }
 
-#play {
-  min-width: 84px;
+.primaryBtn {
+  min-height: 36px !important;
+  font-size: 13px !important;
+  padding: 5px 12px !important;
 }
+
+#play { min-width: 92px; }
+#surprise { min-width: 114px; }
 
 #roll {
   display: inline-flex;
@@ -403,10 +555,6 @@ canvas {
 #roll svg {
   flex: none;
   transform: rotate(-10deg);
-}
-
-#surprise {
-  min-width: 108px;
 }
 
 .secCluster, .histCluster {
@@ -421,7 +569,7 @@ canvas {
 }
 
 #sections button {
-  min-width: 30px;
+  min-width: 28px;
   padding: 4px 6px;
 }
 
@@ -432,14 +580,43 @@ canvas {
   gap: 6px;
 }
 
-.volLabel input {
-  width: 86px;
+.volLabel input { width: 82px; }
+
+/* Audition Bar (OLD · NEW · ROLL AGAIN · KEEP · CANCEL) */
+.auditionBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  background: #141414;
+  border: 2px solid #ffb754;
+  flex-wrap: wrap;
 }
 
-/* Structured Orpheus Telemetry Bar */
+#auditionLabel {
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: #ffb754;
+}
+
+.auditionBtns {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.auditionBtns button {
+  min-height: 26px;
+  font-size: 11px;
+  padding: 3px 8px;
+}
+
+/* Whole-Song Controls Strip */
 .telemetry {
   display: grid;
-  grid-template-columns: 1.45fr 1fr 1fr 0.85fr 0.9fr 1.1fr;
+  grid-template-columns: 1.25fr 1fr 1fr 0.85fr 0.85fr 1.1fr;
   gap: 4px;
 }
 
@@ -462,18 +639,6 @@ canvas {
   color: var(--dc-mid);
   letter-spacing: 0.12em;
   text-transform: uppercase;
-}
-
-#slotEdit {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  grid-template-rows: auto auto;
-  column-gap: 3px;
-  align-items: center;
-}
-
-#slotEdit .slotK {
-  grid-column: 1 / -1;
 }
 
 #quicktarget select {
@@ -507,7 +672,7 @@ canvas {
   border-color: var(--dc-fg);
 }
 
-/* Collapsible Drawers */
+/* Collapsible Whole-Song Drawers */
 .drawer {
   border: 1px solid var(--dc-fg);
   background: var(--dc-surface);
@@ -544,20 +709,7 @@ canvas {
   padding: 3px 7px;
 }
 
-.checks {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-#editing {
-  border-left: 5px solid var(--ink, #fff);
-  padding-left: 7px;
-  text-transform: uppercase;
-}
-
-#explain, #hint, .small {
+#hint, .small {
   font-size: 11px;
   color: var(--dc-strong);
   line-height: 1.4;
@@ -583,21 +735,12 @@ canvas {
   padding: 6px 8px;
   background: var(--dc-panel);
   border: 1px solid var(--dc-line);
+  flex-wrap: wrap;
 }
 
-#feel, #scope {
-  display: block;
-  font-size: 11px;
-}
-
+#feel, #scope { display: block; font-size: 11px; }
 #scope { color: var(--dc-mid); }
-
-.level {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
+.level { display: flex; align-items: center; gap: 6px; }
 #bedValue { min-width: 4ch; }
 
 /* LED Status Indicators */
@@ -615,7 +758,7 @@ i.lit {
   box-shadow: 0 0 5px #fff8;
 }
 
-/* Status + Note Inspector Strip */
+/* Contextual OLED Status + Roll Tools Strip */
 .statusStrip {
   display: flex;
   align-items: center;
@@ -633,16 +776,38 @@ i.lit {
   color: var(--dc-fg);
 }
 
+.rollTools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 #noteInspector {
-  color: var(--dc-strong);
+  color: #ffb754;
   letter-spacing: 0.05em;
   text-transform: uppercase;
+  font-weight: 700;
+}
+
+.miniChk {
+  font-size: 10px;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.miniBtn {
+  min-height: 22px;
+  font-size: 10px;
+  padding: 2px 6px;
 }
 
 /* Piano Roll + Inline Bar Chord Headers */
 #scroll {
   overflow-x: auto;
-  overflow-y: hidden;
+  overflow-y: auto;
+  max-height: 460px;
   border: 1px solid var(--dc-dim);
   background: var(--dc-bg);
 }
@@ -653,10 +818,13 @@ i.lit {
 
 #bars {
   display: grid;
-  grid-template-columns: 36px repeat(4, 1fr);
+  grid-template-columns: 40px repeat(4, 1fr);
   align-items: stretch;
   background: #0d0d0d;
   border-bottom: 1px solid var(--dc-dim);
+  position: sticky;
+  top: 0;
+  z-index: 3;
 }
 
 #bars .meter {
@@ -696,6 +864,11 @@ i.lit {
   font-weight: 400;
 }
 
+.barCell .barChord .borrowedDot {
+  color: #ffb754;
+  margin-left: 4px;
+}
+
 .barCell .barAct {
   border-left: 1px solid var(--dc-line);
   color: var(--dc-strong);
@@ -713,11 +886,15 @@ i.lit {
 
 #grid {
   min-width: 640px;
-  height: clamp(185px, calc(100svh - 490px), 260px);
+  height: clamp(190px, calc(100svh - 495px), 265px);
   touch-action: pan-x pan-y pinch-zoom;
   cursor: crosshair;
   user-select: none;
   -webkit-touch-callout: none;
+}
+
+main.rollExpanded #grid {
+  height: 430px;
 }
 
 #grid.paint { touch-action: none; }
@@ -726,7 +903,8 @@ i.lit {
 .perform #desk,
 .perform .telemetry,
 .perform .histCluster,
-.perform #bars {
+.perform #bars,
+.perform .rollTools {
   display: none;
 }
 
@@ -736,16 +914,16 @@ i.lit {
 }
 
 .perform #grid {
-  height: clamp(130px, 24svh, 240px);
+  height: clamp(130px, 24svh, 230px);
   cursor: default;
 }
 
-/* Popovers (Chord Picker & Roll Context Menu) */
+/* Popovers */
 #chordPop, #rollMenu {
   position: fixed;
   inset: auto;
   margin: 0;
-  width: min(260px, 94vw);
+  width: min(275px, 94vw);
   max-height: 92svh;
   overflow: auto;
   background: #060606;
@@ -791,6 +969,11 @@ i.lit {
   padding: 3px 2px;
 }
 
+#chordBorrowedNote {
+  margin: 6px 0 0;
+  color: #ffb754;
+}
+
 #rollMenu button {
   display: flex;
   width: 100%;
@@ -812,7 +995,7 @@ i.lit {
 /* Footer Capture Strip */
 .capture {
   border-top: 1px solid var(--dc-line);
-  padding-top: 6px;
+  padding-top: 5px;
   color: var(--dc-mid);
   font-size: 11px;
 }
@@ -823,9 +1006,9 @@ i.lit {
   flex-wrap: wrap;
 }
 
-/* Dialogs */
+/* Dialogs & My Songs Library */
 dialog {
-  width: min(410px, 94vw);
+  width: min(430px, 94vw);
   max-height: 92svh;
   overflow: auto;
   padding: 14px;
@@ -838,6 +1021,58 @@ dialog {
 
 dialog::backdrop { background: rgba(0, 0, 0, 0.78); }
 dialog p { margin: 10px 0; color: var(--dc-strong); }
+
+.subHead {
+  display: block;
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--dc-line);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--dc-mid);
+}
+
+.songList {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.songRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px;
+  background: var(--dc-panel);
+  border: 1px solid var(--dc-line);
+}
+
+.songRow span {
+  font-size: 11px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.songRow small {
+  display: block;
+  color: var(--dc-mid);
+  font-size: 10px;
+}
+
+.songRow div {
+  display: flex;
+  gap: 4px;
+  flex: none;
+}
+
+.songRow button {
+  min-height: 26px;
+  font-size: 10px;
+  padding: 2px 6px;
+}
 
 #nav button, #nav a {
   display: block;
@@ -855,14 +1090,6 @@ dialog p { margin: 10px 0; color: var(--dc-strong); }
 #nav .strip button { width: auto; margin: 0; }
 #nav a:hover { border-color: var(--dc-fg); background: #111; }
 
-#partTitle { border-left: 6px solid var(--part); padding-left: 8px; }
-#editFromGear { margin-top: 8px; width: 100%; }
-#mixer { margin: 10px 0; }
-#mixer > div { background: var(--dc-panel); border: 1px solid var(--dc-line); padding: 10px; }
-#mixer label { display: block; margin-top: 8px; }
-#mixer input { display: block; width: 100%; margin: 2px 0; min-height: 32px; }
-#mixer output { float: right; color: var(--dc-fg); font-weight: 700; }
-
 #sequence {
   padding: 10px;
   border: 1px solid var(--dc-dim);
@@ -879,7 +1106,7 @@ dialog p { margin: 10px 0; color: var(--dc-strong); }
   margin: 8px 0;
 }
 
-#recover, #recordHere { width: 100%; margin-top: 6px; }
+#recordHere { width: 100%; margin-top: 6px; }
 #fileStatus { color: var(--dc-fg); font-weight: 700; }
 
 #film :is(video, canvas):not([hidden]) {
@@ -899,28 +1126,50 @@ dialog p { margin: 10px 0; color: var(--dc-strong); }
   text-decoration: none;
 }
 
-/* Responsive */
+/* Responsive Tablet */
 @media (max-width: 860px) {
   .telemetry { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .folderGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #voices, #settings, #rhythm { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-@media (max-width: 600px) {
+/* Dedicated Mobile 3-Mode Interaction (PLAY | EDIT | STAGE) */
+@media (max-width: 640px) {
   main, main.perform {
     width: 100%;
     margin: 0;
     border-width: 1px;
     box-shadow: none;
-    padding: 4px;
+    padding: 5px;
   }
-  #songTitle { width: 13ch; font-size: 11px; }
+  .mobileModes { display: grid; }
+  #show { display: none; }
+  #songTitle { width: 14ch; font-size: 11px; }
+  #singers { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  #singers button.singerTab { min-height: 40px; }
+  #singers button { min-height: 28px; font-size: 11px; }
+  .folderGrid { grid-template-columns: 1fr; }
   .telemetry { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #singers { gap: 2px; padding: 2px; }
-  #singers .sName { font-size: 9px; }
-  #singers .sMeta { font-size: 8px; }
-  #singers button { font-size: 10px; }
   .ofxPads { grid-template-columns: repeat(2, 1fr); }
   .volLabel { flex-basis: 100%; margin-left: 0; }
   .volLabel input { flex: 1; }
-  #grid { height: clamp(210px, 34svh, 300px); }
+
+  /* PLAY mode: Raccoons + Tab Folder + Transport + Quick Presets */
+  body[data-mobile-mode="play"] #scroll,
+  body[data-mobile-mode="play"] .capture,
+  body[data-mobile-mode="play"] #ofxDeck,
+  body[data-mobile-mode="play"] .rollTools { display: none !important; }
+
+  /* EDIT mode: Expanded Piano Roll + Chords + Whole-Song Controls */
+  body[data-mobile-mode="edit"] #stage,
+  body[data-mobile-mode="edit"] #ofxDeck,
+  body[data-mobile-mode="edit"] .capture { display: none !important; }
+  body[data-mobile-mode="edit"] #grid { height: 48svh; }
+
+  /* STAGE mode: Big Raccoons + O-FX Live Deck + 9:16 Recording */
+  body[data-mobile-mode="stage"] #scroll,
+  body[data-mobile-mode="stage"] .telemetry,
+  body[data-mobile-mode="stage"] #desk,
+  body[data-mobile-mode="stage"] .rollTools { display: none !important; }
+  body[data-mobile-mode="stage"] #ofxDeck { display: flex !important; }
 }

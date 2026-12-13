@@ -1,4 +1,4 @@
-import {vowels,seq,events,timings,roles,diction} from './music.js?v=200'
+import {vowels,seq,events,timings,roles,cast,diction} from './music.js?v=210'
 
 const glottalCache=new WeakMap()
 const noiseCache=new WeakMap()
@@ -8,7 +8,6 @@ function glottalWave(ctx){
  if(glottalCache.has(ctx))return glottalCache.get(ctx)
  const n=48, real=new Float32Array(n), imag=new Float32Array(n)
  for(let k=1;k<n;k++){
-   // Warm vocal-fold harmonic rolloff with slight odd-harmonic richness
    imag[k]=(k%2?1:0.84)/Math.pow(k,0.78)
  }
  const wave=ctx.createPeriodicWave(real,imag,{disableNormalization:false})
@@ -18,7 +17,7 @@ function glottalWave(ctx){
 
 function noiseBuffer(ctx){
  if(noiseCache.has(ctx))return noiseCache.get(ctx)
- const len=Math.floor(ctx.sampleRate*0.6)
+ const len=Math.floor(ctx.sampleRate*0.8)
  const buf=ctx.createBuffer(1,len,ctx.sampleRate)
  const ch=buf.getChannelData(0)
  for(let i=0;i<len;i++)ch[i]=Math.random()*2-1
@@ -97,13 +96,13 @@ const diphthongs={
 const sibilants={Shoo:[4100,2.2,0.055,0.09],Zip:[5800,3.4,0.032,0.08],Zap:[5200,3.0,0.034,0.085],Zoo:[4800,3.2,0.042,0.07]}
 const plosives={Ba:[680,0.016,0.12],Bop:[720,0.018,0.14],Bom:[520,0.022,0.14],Bee:[880,0.016,0.11],Doo:[1350,0.015,0.11],Dum:[1050,0.018,0.13],Dah:[1250,0.016,0.11]}
 
-// Dynamic 3-band formant vocal synthesizer with diphthong morphs,
-// real consonant transients, vibrato, and ensemble humanization.
+// Dynamic 3-band formant vocal synthesizer with 8 selectable vocal personalities,
+// diphthong morphs, real consonant transients, vibrato, and ensemble humanization.
 export function sing(ctx,dest,e,start,s,level){
  if(!level)return
  const pad=e.v===6
- // Subtle deterministic micro-timing humanization so 6 voices feel alive
- const humanize=pad?0:(((e.v*7+(e.i||0)*3)%9)*0.0014)
+ const persona=pad?'Classic':(s.personalities?.[e.v]||'Classic')
+ const humanize=pad||persona==='Robot'||persona==='Chip'?0:(((e.v*7+(e.i||0)*3)%9)*0.0014)
  const t=start+e.t+humanize, end=Math.max(t+0.04,start+e.t+e.len)
  const dur=end-t
  const osc=ctx.createOscillator(), gain=ctx.createGain()
@@ -116,18 +115,30 @@ export function sing(ctx,dest,e,start,s,level){
    const lp=ctx.createBiquadFilter()
    lp.type='lowpass';lp.frequency.value=s.timbre==='Pluck'?2400:1350
    osc.connect(lp).connect(gain)
+ }else if(persona==='Chip'){
+   // Bright retro square-wave chiptune voice
+   osc.type='square'
+   const lp=ctx.createBiquadFilter()
+   lp.type='lowpass';lp.frequency.value=2600
+   osc.connect(lp).connect(gain)
  }else{
-   osc.setPeriodicWave(glottalWave(ctx))
-   const size=[1.0,1.07,0.93,0.78,1.16,0.86][e.v]
+   if(persona==='Robot')osc.type='sawtooth'
+   else if(persona==='Ghost')osc.type='triangle'
+   else osc.setPeriodicWave(glottalWave(ctx))
+
+   let size=[1.0,1.07,0.93,0.78,1.16,0.86][e.v]
+   if(persona==='Monster')size*=0.68
+   else if(persona==='Ghost')size*=1.14
+   else if(persona==='Opera')size*=1.04
+
    const targetV=vowels[e.vowel||s.vowel]||vowels.Ah
    const morph=diphthongs[e.syllable]
    const startV=morph?vowels[morph[0]]:targetV
    const endV=morph?vowels[morph[1]]:targetV
-   const morphDur=morph?Math.min(dur*0.55,morph[2]):0
+   const morphDur=morph?Math.min(dur*0.55,morph[2]*(persona==='Human-ish'?1.2:1)):0
 
-   // 3 parallel bandpass formant filters (F1, F2, F3)
-   const qs=[6.5,8.5,11.5]
-   const weights=[1.0,0.58,0.24]
+   const qs=persona==='Robot'?[13,16,18]:persona==='Opera'?[8,10,14]:persona==='Ghost'?[4.5,6,8]:[6.5,8.5,11.5]
+   const weights=persona==='Opera'?[1.0,0.65,0.44]:persona==='Crooner'?[1.0,0.42,0.14]:[1.0,0.58,0.24]
    for(let f=0;f<3;f++){
      const bp=ctx.createBiquadFilter(), fg=ctx.createGain()
      bp.type='bandpass';bp.Q.value=qs[f]
@@ -143,21 +154,46 @@ export function sing(ctx,dest,e,start,s,level){
      fg.gain.value=weights[f]
      osc.connect(bp).connect(fg).connect(gain)
    }
-   // Warm fundamental chest-voice body so bass/baritone stay full
+
+   // Chest-voice / sub-growl body
    const body=ctx.createBiquadFilter(), bodyG=ctx.createGain()
-   body.type='lowpass';body.frequency.value=Math.max(240,hz*1.5)
-   bodyG.gain.value=[0.22,0.18,0.26,0.42,0.14,0.34][e.v]
+   body.type='lowpass';body.frequency.value=Math.max(220,hz*(persona==='Crooner'?1.8:1.5))
+   bodyG.gain.value=[0.22,0.18,0.26,0.42,0.14,0.34][e.v]*(persona==='Monster'?1.7:persona==='Crooner'?1.35:1)
    osc.connect(body).connect(bodyG).connect(gain)
 
-   // Delayed vibrato unique per raccoon
-   const lfo=ctx.createOscillator(), depth=ctx.createGain()
-   lfo.frequency.value=4.7+e.v*0.24
-   depth.gain.setValueAtTime(0,t)
-   depth.gain.linearRampToValueAtTime([13,17,11,6,21,9][e.v],t+Math.min(0.24,dur*0.6))
-   lfo.connect(depth).connect(osc.detune)
-   lfo.start(t);lfo.stop(end+0.02)
+   // Monster sub-octave growl
+   if(persona==='Monster'){
+     const sub=ctx.createOscillator(), subG=ctx.createGain()
+     sub.type='sawtooth';sub.frequency.value=hz*0.5
+     const subLp=ctx.createBiquadFilter();subLp.type='lowpass';subLp.frequency.value=320
+     subG.gain.value=0.35
+     sub.connect(subLp).connect(subG).connect(gain)
+     sub.start(t);sub.stop(end+0.02)
+   }
 
-   // Consonant transient bursts (sibilants & plosives)
+   // Ghost / Human-ish airy breath noise layer
+   if(persona==='Ghost'||persona==='Human-ish'){
+     const br=ctx.createBufferSource(), bf=ctx.createBiquadFilter(), bg=ctx.createGain()
+     br.buffer=noiseBuffer(ctx);br.loop=true
+     bf.type='bandpass';bf.frequency.value=persona==='Ghost'?2200:2900;bf.Q.value=2.4
+     bg.gain.value=persona==='Ghost'?0.18:0.06
+     br.connect(bf).connect(bg).connect(gain)
+     br.start(t);br.stop(end+0.02)
+   }
+
+   // Personality-tailored vibrato
+   if(persona!=='Robot'){
+     const lfo=ctx.createOscillator(), depth=ctx.createGain()
+     lfo.frequency.value=persona==='Opera'?5.9:persona==='Crooner'?5.2:persona==='Monster'?3.4:4.7+e.v*0.24
+     const baseDepth=[13,17,11,6,21,9][e.v]
+     const vibDepth=persona==='Opera'?baseDepth*2.1:persona==='Crooner'?baseDepth*1.6:persona==='Ghost'?baseDepth*1.4:persona==='Human-ish'?baseDepth*1.1:baseDepth
+     depth.gain.setValueAtTime(0,t)
+     depth.gain.linearRampToValueAtTime(vibDepth,t+Math.min(0.22,dur*0.55))
+     lfo.connect(depth).connect(osc.detune)
+     lfo.start(t);lfo.stop(end+0.02)
+   }
+
+   // Consonant transient bursts
    const sib=sibilants[e.syllable]
    const plo=plosives[e.syllable]
    if(sib||plo){
@@ -180,14 +216,15 @@ export function sing(ctx,dest,e,start,s,level){
    }
  }
 
- const onset=({Zip:1.07,Zap:1.10,Zoo:0.86,Bee:0.96,Dah:0.94,Wee:0.79,Ya:0.83,Bom:1.06,Dum:1.04,Wah:0.75,La:0.92,Doo:0.96,Ba:0.94,Shoo:0.89,Bop:0.95})[e.syllable]
+ const onset=persona==='Robot'||persona==='Chip'?1:({Zip:1.07,Zap:1.10,Zoo:0.86,Bee:0.96,Dah:0.94,Wee:0.79,Ya:0.83,Bom:1.06,Dum:1.04,Wah:0.75,La:0.92,Doo:0.96,Ba:0.94,Shoo:0.89,Bop:0.95})[e.syllable]
  osc.frequency.setValueAtTime(hz*(pad?1:onset||0.975),t)
- osc.frequency.exponentialRampToValueAtTime(hz,t+(['Wah','Wee','Ya','Zoo'].includes(e.syllable)?0.095:0.042))
+ osc.frequency.exponentialRampToValueAtTime(hz,t+(['Wah','Wee','Ya','Zoo'].includes(e.syllable)?0.095:persona==='Crooner'?0.07:0.04))
 
- const amp=(pad?0.055:e.v===0?0.34:0.22)*level
- const attack=({Zip:0.008,Zap:0.007,Zoo:0.058,Bee:0.011,Dah:0.014,Wee:0.056,Ya:0.042,Bom:0.012,Dum:0.01,Doo:0.013,Ba:0.009,La:0.028,Wah:0.082,Shoo:0.062,Bop:0.011})[e.syllable]||0.032
+ const amp=(pad?0.055:persona==='Chip'?0.11:e.v===0?0.34:0.22)*level
+ const baseAtt=({Zip:0.008,Zap:0.007,Zoo:0.058,Bee:0.011,Dah:0.014,Wee:0.056,Ya:0.042,Bom:0.012,Dum:0.01,Doo:0.013,Ba:0.009,La:0.028,Wah:0.082,Shoo:0.062,Bop:0.011})[e.syllable]||0.032
+ const attack=persona==='Ghost'||persona==='Opera'?baseAtt*1.9:persona==='Chip'?0.006:baseAtt
  gain.gain.setValueAtTime(0.0001,t)
- gain.gain.linearRampToValueAtTime(amp,t+Math.min(dur*0.28,pad?(s.timbre==='Pluck'?0.006:0.16):attack))
+ gain.gain.linearRampToValueAtTime(amp,t+Math.min(dur*0.32,pad?(s.timbre==='Pluck'?0.006:0.16):attack))
  const release=clipped?t+Math.min(0.24,dur*0.75):end
  if(hum){
    gain.gain.linearRampToValueAtTime(amp*0.44,t+dur*0.52)
@@ -208,7 +245,7 @@ export function auditionNote(ctx,dest,v,n,s){
  setTimeout(()=>ch.disconnect(),420)
 }
 
-export function bus(ctx,volume,recording,space='Alley'){
+export function bus(ctx,volume,recording,space='Alley',initialFx=null,initialBpm=96){
  const g=ctx.createGain()
  const dry=ctx.createGain(), wet=ctx.createGain()
  const conv=ctx.createConvolver()
@@ -216,21 +253,30 @@ export function bus(ctx,volume,recording,space='Alley'){
  g.gain.value=volume
  c.threshold.value=-11;c.ratio.value=4.5;c.attack.value=0.006;c.release.value=0.14
 
- // O-FX live performance chain (bypassed when all FX are off)
+ // O-FX live & export-consistent effect chain
  const fxIn=ctx.createGain()
  const lofiHp=ctx.createBiquadFilter(), lofiLp=ctx.createBiquadFilter(), lofiDrive=ctx.createWaveShaper()
  lofiHp.type='highpass';lofiHp.frequency.value=20
  lofiLp.type='lowpass';lofiLp.frequency.value=20000
  lofiDrive.curve=null
 
- const echoDelay=ctx.createDelay(1.5), echoFb=ctx.createGain(), echoWet=ctx.createGain()
- echoDelay.delayTime.value=0.35;echoFb.gain.value=0.44;echoWet.gain.value=0
+ // Tape Slow: modulated delay creates authentic tape pitch sag & flutter
+ const tapeDelay=ctx.createDelay(0.2), tapeDepth=ctx.createGain(), tapeLfo=ctx.createOscillator()
+ tapeDelay.delayTime.value=0.012
+ tapeLfo.type='sine';tapeLfo.frequency.value=1.35
+ tapeDepth.gain.value=0
+ tapeLfo.connect(tapeDepth).connect(tapeDelay.delayTime)
+ tapeLfo.start()
 
- const stutterGate=ctx.createGain()
- stutterGate.gain.value=1
+ // Alley Echo: tempo-synced dotted-eighth delay with adjustable feedback
+ const echoDelay=ctx.createDelay(1.5), echoFb=ctx.createGain(), echoWet=ctx.createGain()
+ echoDelay.delayTime.value=0.35;echoFb.gain.value=0.48;echoWet.gain.value=0
+
+ // Stutter: rhythmic 16th-note chopper + micro repeat slap
+ const stutterGate=ctx.createGain(), stutterDelay=ctx.createDelay(0.5), stutterWet=ctx.createGain()
+ stutterGate.gain.value=1;stutterDelay.delayTime.value=0.12;stutterWet.gain.value=0
  let stutterLfo=null, stutterDepth=null
 
- // Space reverb setup
  const wetMap={'Alley':0.24,'Cathedral':0.38,'Tape Room':0.17,'Dry':0}
  function setSpace(name='Alley'){
    const w=wetMap[name]??0.24
@@ -240,36 +286,41 @@ export function bus(ctx,volume,recording,space='Alley'){
  }
  setSpace(space)
 
- // Routing: g -> dry/wet -> fxIn -> lofiHp -> lofiLp -> lofiDrive -> stutterGate -> c -> destination
  g.connect(dry).connect(fxIn)
  g.connect(conv).connect(wet).connect(fxIn)
- fxIn.connect(lofiHp).connect(lofiLp).connect(lofiDrive)
- lofiDrive.connect(stutterGate)
+ fxIn.connect(lofiHp).connect(lofiLp).connect(lofiDrive).connect(tapeDelay)
+ tapeDelay.connect(stutterGate)
  // Parallel Alley Echo
- lofiDrive.connect(echoDelay)
+ tapeDelay.connect(echoDelay)
  echoDelay.connect(echoFb).connect(echoDelay)
  echoDelay.connect(echoWet).connect(stutterGate)
-
+ // Parallel Stutter micro-repeat
+ stutterGate.connect(stutterDelay).connect(stutterWet).connect(c)
  stutterGate.connect(c).connect(ctx.destination)
  if(recording)c.connect(recording)
 
- const distCurve=makeDistortionCurve(26)
+ const distLight=makeDistortionCurve(18), distHeavy=makeDistortionCurve(42)
  g.setSpace=setSpace
  g.setFx=(fx={},bpm=96)=>{
    const now=ctx.currentTime
    const isLofi=!!fx.lofi, isSlow=!!fx.slow, isEcho=!!fx.echo, isStutter=!!fx.stutter
-   lofiHp.frequency.setTargetAtTime(isLofi?340:20,now,0.02)
-   lofiLp.frequency.setTargetAtTime(isSlow?920:isLofi?2400:20000,now,0.025)
-   lofiDrive.curve=isLofi?distCurve:null
+   const amt=Math.max(0.2,Math.min(1,(fx.intensity??75)/100))
+   lofiHp.frequency.setTargetAtTime(isLofi?240+amt*220:20,now,0.02)
+   lofiLp.frequency.setTargetAtTime(isSlow?1050:isLofi?3400-amt*1400:20000,now,0.025)
+   lofiDrive.curve=isLofi?(amt>0.6?distHeavy:distLight):null
+   tapeDepth.gain.setTargetAtTime(isSlow?0.0045*amt:0,now,0.03)
    echoDelay.delayTime.setTargetAtTime(Math.min(1.4,(60/bpm)*0.75),now,0.02)
-   echoWet.gain.setTargetAtTime(isEcho?0.48:0,now,0.02)
+   echoFb.gain.setTargetAtTime(0.3+amt*0.32,now,0.02)
+   echoWet.gain.setTargetAtTime(isEcho?0.3+amt*0.35:0,now,0.02)
+   stutterDelay.delayTime.setTargetAtTime(Math.min(0.45,(60/bpm)*0.25),now,0.02)
+   stutterWet.gain.setTargetAtTime(isStutter?0.42:0,now,0.02)
    if(isStutter&&!stutterLfo){
      stutterLfo=ctx.createOscillator()
      stutterDepth=ctx.createGain()
      stutterLfo.type='square'
      stutterLfo.frequency.value=(bpm/60)*4
-     stutterDepth.gain.value=0.46
-     stutterGate.gain.setValueAtTime(0.54,now)
+     stutterDepth.gain.value=0.48
+     stutterGate.gain.setValueAtTime(0.52,now)
      stutterLfo.connect(stutterDepth).connect(stutterGate.gain)
      stutterLfo.start(now)
    }else if(!isStutter&&stutterLfo){
@@ -280,26 +331,21 @@ export function bus(ctx,volume,recording,space='Alley'){
      stutterLfo.frequency.setTargetAtTime((bpm/60)*4,now,0.02)
    }
  }
+ if(initialFx)g.setFx(initialFx,initialBpm)
  return g
 }
 
-export function download(data,name){
+export function download(data,name,prefix='Dumpster-Choir'){
  const a=document.createElement('a')
- a.href=URL.createObjectURL(data);a.download='Dumpster-Choir.'+name;a.click()
+ a.href=URL.createObjectURL(data);a.download=prefix+'.'+name;a.click()
  setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
 
-export async function wav(s,parts,levels,volume){
- const rate=44100, duration=timings(s)[32]
- const tail=s.space==='Cathedral'?2.2:s.space==='Dry'?0.2:1.0
- const ctx=new OfflineAudioContext(2,Math.ceil(rate*(parts.length*duration+tail)),rate)
- const g=bus(ctx,volume,null,s.space||'Alley')
- const inputs=seq(7).map(v=>channel(ctx,g,s.pan[v]).input)
- parts.forEach((p,i)=>events(s,p).forEach(e=>sing(ctx,inputs[e.v],e,i*duration,s,levels[e.v])))
- const result=await ctx.startRendering(),buf=result.getChannelData(0),right=result.getChannelData(1)
+function encodeWavBuffer(result,rate){
+ const buf=result.getChannelData(0),right=result.getChannelData(1)
  const bytes=new ArrayBuffer(44+buf.length*4), view=new DataView(bytes)
- function str(i,t){[...t].forEach((c,k)=>view.setUint8(i+k,c.charCodeAt(0)))}
- function u(i,n){view.setUint32(i,n,true)}
+ const str=(i,t)=>[...t].forEach((c,k)=>view.setUint8(i+k,c.charCodeAt(0)))
+ const u=(i,n)=>view.setUint32(i,n,true)
  str(0,'RIFF');u(4,bytes.byteLength-8);str(8,'WAVEfmt ');u(16,16);u(20,131073)
  u(24,rate);u(28,4*rate);u(32,1048580);str(36,'data');u(40,buf.length*4)
  const pcm=v=>Math.min(1,Math.max(-1,v))*32767
@@ -307,7 +353,46 @@ export async function wav(s,parts,levels,volume){
    view.setInt16(44+i*4,pcm(v),true)
    view.setInt16(46+i*4,pcm(right[i]),true)
  })
- download(new Blob([bytes],{type:'audio/wav'}),'wav')
+ return new Blob([bytes],{type:'audio/wav'})
+}
+
+export async function wav(s,parts,levels,volume,fx=null){
+ const rate=44100
+ const slowMul=fx?.slow?0.88:1
+ const effSong=slowMul<1?{...s,bpm:Math.round(s.bpm*slowMul)}:s
+ const duration=timings(effSong)[32]
+ const tail=s.space==='Cathedral'?2.2:s.space==='Dry'?0.2:1.0
+ const ctx=new OfflineAudioContext(2,Math.ceil(rate*(parts.length*duration+tail)),rate)
+ const g=bus(ctx,volume,null,s.space||'Alley',fx,effSong.bpm)
+ const inputs=seq(7).map(v=>channel(ctx,g,s.pan[v]).input)
+ parts.forEach((p,i)=>events(effSong,p).forEach(e=>{
+   const ev=slowMul<1?{...e,n:e.n-2}:e
+   sing(ctx,inputs[e.v],ev,i*duration,effSong,levels[e.v])
+ }))
+ const result=await ctx.startRendering()
+ const slug=(s.title||'Dumpster-Choir').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'')||'Dumpster-Choir'
+ download(encodeWavBuffer(result,rate),'wav',slug)
+}
+
+export async function wavStems(s,parts,levels,volume,fx=null){
+ const rate=44100
+ const duration=timings(s)[32]
+ const tail=s.space==='Cathedral'?2.0:s.space==='Dry'?0.2:0.9
+ const slug=(s.title||'Dumpster-Choir').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'')||'Dumpster-Choir'
+ let exported=0
+ for(let v=0;v<7;v++){
+   if(!levels[v]||(v===6&&!s.backing))continue
+   const ctx=new OfflineAudioContext(2,Math.ceil(rate*(parts.length*duration+tail)),rate)
+   const g=bus(ctx,volume,null,s.space||'Alley',fx,s.bpm)
+   const input=channel(ctx,g,s.pan[v]||0).input
+   parts.forEach((p,i)=>events(s,p).filter(e=>e.v===v).forEach(e=>sing(ctx,input,e,i*duration,s,levels[v])))
+   const result=await ctx.startRendering()
+   const label=v<6?`${String(v+1).padStart(2,'0')}-${cast[v]}-${roles[v]}`:'07-Chords'
+   download(encodeWavBuffer(result,rate),'wav',`${slug}_${label}`)
+   exported++
+   await new Promise(r=>setTimeout(r,180))
+ }
+ return exported
 }
 
 export function midi(s,parts,levels){
@@ -317,7 +402,7 @@ export function midi(s,parts,levels){
  const tracks=[],times=timings(s).map(t=>Math.round(t*s.bpm*8))
  for(const v of seq(7)){
    if(!levels[v]||(v===6&&!s.backing))continue
-   const name=roles[v]||'Chords'
+   const name=v<6?`${cast[v]} (${roles[v]})`:'Chords'
    const data=[0,255,3,name.length,...new TextEncoder().encode(name),0,255,81,3,tempo>>16,...word(tempo),0,192+v,v===6?0:52,0,176+v,10,Math.round(63.5*(1+(s.pan[v]||0)/100)),0,176+v,7,Math.round(110*levels[v])]
    const msgs=[]
    parts.forEach((p,b)=>events(s,p).filter(e=>e.v===v).forEach(e=>{
@@ -331,5 +416,6 @@ export function midi(s,parts,levels){
    tracks.push([77,84,114,107,0,0,...word(data.length),...data])
  }
  if(!tracks.length)throw Error('Unmute a singer first.')
- download(new Blob([new Uint8Array([77,84,104,100,0,0,0,6,0,1,...word(tracks.length),1,224,...tracks.flat()])],{type:'audio/midi'}),'mid')
+ const slug=(s.title||'Dumpster-Choir').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'')||'Dumpster-Choir'
+ download(new Blob([new Uint8Array([77,84,104,100,0,0,0,6,0,1,...word(tracks.length),1,224,...tracks.flat()])],{type:'audio/midi'}),'mid',slug)
 }
