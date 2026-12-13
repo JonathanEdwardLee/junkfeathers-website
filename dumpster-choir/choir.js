@@ -123,8 +123,10 @@ $('presetPick').onchange=()=>{
 $('songTitle').oninput=()=>{s.title=$('songTitle').value.toUpperCase();persist(s,sharedSession)}
 for(const k of flags)$(k).onchange=()=>edit(()=>s[k]=$(k).checked,true)
 
+let rehearsal=null
 function levels(round=pass){
-  const lv=seq(7).map(v=>v===6?Number(s.backing&&solo<0)*s.bed/100:Number(s.enabled[v]&&!muted.has(v)&&(solo<0||solo===v))*s.level[v]/100)
+  const awake=rehearsal??s.enabled
+  const lv=seq(7).map(v=>v===6?Number(!rehearsal&&s.backing&&solo<0)*s.bed/100:Number(awake[v]&&!muted.has(v)&&(solo<0||solo===v))*s.level[v]/100)
   if($('fade').checked)lv[guide]*=Math.max(0,1-round/7)
   return lv
 }
@@ -297,7 +299,9 @@ const strips=names.map((role,i)=>{
   m.setAttribute('aria-label','Mute '+cast[i])
   soloButton.setAttribute('aria-label','Solo '+cast[i])
   const g=button('guide',`${role} (${cast[i]})`,()=>{
-    guide=i;mixChanged(true)
+    guide=i
+    rehearsal=seq(6).map(v=>v===guide)
+    mixChanged(true)
   })
   g.style.setProperty('--part',colors[i])
   return {b,m,g,primaryEl,subEl,readout,lockTag,soloButton}
@@ -327,7 +331,7 @@ function singers(){
     b.setAttribute('aria-expanded',String(folderVoice===i))
     b.setAttribute('aria-controls','singerFolder')
     lockTag.hidden=!s.locked[i]
-    m.disabled=soloButton.disabled=g.disabled=!s.enabled[i]
+    m.disabled=soloButton.disabled=!s.enabled[i]
     b.classList.toggle('editing',target===i)
     b.classList.toggle('folderOpen',folderVoice===i)
     b.classList.toggle('asleep',!s.enabled[i])
@@ -340,7 +344,8 @@ function singers(){
 
 function mixChanged(restartGuide=false){
   if(playing){
-    if(restartGuide||live.song.bpm!==liveSong().bpm)syncEffects(restartGuide)
+    if(restartGuide&&rehearsal)begin(true)
+    else if(live.song.bpm!==liveSong().bpm)syncEffects()
     for(const loop of [live,next]){
       if(!loop)continue
       const mix=levels(loop.round)
@@ -355,7 +360,7 @@ function mixChanged(restartGuide=false){
 }
 
 $('all').onclick=()=>edit(()=>{solo=-1;muted.clear();$('fade').checked=false;s.enabled.fill(true)},true)
-$('fade').onchange=()=>{solo=-1;muted.clear();if(!s.enabled[guide])guide=s.enabled.indexOf(true);if(guide<0){guide=0;$('fade').checked=false}mixChanged(true)}
+$('fade').onchange=()=>{solo=-1;muted.clear();mixChanged(true)}
 $('demo').onclick=()=>{
   const same=s.pattern==='Doo ba doo wah'&&s.voices[0]==='Follow choir'
   edit(()=>{
@@ -551,16 +556,21 @@ function syncRollButtons(){
 function practice(){
   indicators()
   $('startPractice').textContent=playing?'Stop':'Play'
-  if(!$('rehearse').open)return
+  if(!$('rehearse').open||!rehearsal)return
   const fade=$('fade').checked
   $('practiceTempo').textContent=liveSong().bpm+' BPM'
   $('practiceName').textContent=names[guide]+' · '+cast[guide]
   $('practiceScreen').style.setProperty('--part',colors[guide])
-  $('practice').textContent=!s.enabled[guide]?'Wake a singer in the choir first.':!s.level[guide]?'This singer’s level is zero.':!volume()?'Master volume is zero.':
+  practiceTaps.forEach((button,i)=>{
+    button.setAttribute('aria-pressed',String(rehearsal[i]))
+    button.setAttribute('aria-label',(rehearsal[i]?'Sleep ':'Wake ')+cast[i])
+  })
+  $('practice').textContent=!volume()?'Master volume is zero.':
+    !rehearsal[guide]?'Guide asleep · Tap '+cast[guide]+' to wake.':
+    !s.level[guide]?'This singer’s level is zero.':
     !score(s,current())[guide].some(n=>n>0)?'No notes here. Try another section.':
     !fade?'Full guide · Repeat at your own pace':pass>=7?'Your turn · Guide silent':
     'Pass '+(pass+1)+' / 8 · Guide '+Math.round((1-pass/7)*100)+'%'
-  $('startPractice').disabled=!playing&&!s.enabled[guide]
   practiceParts.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===part)))
 }
 
@@ -731,17 +741,17 @@ document.querySelectorAll('.mobileModes button').forEach(btn=>{
   }
 })
 
-// Shareable URL button (uses window.history safely!)
+let shareReset
 $('shareLink').onclick=async()=>{
   const hash='#s='+encodeShare(s)
-  const url=location.href.split('#')[0]+hash
+  const url=location.origin+location.pathname+hash
   try{
     if(navigator.clipboard?.writeText){
       await navigator.clipboard.writeText(url)
-      const prev=$('shareLink').textContent
+      clearTimeout(shareReset)
       $('shareLink').textContent='Copied!'
       msg('Share link copied — friends can listen & remix safely!')
-      setTimeout(()=>$('shareLink').textContent=prev,1800)
+      shareReset=setTimeout(()=>$('shareLink').textContent='Share link',1800)
       return
     }
   }catch{}
@@ -885,7 +895,7 @@ function frame(time){
     const pitch=note?notes[note%12]+(Math.floor(note/12)-1):'—'
     if($('practicePitch').textContent!==pitch)$('practicePitch').textContent=pitch
   }
-  paintStage(active,s.enabled,mix,time/1000,t,s.vowel,playing?t*live.song.bpm/60:null,reduced.matches,all()?-1:target,solo,hasClash)
+  paintStage(active,rehearsal??s.enabled,mix,time/1000,t,s.vowel,playing?t*live.song.bpm/60:null,reduced.matches,rehearsal?guide:all()?-1:target,solo,hasClash)
   if($('rehearse').open)practicePen.drawImage($('stage'),0,0,480,114)
 }
 
@@ -1063,6 +1073,11 @@ $('prefs').onclick=()=>$('options').showModal()
 $('doneOptions').onclick=()=>$('options').close()
 // Rehearsal is temporary. Keep its section, guide fade and mix out of song storage.
 const practicePen=$('practiceStage').getContext('2d')
+const practiceTaps=cast.map((name,i)=>button('practiceTaps','',()=>{
+  rehearsal[i]=!rehearsal[i]
+  // Keep both the current and pre-scheduled loop in sync, including the fade counter.
+  mixChanged()
+},false))
 const practiceParts=seq(3).map(i=>button('practiceParts','ABC'[i],()=>{
   part=i;pass=0;section()
   if(playing)begin(true)
@@ -1073,8 +1088,9 @@ $('practiceBtn').onclick=()=>{
   beforePractice={part,hold,solo,muted,playing,guide,fx:{...fxState}}
   stop()
   solo=-1;muted=new Set();hold=true
-  guide=s.enabled[target]?target:Math.max(0,s.enabled.indexOf(true))
-  $('fade').checked=true
+  guide=target<6?target:Math.max(0,s.enabled.indexOf(true))
+  rehearsal=seq(6).map(i=>i===guide)
+  $('fade').checked=false
   Object.assign(fxState,{slow:false,echo:false,stutter:false,lofi:false})
   syncEffects()
   $('rehearse').showModal()
@@ -1082,6 +1098,7 @@ $('practiceBtn').onclick=()=>{
 }
 $('rehearse').onclose=()=>{
   stop()
+  rehearsal=null
   const prev=beforePractice
   part=prev.part;hold=prev.hold;solo=prev.solo;muted=prev.muted;guide=prev.guide
   $('fade').checked=false
