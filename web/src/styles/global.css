@@ -479,12 +479,14 @@ body:has(.gdc, .dc-app) .main-navigation a {
   min-height: 36px;
 }
 
-body .dc-app .dc-panel {
+body .dc-app .dc-panel,
+body .dc-app .dc-panel.perform {
   margin-top: 0.25rem;
 }
 
 @media (max-width: 760px) {
-  body .dc-app .dc-panel {
+  body .dc-app .dc-panel,
+  body .dc-app .dc-panel.perform {
     margin-top: 0.15rem;
   }
 }
