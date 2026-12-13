@@ -1173,3 +1173,36 @@ dialog p { margin: 10px 0; color: var(--dc-strong); }
   body[data-mobile-mode="stage"] .rollTools { display: none !important; }
   body[data-mobile-mode="stage"] #ofxDeck { display: flex !important; }
 }
+
+/* Keep the character, role and live readout in independent slots. */
+#singers > div { padding-bottom:0; row-gap:3px; }
+#singers button.singerTab { grid-row:2; min-height:49px; padding:4px 2px; }
+#singers .sPrimary { font-size:13px; letter-spacing:.04em; }
+#singers .sSub { font-size:10px; }
+#singers .sNote {
+  position:absolute; right:3px; bottom:3px; width:4.5ch;
+  font: bold 10px/14px monospace; font-variant-numeric:tabular-nums;
+  color:var(--part); background:#101010; text-align:center;
+}
+#singers .folderOpen::after {
+  content:""; position:absolute; left:-1px; right:-1px; bottom:-3px; height:4px; background:var(--dc-fg);
+}
+.singerFolder { border-top-color:var(--dc-fg); }
+#grid { image-rendering:auto; }
+#otherVoices { min-height:24px; width:auto; font-size:11px; padding:2px; }
+.rollTools { flex-wrap:wrap; }
+@media(max-width:940px){
+  #singers button.singerTab { padding-bottom:18px; min-height:53px; }
+  #singers .sNote { right:50%; transform:translateX(50%); bottom:1px; }
+}
+@media(max-width:640px){
+  #singers button:not(.singerTab) { min-height:32px; }
+  #singers .folderOpen::after { display:none; }
+  #singers .sPrimary { font-size:12px; }
+  body[data-mobile-mode="edit"] main.rollExpanded #grid { height: max(62svh,430px); }
+}
+
+#trackMap label {display:grid;grid-template-columns:1fr 1.4fr;align-items:center;margin:5px 0}
+#trackMap select {width:100%;min-width:0}
+#importBar {width:8ch}
+#importSettings>label {display:block;margin-block:8px}
