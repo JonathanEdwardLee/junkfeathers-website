@@ -1,5 +1,5 @@
-import {playbackSong,playbackNote} from './transport.js?v=220'
-import {vowels,seq,events,timings,roles,cast,diction} from './music.js?v=220'
+import {playbackSong,playbackNote} from './transport.js?v=230'
+import {diphthongs,vowels,seq,events,timings,roles,cast,diction} from './music.js?v=230'
 
 const glottalCache=new WeakMap()
 const noiseCache=new WeakMap()
@@ -59,13 +59,10 @@ function impulseResponse(ctx,space){
  return buf
 }
 
-function makeDistortionCurve(amount=24){
- const n=256, curve=new Float32Array(n)
- for(let i=0;i<n;i++){
-   const x=i*2/n-1
-   curve[i]=((3+amount)*x*20*(Math.PI/180))/(Math.PI+amount*Math.abs(x))
- }
- return curve
+// Keep the small-signal slope close to unity, even on quiet solo voices.
+// An odd table size puts digital silence exactly on the centre sample.
+function makeDistortionCurve(){
+ return Float32Array.from({length:4097},(_,i)=>Math.tanh((i/2048-1)*13)/11.8)
 }
 
 export function channel(ctx,dest,pan=0){
@@ -88,12 +85,7 @@ export function fadeDisconnect(node,ctx){
  }catch{try{node.disconnect()}catch{}}
 }
 
-const diphthongs={
- Wah:['Oo','Ah',0.115],
- Wee:['Oo','Ee',0.105],
- Ya:['Ee','Ah',0.085],
- Zoo:['Ee','Oo',0.095]
-}
+
 const sibilants={Shoo:[4100,2.2,0.055,0.09],Zip:[5800,3.4,0.032,0.08],Zap:[5200,3.0,0.034,0.085],Zoo:[4800,3.2,0.042,0.07]}
 const plosives={Ba:[680,0.016,0.12],Bop:[720,0.018,0.14],Bom:[520,0.022,0.14],Bee:[880,0.016,0.11],Doo:[1350,0.015,0.11],Dum:[1050,0.018,0.13],Dah:[1250,0.016,0.11]}
 
@@ -189,7 +181,9 @@ export function sing(ctx,dest,e,start,s,level){
      const baseDepth=[13,17,11,6,21,9][e.v]
      const vibDepth=persona==='Opera'?baseDepth*2.1:persona==='Crooner'?baseDepth*1.6:persona==='Ghost'?baseDepth*1.4:persona==='Human-ish'?baseDepth*1.1:baseDepth
      depth.gain.setValueAtTime(0,t)
-     depth.gain.linearRampToValueAtTime(vibDepth,t+Math.min(0.22,dur*0.55))
+     depth.gain.setValueAtTime(0,t+Math.min(.11,dur*.2))
+     depth.gain.linearRampToValueAtTime(vibDepth*Math.min(1,dur/.35),t+Math.min(.35,dur*.65))
+     depth.gain.linearRampToValueAtTime(vibDepth*.35,end)
      lfo.connect(depth).connect(osc.detune)
      lfo.start(t);lfo.stop(end+0.02)
    }
@@ -221,17 +215,28 @@ export function sing(ctx,dest,e,start,s,level){
  osc.frequency.setValueAtTime(hz*(pad?1:onset||0.975),t)
  osc.frequency.exponentialRampToValueAtTime(hz,t+(['Wah','Wee','Ya','Zoo'].includes(e.syllable)?0.095:persona==='Crooner'?0.07:0.04))
 
- const amp=(pad?0.055:persona==='Chip'?0.11:e.v===0?0.34:0.22)*level
+ // Plucked notes decay early, so give them a stronger attack and a longer body.
+ const padGain=s.timbre==='Pluck' ? 0.116:s.timbre==='Soft sine' ? 0.045:.055
+ const voiceGain=persona==='Chip' ? 0.071:(e.v===0 ? 0.34:.22)*(persona==='Monster' ? 0.83:persona==='Opera'?1.28:1)
+ const expressive=!pad&&persona!=='Chip'&&persona!=='Robot'
+ const stress=expressive?(e.phraseStart||e.i%8===0?1.06:e.i%2 ? 0.94:1):1
+ const balance=[1,1.38,1.23,1,1.52,1.08]
+ const amp=(pad?padGain:voiceGain*balance[e.v])*level*stress
  const baseAtt=({Zip:0.008,Zap:0.007,Zoo:0.058,Bee:0.011,Dah:0.014,Wee:0.056,Ya:0.042,Bom:0.012,Dum:0.01,Doo:0.013,Ba:0.009,La:0.028,Wah:0.082,Shoo:0.062,Bop:0.011})[e.syllable]||0.032
  const attack=persona==='Ghost'||persona==='Opera'?baseAtt*1.9:persona==='Chip'?0.006:baseAtt
  gain.gain.setValueAtTime(0.0001,t)
  gain.gain.linearRampToValueAtTime(amp,t+Math.min(dur*0.32,pad?(s.timbre==='Pluck'?0.006:0.16):attack))
- const release=clipped?t+Math.min(0.24,dur*0.75):end
+ const release=clipped?t+Math.min(0.24,dur*0.75):expressive&&e.phraseEnd?end-Math.min(.045,dur*.09):end
+ if(expressive&&!hum&&dur>.44){
+   // Lean into long vowels, then ease back before the next consonant.
+   gain.gain.linearRampToValueAtTime(amp*.88,t+dur*.34)
+   gain.gain.linearRampToValueAtTime(amp*(persona==='Opera'?1.14:1.04),t+dur*.59)
+ }
  if(hum){
    gain.gain.linearRampToValueAtTime(amp*0.44,t+dur*0.52)
    osc.frequency.exponentialRampToValueAtTime(hz*0.978,end)
  }
- if(pad&&s.timbre==='Pluck')gain.gain.exponentialRampToValueAtTime(amp*0.02,t+dur*0.85)
+ if(pad&&s.timbre==='Pluck')gain.gain.exponentialRampToValueAtTime(amp*0.055,t+dur*0.92)
  else gain.gain.linearRampToValueAtTime(amp*(hum?0.32:0.85),Math.max(t+0.01,release-Math.min(0.08,(release-t)*0.34)))
  gain.gain.linearRampToValueAtTime(0.0001,release)
  gain.connect(dest);osc.start(t);osc.stop(end+0.02)
@@ -249,6 +254,7 @@ export function auditionNote(ctx,dest,v,n,s){
 export function bus(ctx,volume,recording,space='Alley',initialFx=null,initialBpm=96){
  const g=ctx.createGain()
  const dry=ctx.createGain(), wet=ctx.createGain()
+ wet.gain.value=0
  const conv=ctx.createConvolver()
  const c=ctx.createDynamicsCompressor()
  g.gain.value=volume
@@ -259,7 +265,9 @@ export function bus(ctx,volume,recording,space='Alley',initialFx=null,initialBpm
  const lofiHp=ctx.createBiquadFilter(), lofiLp=ctx.createBiquadFilter(), lofiDrive=ctx.createWaveShaper()
  lofiHp.type='highpass';lofiHp.frequency.value=20
  lofiLp.type='lowpass';lofiLp.frequency.value=20000
- lofiDrive.curve=null
+ lofiDrive.curve=makeDistortionCurve()
+ const clean=ctx.createGain(),dirty=ctx.createGain(),returnTrim=ctx.createGain()
+ dirty.gain.value=0
 
  // Tape Slow: modulated delay creates authentic tape pitch sag & flutter
  const tapeDelay=ctx.createDelay(0.2), tapeDepth=ctx.createGain(), tapeLfo=ctx.createOscillator()
@@ -289,30 +297,41 @@ export function bus(ctx,volume,recording,space='Alley',initialFx=null,initialBpm
 
  g.connect(dry).connect(fxIn)
  g.connect(conv).connect(wet).connect(fxIn)
- fxIn.connect(lofiHp).connect(lofiLp).connect(lofiDrive).connect(tapeDelay)
+ // A smooth crossfade avoids instant gain jumps when tapping the pad.
+ fxIn.connect(lofiHp)
+ lofiHp.connect(clean).connect(lofiLp)
+ lofiHp.connect(lofiDrive).connect(dirty).connect(lofiLp)
+ lofiLp.connect(tapeDelay)
  tapeDelay.connect(stutterGate)
  // Parallel Alley Echo
  tapeDelay.connect(echoDelay)
  echoDelay.connect(echoFb).connect(echoDelay)
  echoDelay.connect(echoWet).connect(stutterGate)
  // Parallel Stutter micro-repeat
- stutterGate.connect(stutterDelay).connect(stutterWet).connect(c)
- stutterGate.connect(c).connect(ctx.destination)
+ stutterGate.connect(stutterDelay).connect(stutterWet).connect(returnTrim)
+ stutterGate.connect(returnTrim).connect(c).connect(ctx.destination)
  if(recording)c.connect(recording)
 
- const distLight=makeDistortionCurve(18), distHeavy=makeDistortionCurve(42)
+
  g.setSpace=setSpace
  g.setFx=(fx={},bpm=96)=>{
    const now=ctx.currentTime
    const isLofi=!!fx.lofi, isSlow=!!fx.slow, isEcho=!!fx.echo, isStutter=!!fx.stutter
    const amt=Math.max(0.2,Math.min(1,(fx.intensity??75)/100))
-   lofiHp.frequency.setTargetAtTime(isLofi?240+amt*220:20,now,0.02)
+   lofiHp.frequency.setTargetAtTime(isLofi?90+amt*125:20,now,0.02)
    lofiLp.frequency.setTargetAtTime(isSlow?1050:isLofi?3400-amt*1400:20000,now,0.025)
-   lofiDrive.curve=isLofi?(amt>0.6?distHeavy:distLight):null
+   const blend=isLofi ? 0.35+.65*amt:0
+   clean.gain.setTargetAtTime(1-blend,now,.012)
+   dirty.gain.setTargetAtTime(blend,now,.012)
+   const echoMix=isEcho ? 0.23+amt*.32:0
+   const feedback=.3+amt*.32
+   // Compensate for energy from the repeat and its geometric feedback tail.
+   const trim=1/Math.sqrt(1+echoMix**2/(1-feedback**2))
+   returnTrim.gain.setTargetAtTime(trim*(isStutter?1.21:1)*(isSlow ? 0.91:1),now,.014)
    tapeDepth.gain.setTargetAtTime(isSlow?0.0045*amt:0,now,0.03)
    echoDelay.delayTime.setTargetAtTime(Math.min(1.4,(60/bpm)*0.75),now,0.02)
-   echoFb.gain.setTargetAtTime(0.3+amt*0.32,now,0.02)
-   echoWet.gain.setTargetAtTime(isEcho?0.3+amt*0.35:0,now,0.02)
+   echoFb.gain.setTargetAtTime(feedback,now,0.02)
+   echoWet.gain.setTargetAtTime(echoMix,now,0.02)
    stutterDelay.delayTime.setTargetAtTime(Math.min(0.45,(60/bpm)*0.25),now,0.02)
    stutterWet.gain.setTargetAtTime(isStutter?0.42:0,now,0.02)
    if(isStutter&&!stutterLfo){
@@ -404,7 +423,7 @@ export function midi(s,parts,levels){
  for(const v of seq(7)){
    if(!levels[v]||(v===6&&!s.backing))continue
    const name=v<6?`${cast[v]} (${roles[v]})`:'Chords'
-   const data=[0,255,3,name.length,...new TextEncoder().encode(name),0,255,81,3,tempo>>16,...word(tempo),0,192+v,v===6?0:52,0,176+v,10,Math.round(63.5*(1+(s.pan[v]||0)/100)),0,176+v,7,Math.round(110*levels[v])]
+   const data=[0,255,3,name.length,...new TextEncoder().encode(name),0,255,81,3,tempo>>16,...word(tempo),0,192+v,v===6?0:52,0,176+v,10,Math.round(63.5*(1+(s.pan[v]||0)/100)),0,176+v,7,Math.min(127,Math.round(110*levels[v]))]
    const msgs=[]
    parts.forEach((p,b)=>events(s,p).filter(e=>e.v===v).forEach(e=>{
      msgs.push([b*7680+times[e.i],144+v,e.n,90],[b*7680+times[e.j],128+v,e.n,0])

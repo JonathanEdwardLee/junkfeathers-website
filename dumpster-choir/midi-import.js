@@ -1,4 +1,4 @@
-import {notes,roles,cast,inScale} from './music.js?v=220'
+import {notes,roles,cast,inScale} from './music.js?v=230'
 
 // Standard MIDI files, metric time. Split type 0 and multi-channel tracks by channel.
 export function parseMidi(buffer){

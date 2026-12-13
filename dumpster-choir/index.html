@@ -7,13 +7,13 @@
 <meta name="description" content="Make a song with six pixel raccoons. Map harmonies, sculpt vocal parts, and record a vertical music video in your browser.">
 <title>Dumpster Choir • Junkfeathers Tech</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="panel.css?v=220">
+<link rel="stylesheet" href="panel.css?v=230">
 </head>
 <body data-mobile-mode="play">
 <main>
 <header>
   <div class="brand">
-    <span class="kicker">JUNKFEATHERS TECH // DC–01 V2.2 BETA</span>
+    <span class="kicker">JUNKFEATHERS TECH // DC–01 V2.3 BETA</span>
     <div class="titleRow">
       <h1>DUMPSTER CHOIR</h1>
       <input id="songTitle" type="text" maxlength="26" value="3AM DOO-WOP" aria-label="Song title" title="Rename your song">
@@ -196,7 +196,7 @@
     </section>
     <div class="strip">
       <label><input type="checkbox" id="backing"> <i id="backLight"></i> Chord backing</label>
-      <label class="level">Level <input id="bed" type="range" min="0" max="100" aria-label="Backing level"><output id="bedValue"></output></label>
+      <label class="level">Chords <input id="bed" type="range" min="0" max="200" data-tip="Chord volume · 100% is the original maximum. Push up to 200% for a stronger backing." aria-label="Backing level"><output id="bedValue"></output></label>
       <button id="changes" data-tip="Roll new chords for the current section">🎲 Roll chords</button>
       <label><input type="checkbox" id="lockChords"> Lock chords</label>
       <button id="copy" data-tip="Copy this section to the next section">Copy A → B</button>
@@ -275,13 +275,14 @@
   <div class="tools"><button id="discard">Cancel</button><button id="apply" class="hot">Use order</button></div>
 </dialog>
 
-<dialog id="rehearse">
-  <div class="strip"><strong><i id="practiceLight"></i>VOCAL PRACTICE</strong><button id="donePractice">Done</button></div>
-  <div class="strip"><span>Select a part to rehearse. Each pass lowers the guide voice.</span><label><input id="fade" type="checkbox"> Fade guide</label></div>
-  <label><input type="checkbox" id="tempoRamp"> Speed up from 80% to 100% over eight guide passes</label>
+<dialog id="rehearse" aria-labelledby="practiceTitle">
+  <div class="strip"><strong id="practiceTitle"><i id="practiceLight"></i> VOCAL PRACTICE</strong><button id="donePractice">Back to choir</button></div>
+  <canvas id="practiceStage" width="480" height="114" aria-hidden="true"></canvas>
+  <div class="strip"><span>Loop section</span><div id="practiceParts"></div><span id="practiceTempo"></span></div>
+  <p>Choose the part you want to sing.</p>
   <div id="guide"></div>
-  <p id="practice">Pick a singer and start the loop. Their guide fades over eight passes.</p>
-  <button id="startPractice">Play / Stop</button>
+  <div id="practiceScreen"><strong id="practicePitch">—</strong><div><b id="practiceName"></b><p id="practice" role="status"></p></div></div>
+  <div class="strip"><label><input id="fade" type="checkbox"> Fade guide over 8 passes</label><button class="hot" id="startPractice">Play</button></div>
 </dialog>
 
 <dialog id="helpBox" aria-labelledby="quickTitle">
@@ -326,6 +327,6 @@
   <div class="strip"><a id="clip" hidden>Save video</a><button id="finish">Cancel</button></div>
 </dialog>
 </main>
-<script type="module" src="choir.js?v=220"></script>
+<script type="module" src="choir.js?v=230"></script>
 </body>
 </html>

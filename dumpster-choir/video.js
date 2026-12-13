@@ -1,7 +1,7 @@
-import {playbackSong,playbackNote} from './transport.js?v=220'
-import {verticalStage,colors} from './stage.js?v=220'
-import {events,timings,chordForBar,notes} from './music.js?v=220'
-import {bus,channel,sing} from './sound.js?v=220'
+import {playbackSong,playbackNote} from './transport.js?v=230'
+import {verticalStage,colors} from './stage.js?v=230'
+import {events,timings,chordForBar,notes} from './music.js?v=230'
+import {bus,channel,sing} from './sound.js?v=230'
 
 const $=id=>document.getElementById(id)
 export function scene(canvas,s,mix,fx=null){
