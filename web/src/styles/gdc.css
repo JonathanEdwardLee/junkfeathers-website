@@ -3,18 +3,6 @@
    Orpheus Deck Monochrome OLED Hardware System + Zero-Scroll 4-Console Layout
    ============================================================================ */
 
-body:has(.gdc) .site-header {
-  margin: 0 auto;
-  max-width: 1260px;
-  position: static;
-  padding: 0 0.75rem;
-}
-
-body:has(.gdc) .site-home-link,
-body:has(.gdc) .main-navigation a {
-  min-height: 36px;
-}
-
 .gdc {
   color-scheme: dark;
   --gdm-bg: #000000;

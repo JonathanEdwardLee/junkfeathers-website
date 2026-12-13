@@ -465,3 +465,26 @@ a:focus-visible {
     animation: none !important;
   }
 }
+
+/* Keep navigation in the document flow above the music tools. */
+body:has(.gdc, .dc-app) .site-header {
+  margin: 0 auto;
+  max-width: 1260px;
+  position: static;
+  padding: 0 0.75rem;
+}
+
+body:has(.gdc, .dc-app) .site-home-link,
+body:has(.gdc, .dc-app) .main-navigation a {
+  min-height: 36px;
+}
+
+body .dc-app .dc-panel {
+  margin-top: 0.25rem;
+}
+
+@media (max-width: 760px) {
+  body .dc-app .dc-panel {
+    margin-top: 0.15rem;
+  }
+}
