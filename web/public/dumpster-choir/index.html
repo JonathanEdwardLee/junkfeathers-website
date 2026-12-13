@@ -3,17 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow,noarchive">
+<link rel="canonical" href="https://junkfeathers.com/dumpster-choir/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://junkfeathers.com/dumpster-choir/">
+<meta property="og:title" content="Dumpster Choir • Junkfeathers Tech">
+<meta property="og:description" content="Wake six singing raccoons, write a melody and share your own harmony. Free in your browser.">
+<meta property="og:image" content="https://junkfeathers.com/dumpster-choir/choir.png">
+<meta property="og:image:alt" content="Six pixel raccoons singing in a moonlit alley">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Make a song with six pixel raccoons. Map harmonies, sculpt vocal parts, and record a vertical music video in your browser.">
 <title>Dumpster Choir • Junkfeathers Tech</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="panel.css?v=230">
+<link rel="stylesheet" href="panel.css?v=240">
 </head>
 <body data-mobile-mode="play">
 <main>
 <header>
   <div class="brand">
-    <span class="kicker">JUNKFEATHERS TECH // DC–01 V2.3 BETA</span>
+    <span class="kicker">JUNKFEATHERS TECH // DC–01 V2.4</span>
     <div class="titleRow">
       <h1>DUMPSTER CHOIR</h1>
       <input id="songTitle" type="text" maxlength="26" value="3AM DOO-WOP" aria-label="Song title" title="Rename your song">
@@ -48,6 +55,7 @@
   <button id="practiceBtn">Vocal practice</button>
   <button id="help">How to play</button>
   <button id="prefs">Settings</button>
+  <a href="/">Junkfeathers home ↗</a>
   <a href="https://junkfeathers.com/orpheus-deck/" target="_blank" rel="noopener">Orpheus Deck ↗</a>
   <a href="https://junkfeathers.com/guitar-practice/" target="_blank" rel="noopener">GDM ↗</a>
   <a href="https://junkfeathers.com/tech/" target="_blank" rel="noopener">Junkfeathers Tech ↗</a>
@@ -277,9 +285,12 @@
 
 <dialog id="rehearse" aria-labelledby="practiceTitle">
   <div class="strip"><strong id="practiceTitle"><i id="practiceLight"></i> VOCAL PRACTICE</strong><button id="donePractice">Back to choir</button></div>
-  <canvas id="practiceStage" width="480" height="114" aria-hidden="true"></canvas>
+  <div class="practiceBand">
+    <canvas id="practiceStage" width="480" height="114" aria-hidden="true"></canvas>
+    <div id="practiceTaps" role="group" aria-label="Singers in this rehearsal"></div>
+  </div>
   <div class="strip"><span>Loop section</span><div id="practiceParts"></div><span id="practiceTempo"></span></div>
-  <p>Choose the part you want to sing.</p>
+  <p>Choose a part to hear it alone. Tap raccoons to add or mute singers.</p>
   <div id="guide"></div>
   <div id="practiceScreen"><strong id="practicePitch">—</strong><div><b id="practiceName"></b><p id="practice" role="status"></p></div></div>
   <div class="strip"><label><input id="fade" type="checkbox"> Fade guide over 8 passes</label><button class="hot" id="startPractice">Play</button></div>
@@ -290,7 +301,7 @@
   <p><b>Raccoons &amp; Tab Folders:</b> Tap a raccoon on stage to sleep/wake it. Click its name tab below the stage to open its <b>Individual Singer folder</b> (Lock, Vocal Personality, Syllables, Volume, Pan, Roll/Vary/Clear). Click the tab again to close.</p>
   <p><b>Audition:</b> Rolling or varying a line opens the live <b>OLD · NEW · KEEP</b> bar so you can compare ideas while the choir keeps playing.</p>
   <p><b>Piano Roll:</b> Click &amp; drag right to draw a held note. Drag middle to move, right edge to resize, double-click to delete. Hold <b>Ctrl + Scroll</b> or click <b>⤢ Expand</b> to zoom in. Click bar chord headers to pick true 7th / sus2 / sus4 / add9 chords.</p>
-  <p><b>Live Play &amp; O-FX:</b> Use <b>Z–M / Q–U</b> to play notes live. In <b>Stage View</b>, press <b>1–6</b> to toggle raccoons and tap/hold the <b>O-FX</b> pads — whatever you hear is included in your WAV &amp; 9:16 video export.</p>
+  <p><b>Live Play &amp; O-FX:</b> Use <b>Z–M / Q–U</b> to play notes live. In <b>Stage View</b>, press <b>1–6</b> to toggle raccoons and tap/hold the <b>O-FX</b> pads — active effects are applied when you start a WAV or video export.</p>
 </dialog>
 
 <dialog id="fileBox" aria-labelledby="fileTitle">
@@ -327,6 +338,6 @@
   <div class="strip"><a id="clip" hidden>Save video</a><button id="finish">Cancel</button></div>
 </dialog>
 </main>
-<script type="module" src="choir.js?v=230"></script>
+<script type="module" src="choir.js?v=240"></script>
 </body>
 </html>

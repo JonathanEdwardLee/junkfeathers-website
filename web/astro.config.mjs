@@ -8,6 +8,7 @@ export default defineConfig({
   trailingSlash: 'always',
   integrations: [
     sitemap({
+      customPages: ['https://junkfeathers.com/dumpster-choir/'],
       filter: (page) => !page.includes('/play/')
     })
   ]
