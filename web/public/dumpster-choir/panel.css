@@ -1,3 +1,4 @@
+.dc-app {
 /* ============================================================================
    DC-01 — DUMPSTER CHOIR V2.1 BETA // JUNKFEATHERS TECH
    Orpheus Deck / GDM Monochrome OLED Hardware System
@@ -5,7 +6,7 @@
 
 * { box-sizing: border-box; }
 
-:root {
+& {
   color-scheme: dark;
   --dc-bg: #000000;
   --dc-surface: #050505;
@@ -19,7 +20,7 @@
 
 [hidden] { display: none !important; }
 
-body {
+& {
   margin: 0;
   background: var(--dc-bg);
   color: var(--dc-fg);
@@ -27,7 +28,7 @@ body {
   accent-color: var(--dc-fg);
 }
 
-main {
+.dc-panel {
   width: min(calc(100% - 12px), 1080px);
   margin: 4px auto 8px;
   border: 2px solid var(--dc-fg);
@@ -39,7 +40,7 @@ main {
   gap: 5px;
 }
 
-main.perform {
+.dc-panel.perform {
   width: min(calc(100% - 12px), 1320px);
 }
 
@@ -893,7 +894,7 @@ i.lit {
   -webkit-touch-callout: none;
 }
 
-main.rollExpanded #grid {
+.dc-panel.rollExpanded #grid {
   height: 430px;
 }
 
@@ -1135,7 +1136,7 @@ dialog p { margin: 10px 0; color: var(--dc-strong); }
 
 /* Dedicated Mobile 3-Mode Interaction (PLAY | EDIT | STAGE) */
 @media (max-width: 640px) {
-  main, main.perform {
+  .dc-panel, .dc-panel.perform {
     width: 100%;
     margin: 0;
     border-width: 1px;
@@ -1155,23 +1156,23 @@ dialog p { margin: 10px 0; color: var(--dc-strong); }
   .volLabel input { flex: 1; }
 
   /* PLAY mode: Raccoons + Tab Folder + Transport + Quick Presets */
-  body[data-mobile-mode="play"] #scroll,
-  body[data-mobile-mode="play"] .capture,
-  body[data-mobile-mode="play"] #ofxDeck,
-  body[data-mobile-mode="play"] .rollTools { display: none !important; }
+  &[data-mobile-mode="play"] #scroll,
+  &[data-mobile-mode="play"] .capture,
+  &[data-mobile-mode="play"] #ofxDeck,
+  &[data-mobile-mode="play"] .rollTools { display: none !important; }
 
   /* EDIT mode: Expanded Piano Roll + Chords + Whole-Song Controls */
-  body[data-mobile-mode="edit"] #stage,
-  body[data-mobile-mode="edit"] #ofxDeck,
-  body[data-mobile-mode="edit"] .capture { display: none !important; }
-  body[data-mobile-mode="edit"] #grid { height: 48svh; }
+  &[data-mobile-mode="edit"] #stage,
+  &[data-mobile-mode="edit"] #ofxDeck,
+  &[data-mobile-mode="edit"] .capture { display: none !important; }
+  &[data-mobile-mode="edit"] #grid { height: 48svh; }
 
   /* STAGE mode: Big Raccoons + O-FX Live Deck + 9:16 Recording */
-  body[data-mobile-mode="stage"] #scroll,
-  body[data-mobile-mode="stage"] .telemetry,
-  body[data-mobile-mode="stage"] #desk,
-  body[data-mobile-mode="stage"] .rollTools { display: none !important; }
-  body[data-mobile-mode="stage"] #ofxDeck { display: flex !important; }
+  &[data-mobile-mode="stage"] #scroll,
+  &[data-mobile-mode="stage"] .telemetry,
+  &[data-mobile-mode="stage"] #desk,
+  &[data-mobile-mode="stage"] .rollTools { display: none !important; }
+  &[data-mobile-mode="stage"] #ofxDeck { display: flex !important; }
 }
 
 /* Keep the character, role and live readout in independent slots. */
@@ -1199,7 +1200,7 @@ dialog p { margin: 10px 0; color: var(--dc-strong); }
   #singers button:not(.singerTab) { min-height:32px; }
   #singers .folderOpen::after { display:none; }
   #singers .sPrimary { font-size:12px; }
-  body[data-mobile-mode="edit"] main.rollExpanded #grid { height: max(62svh,430px); }
+  &[data-mobile-mode="edit"] .dc-panel.rollExpanded #grid { height: max(62svh,430px); }
 }
 
 #trackMap label {display:grid;grid-template-columns:1fr 1.4fr;align-items:center;margin:5px 0}
@@ -1225,3 +1226,4 @@ dialog p { margin: 10px 0; color: var(--dc-strong); }
 #practiceTaps button { min-width:0; padding:0; background:transparent; border:0; box-shadow:none; touch-action:manipulation; }
 #practiceTaps button:focus-visible { outline:2px solid white; outline-offset:-3px; }
 @media (hover:hover) { #practiceTaps button:hover { box-shadow:inset 0 -3px #fff; } }
+}

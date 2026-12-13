@@ -1,0 +1,30 @@
+---
+interface Props {
+  name: string;
+  title: string;
+  description: string;
+  features: string[];
+  image?: string;
+}
+const { name, title, description, features, image } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const app = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name, url, description, image,
+  applicationCategory: 'MultimediaApplication',
+  operatingSystem: 'Any',
+  browserRequirements: 'Requires JavaScript and Web Audio',
+  featureList: features,
+  publisher: { '@type': 'Organization', name: 'Junkfeathers Tech', url: 'https://junkfeathers.com/tech/' },
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+---
+<meta property="og:type" content="website" />
+<meta property="og:url" content={url} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+{image && <meta property="og:image" content={image} />}
+{image && <meta property="og:image:alt" content="Six pixel raccoons singing in a moonlit alley" />}
+<meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+<script type="application/ld+json" is:inline set:html={JSON.stringify(app).replace(/</g, '\\u003c')} />
