@@ -1,4 +1,5 @@
-import {vowels,seq,events,timings,roles,cast,diction} from './music.js?v=210'
+import {playbackSong,playbackNote} from './transport.js?v=220'
+import {vowels,seq,events,timings,roles,cast,diction} from './music.js?v=220'
 
 const glottalCache=new WeakMap()
 const noiseCache=new WeakMap()
@@ -358,15 +359,14 @@ function encodeWavBuffer(result,rate){
 
 export async function wav(s,parts,levels,volume,fx=null){
  const rate=44100
- const slowMul=fx?.slow?0.88:1
- const effSong=slowMul<1?{...s,bpm:Math.round(s.bpm*slowMul)}:s
+ const effSong=playbackSong(s,fx)
  const duration=timings(effSong)[32]
  const tail=s.space==='Cathedral'?2.2:s.space==='Dry'?0.2:1.0
  const ctx=new OfflineAudioContext(2,Math.ceil(rate*(parts.length*duration+tail)),rate)
  const g=bus(ctx,volume,null,s.space||'Alley',fx,effSong.bpm)
  const inputs=seq(7).map(v=>channel(ctx,g,s.pan[v]).input)
  parts.forEach((p,i)=>events(effSong,p).forEach(e=>{
-   const ev=slowMul<1?{...e,n:e.n-2}:e
+   const ev=playbackNote(e,fx)
    sing(ctx,inputs[e.v],ev,i*duration,effSong,levels[e.v])
  }))
  const result=await ctx.startRendering()
@@ -375,9 +375,10 @@ export async function wav(s,parts,levels,volume,fx=null){
 }
 
 export async function wavStems(s,parts,levels,volume,fx=null){
+ s=playbackSong(s,fx)
  const rate=44100
  const duration=timings(s)[32]
- const tail=s.space==='Cathedral'?2.0:s.space==='Dry'?0.2:0.9
+ const tail=s.space==='Cathedral'?2.2:s.space==='Dry'?0.2:1.0
  const slug=(s.title||'Dumpster-Choir').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'')||'Dumpster-Choir'
  let exported=0
  for(let v=0;v<7;v++){
@@ -385,7 +386,7 @@ export async function wavStems(s,parts,levels,volume,fx=null){
    const ctx=new OfflineAudioContext(2,Math.ceil(rate*(parts.length*duration+tail)),rate)
    const g=bus(ctx,volume,null,s.space||'Alley',fx,s.bpm)
    const input=channel(ctx,g,s.pan[v]||0).input
-   parts.forEach((p,i)=>events(s,p).filter(e=>e.v===v).forEach(e=>sing(ctx,input,e,i*duration,s,levels[v])))
+   parts.forEach((p,i)=>events(s,p).filter(e=>e.v===v).forEach(e=>sing(ctx,input,playbackNote(e,fx),i*duration,s,levels[v])))
    const result=await ctx.startRendering()
    const label=v<6?`${String(v+1).padStart(2,'0')}-${cast[v]}-${roles[v]}`:'07-Chords'
    download(encodeWavBuffer(result,rate),'wav',`${slug}_${label}`)
