@@ -2,6 +2,7 @@ export type TechProjectId =
   | 'orpheus'
   | 'ofx'
   | 'gdm'
+  | 'choir'
   | 'chronos'
   | 'agora'
   | 'ichor'
@@ -95,6 +96,15 @@ export const techProjects: TechProject[] = [
       { label: 'OPEN GDM', href: '/guitar-practice/', style: 'primary' },
       { label: 'PRACTICE GUIDE', href: '/guitar-practice/#guide-heading', style: 'secondary' },
     ],
+  },
+  {
+    id: 'choir',
+    name: 'Dumpster Choir',
+    selector: 'DC-01',
+    type: 'FREE VOCAL HARMONY GENERATOR',
+    description: 'Write a melody for six singing raccoons, rehearse individual harmonies and export MIDI or WAV stems.',
+    status: 'PLAY IN YOUR BROWSER',
+    actions: [{ label: 'OPEN DUMPSTER CHOIR', href: '/dumpster-choir/', style: 'primary' }],
   },
   {
     id: 'agora',

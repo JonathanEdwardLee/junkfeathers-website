@@ -1,23 +1,18 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="canonical" href="https://junkfeathers.com/dumpster-choir/">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://junkfeathers.com/dumpster-choir/">
-<meta property="og:title" content="Dumpster Choir • Junkfeathers Tech">
-<meta property="og:description" content="Wake six singing raccoons, write a melody and share your own harmony. Free in your browser.">
-<meta property="og:image" content="https://junkfeathers.com/dumpster-choir/choir.png">
-<meta property="og:image:alt" content="Six pixel raccoons singing in a moonlit alley">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="Make a song with six pixel raccoons. Map harmonies, sculpt vocal parts, and record a vertical music video in your browser.">
-<title>Dumpster Choir • Junkfeathers Tech</title>
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="panel.css?v=240">
-</head>
-<body data-mobile-mode="play">
-<main>
+---
+import Layout from '../layouts/Layout.astro';
+import ToolMetadata from '../components/ToolMetadata.astro';
+const title = 'Dumpster Choir – Free Online Vocal Harmony Generator';
+const description = 'Write a melody or import MIDI, hear six singing raccoons harmonize, and practice each vocal part. Export MIDI, WAV stems or a vertical video free in your browser.';
+---
+<Layout title={title} description={description}>
+  <Fragment slot="head">
+    <ToolMetadata name="Dumpster Choir" title={title} description={description}
+      image="https://junkfeathers.com/dumpster-choir/choir.png"
+      features={['Six singing raccoons', 'Automatic harmonies', 'Vocal practice', 'MIDI import and export', 'WAV stems', 'Vertical video recording']} />
+    <link rel="stylesheet" href="/dumpster-choir/panel.css?v=241" />
+  </Fragment>
+  <div class="dc-app" data-mobile-mode="play">
+    <article class="dc-panel" aria-label="Dumpster Choir">
 <header>
   <div class="brand">
     <span class="kicker">JUNKFEATHERS TECH // DC–01 V2.4</span>
@@ -337,7 +332,32 @@
   <video controls playsinline id="preview" hidden></video>
   <div class="strip"><a id="clip" hidden>Save video</a><button id="finish">Cancel</button></div>
 </dialog>
-</main>
-<script type="module" src="choir.js?v=240"></script>
-</body>
-</html>
+    </article>
+  </div>
+  <section class="choir-guide" aria-labelledby="choir-guide-heading">
+    <h2 id="choir-guide-heading">Dumpster Choir guide</h2>
+    <p>Dumpster Choir is a free vocal harmony generator for singers and songwriters. Give six raccoons a melody and hear how the parts fit together before you sing them yourself.</p>
+    <details>
+      <summary>How do I make a harmony from my melody?</summary>
+      <p>Choose the lead singer and draw notes on the piano roll, or open the menu and import a MIDI file. On a phone, switch to Edit to see the roll. Try a different harmony style under Whole Song. Use Follow lead to return an edited part to automatic harmony.</p>
+    </details>
+    <details>
+      <summary>How can I learn one vocal part?</summary>
+      <p>Open Vocal practice, choose the singers you want to hear and loop a short section. Sing along, then try Fade guide over 8 passes to hear whether you can hold your line as the guide gets quieter.</p>
+    </details>
+    <details>
+      <summary>Can I use the parts in my recording software?</summary>
+      <p>Yes. Choose Save / Export for MIDI notes you can edit, a WAV mix or individual WAV stems. Save a JSON project to keep editing in Dumpster Choir. You can also record a vertical video.</p>
+    </details>
+    <p>Playing along on guitar? Try the <a href="/guitar-practice/">Guitar Discipline Machine metronome and scale exercises</a>.</p>
+  </section>
+  <script is:inline type="module" src="/dumpster-choir/choir.js?v=241"></script>
+</Layout>
+
+<style>
+  .choir-guide { max-width: var(--jf-max-width); margin: 2rem auto; padding: 0 1rem; }
+  .choir-guide h2 { font-size: 1.1rem; }
+  .choir-guide details { border-top: 1px solid var(--jf-gray-soft); }
+  .choir-guide summary { cursor: pointer; padding: .8rem 0; font-weight: bold; }
+  .choir-guide p { color: var(--jf-gray-strong); }
+</style>

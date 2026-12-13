@@ -1,12 +1,12 @@
 <!doctype html><meta charset="utf-8"><title>Choir QA</title>
 <pre id="report">Checking…</pre><iframe width="1100" height="900"></iframe>
 <script type="module">
-import {buildFromStarter,encodeShare,STORE_KEY} from '../public/dumpster-choir/storage.js'
-import {starters} from '../public/dumpster-choir/music.js'
+import {buildFromStarter,encodeShare,STORE_KEY} from '../dist/dumpster-choir/storage.js'
+import {starters} from '../dist/dumpster-choir/music.js'
 const frame=document.querySelector('iframe'),report=document.querySelector('pre')
 const check=(ok,name)=>{report.textContent+='\n'+(ok?'PASS ':'FAIL ')+name}
 const open=async hash=>{
-  await new Promise(resolve=>{frame.onload=resolve;frame.src='../public/dumpster-choir/index.html?test='+Date.now()+hash})
+  await new Promise(resolve=>{frame.onload=resolve;frame.src='../dist/dumpster-choir/index.html?test='+Date.now()+hash})
   frame.contentWindow.addEventListener('error',e=>check(false,e.message))
 }
 const q=s=>frame.contentDocument.querySelector(s)
