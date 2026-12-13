@@ -16,7 +16,7 @@ const isBlack=n=>[1,3,6,8,10].includes(n%12)
 
 $('expandRoll').onclick=()=>{
   grid.style.height=''
-  const on=document.querySelector('main').classList.toggle('rollExpanded')
+  const on=document.querySelector('.dc-panel').classList.toggle('rollExpanded')
   $('expandRoll').setAttribute('aria-pressed',String(on))
   $('expandRoll').textContent=on?'⤡ Compact':'⤢ Expand'
   draw()
@@ -345,6 +345,7 @@ grid.ondblclick=e=>{
 // Global keyboard shortcuts (with clean dialog/input focus protection)
 const qwertyMap={z:60,s:61,x:62,d:63,c:64,v:65,g:66,b:67,h:68,n:69,j:70,m:71,q:72,'2':73,w:74,'3':75,e:76,r:77,'5':78,t:79,'6':80,y:81,'7':82,u:83}
 document.addEventListener('keydown',e=>{
+  if(e.target!==document.body&&!e.target.closest?.('.dc-app'))return
   if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName))return
   if(document.querySelector('dialog[open]'))return
   if(e.key===' '&&document.activeElement!==grid&&document.activeElement?.tagName!=='BUTTON'){

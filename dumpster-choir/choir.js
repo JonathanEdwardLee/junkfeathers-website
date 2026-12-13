@@ -1,6 +1,6 @@
 import {mountImport} from './midi-import.js?v=230'
 import {playbackSong,playbackNote} from './transport.js?v=230'
-import {mountEditor} from './editor.js?v=230'
+import {mountEditor} from './editor.js?v=241'
 import {STORE_KEY,options,defaultPan,flags,buildFromStarter,decode,loadSavedSong,getLibrary,setLibrary,getSnapshots,pushRecoverySnapshot,persist,encodeShare,decodeShare} from './storage.js?v=230'
 import {
   score,reroll,roles as names,cast,personalities,spaces,voicings,qualities,patterns,diction,
@@ -673,11 +673,11 @@ $('copy').onclick=()=>edit(()=>{s.parts[(part+1)%3]=structuredClone(current());m
 function setPerformanceView(on){
   resetSelection();performanceView=on
   grid.style.height=''
-  if(on||document.body.dataset.mobileMode==='stage'){
-    document.body.dataset.mobileMode=on?'stage':'edit'
-    document.querySelectorAll('.mobileModes button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mmode===document.body.dataset.mobileMode)))
+  if(on||document.querySelector('.dc-app').dataset.mobileMode==='stage'){
+    document.querySelector('.dc-app').dataset.mobileMode=on?'stage':'edit'
+    document.querySelectorAll('.mobileModes button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mmode===document.querySelector('.dc-app').dataset.mobileMode)))
   }
-  document.querySelector('main').classList.toggle('perform',performanceView)
+  document.querySelector('.dc-panel').classList.toggle('perform',performanceView)
   $('ofxDeck').hidden=!performanceView
   $('show').textContent=performanceView?'Edit deck':'Stage view'
   $('show').setAttribute('aria-pressed',performanceView)
@@ -735,7 +735,7 @@ document.querySelectorAll('.ofxPad').forEach(pad=>{
 document.querySelectorAll('.mobileModes button').forEach(btn=>{
   btn.onclick=()=>{
     const mode=btn.dataset.mmode
-    document.body.dataset.mobileMode=mode
+    document.querySelector('.dc-app').dataset.mobileMode=mode
     document.querySelectorAll('.mobileModes button').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)))
     setPerformanceView(mode==='stage')
   }
