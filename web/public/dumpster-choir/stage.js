@@ -21,6 +21,36 @@ const head=[
 const furPal=['#92959e','#a49c8b','#8c9e9b','#797e92','#ada0a5','#ab8974']
 const ink='#10111c', light='#fff0cb'
 
+// Crisp 3x5 pixel-art bitmap font (scaled 2x -> 6x10 px per glyph) so singing syllables
+// like LA, ZIP, DOO, WAH, BOM are 100% razor-sharp on a pixelated 480x114 canvas.
+const pxFont={
+ A:['010','101','111','101','101'],
+ B:['110','101','110','101','110'],
+ C:['011','100','100','100','011'],
+ D:['110','101','101','101','110'],
+ E:['111','100','110','100','111'],
+ F:['111','100','110','100','100'],
+ G:['011','100','101','101','011'],
+ H:['101','101','111','101','101'],
+ I:['111','010','010','010','111'],
+ J:['001','001','001','101','010'],
+ K:['101','101','110','101','101'],
+ L:['100','100','100','100','111'],
+ M:['101','111','101','101','101'],
+ N:['110','101','101','101','101'],
+ O:['010','101','101','101','010'],
+ P:['110','101','110','100','100'],
+ R:['110','101','110','101','101'],
+ S:['011','100','010','001','110'],
+ T:['111','010','010','010','010'],
+ U:['101','101','101','101','011'],
+ V:['101','101','101','101','010'],
+ W:['101','101','101','111','101'],
+ X:['101','101','010','101','101'],
+ Y:['101','101','010','010','010'],
+ Z:['111','001','010','100','111']
+}
+
 // Use the audio clock for each syllable, including repeated pitches and rests.
 export function articulation(event,t){
  if(!event)return 0
@@ -50,25 +80,39 @@ function makeHelpers(c){
    if(h>=6)box(x-w+3,y+h-3,2*w-5,1,'#ffafb0')
    if(vowel==='Ee'||vowel==='Ah'&&h>6)box(x-w+2,y+1,2*w-3,1,light)
  }
+ // Crisp pixel-art speech bubble using the 3x5 bitmap font at 2x scale
  function drawBubble(x,y,text,color){
    if(!text)return
-   const label=text.toUpperCase()
-   const w=label.length*5+8
-   const bx=Math.round(x-w/2), by=Math.round(y)
-   box(bx-1,by-1,w+2,11,ink)
-   box(bx,by,w,9,'#0a0b12')
-   box(bx,by,w,1,color)
-   box(bx,by+8,w,1,color)
-   box(bx,by,1,9,color)
-   box(bx+w-1,by,1,9,color)
-   box(Math.round(x)-1,by+9,3,2,color)
-   c.fillStyle=light
-   c.font='bold 7px monospace'
-   c.textAlign='center'
-   c.fillText(label,Math.round(x),by+7)
-   c.textAlign='start'
+   const chars=[...text.toUpperCase()].filter(ch=>pxFont[ch])
+   if(!chars.length)return
+   const scale=2, gw=3*scale, gap=2
+   const tw=chars.length*gw+(chars.length-1)*gap
+   const padX=4, padY=3
+   const bw=tw+padX*2, bh=5*scale+padY*2
+   const bx=Math.max(2,Math.min(c.canvas.width-bw-2,Math.round(x-bw/2)))
+   const by=Math.max(2,Math.round(y))
+   // Solid black backing + crisp colored pixel frame + pointer tail
+   box(bx-1,by-1,bw+2,bh+2,ink)
+   box(bx,by,bw,bh,'#000000')
+   box(bx,by,bw,1,color)
+   box(bx,by+bh-1,bw,1,color)
+   box(bx,by,1,bh,color)
+   box(bx+bw-1,by,1,bh,color)
+   const tailX=Math.max(bx+3,Math.min(bx+bw-6,Math.round(x)-1))
+   box(tailX,by+bh,3,2,color)
+   // Draw razor-sharp pixel glyphs
+   let cx=bx+padX
+   for(const ch of chars){
+     const rows=pxFont[ch]
+     for(let r=0;r<5;r++){
+       for(let col=0;col<3;col++){
+         if(rows[r][col]==='1')box(cx+col*scale,by+padY+r*scale,scale,scale,'#ffffff')
+       }
+     }
+     cx+=gw+gap
+   }
  }
- function drawSinger(v,center,baseY,active,enabled,mix,time,t,vowel,beat,pulse,reduced,selectedVoice=-1){
+ function drawSinger(v,center,baseY,active,enabled,mix,time,t,vowel,beat,pulse,reduced,selectedVoice=-1,soloVoice=-1,hasClash=false){
    const color=colors[v], on=mix[v]>0
    const event=on?active[v]:null, age=event?t-event.t:0
    const open=articulation(event,t)
@@ -77,16 +121,19 @@ function makeHelpers(c){
    const sway=reduced?0:Math.sin((beat===null?time*.9:beat*Math.PI/2)+v*.75)
    const performing=event&&!reduced
    const sustained=performing?Math.min(1,age*4,(event.len-age)*5):0
+   const soloBoost=soloVoice===v?-2:0
    const lean=performing?[accent*3,sway*3,-accent*4,0,sway*2,-sway*3][v]:0
    const x=center+Math.round(sway*(event?3:1)+lean)
    const bob=reduced?0:Math.round(Math.sin(time*2+v)*1.1-lift-3*accent+2*pulse+(v===3?5*pulse:v===4?-4*sustained:0))
-   const y=baseY+34+bob+[0,5,2,-4,6,1][v]+(on?0:3)
+   const y=baseY+34+bob+soloBoost+[0,5,2,-4,6,1][v]+(on?0:3)
    const blink=!reduced&&((time+v*.74)%4<.14||event&&age>.45&&event.n>71)
    const fur=furPal[v]
    const pal={'#':ink,a:fur,b:'#50505e',c:'#eee2cd',e:blink?ink:'#fff',p:'#cc8588'}
 
-   // Subtle floor spotlight when selected in editor
-   if(selectedVoice===v){
+   // Active editor / solo spotlight on floor
+   if(soloVoice===v){
+     box(center-38,baseY+107,76,4,'#ffffff')
+   }else if(selectedVoice===v){
      box(center-36,baseY+108,72,3,color)
    }
 
@@ -147,6 +194,9 @@ function makeHelpers(c){
        }
        if(v===2&&!blink)box(ex+(sway<0?-3:0),y+28,3,3,ink)
      }
+   }else if(!reduced&&!blink&&Math.sin(time*0.7+v*2.1)>0.85){
+     // Subtle idle glance sideways during rests
+     for(const eye of [-1,1])box(x+eye*11-2,y+28,3,3,ink)
    }
    if(event&&!reduced){
      const ny=Math.max(baseY+3,y-4-Math.round(Math.min(1,age*2)*12))
@@ -168,13 +218,25 @@ function makeHelpers(c){
    }
    if(v===1||v===4){box(x-15,y,31,9,color);box(x-20,y+7,41,4,ink);box(x-5,y-6,10,6,color)}
    if(v===2){box(x-24,y+6,17,7,color);box(x-19,y+2,7,15,color);box(x-17,y+7,4,4,light)}
-   if(v===3){for(const a of [-20,4]){box(x+a,y+23,17,13,ink);box(x+a+2,y+24,13,2,color);if(performing&&pulse>.35)box(x+a+4,y+26,3,4,light)}}
+   if(v===3){
+     // Grom's shades: drop slightly with an unimpressed sideways glare when someone goes off-key!
+     const glareDrop=hasClash&&!reduced?4:0
+     for(const a of [-20,4]){
+       if(glareDrop){
+         box(x+a+2,y+22,12,4,'#ffffff')
+         box(x+a+3,y+23,4,3,ink)
+       }
+       box(x+a,y+23+glareDrop,17,12,ink)
+       box(x+a+2,y+24+glareDrop,13,2,color)
+       if(performing&&pulse>.35&&!glareDrop)box(x+a+4,y+26,3,4,light)
+     }
+   }
    box(center-1,baseY+94,3,20,ink);box(center-6,baseY+88,13,13,ink);box(center-4,baseY+89,9,8,'#9599a1')
    for(let k=0;k<3;k++)box(center-4,baseY+91+2*k,9,1,'#434653')
    box(center-2,baseY+102,5,2,event?color:pal.b)
-   // Crisp syllable bubble on fresh attacks
-   if(event&&event.syllable&&age<Math.min(0.38,event.len)&&!reduced){
-     const by=Math.max(baseY+3,y-13-Math.round(age*14))
+   // Razor-sharp pixel-art syllable speech bubble
+   if(event&&event.syllable&&age<Math.min(0.42,event.len)&&!reduced){
+     const by=Math.max(baseY+2,y-19-Math.round(age*10))
      drawBubble(center,by,event.syllable,color)
    }
    if(!on)box(center-40,baseY,80,114,'#10111c80')
@@ -218,29 +280,26 @@ export function stage(el,moonX=238){
  }
  alley()
  const bg=c.getImageData(0,0,480,114)
- return function draw(active,enabled,mix,time,t,vowel,beat,reduced,selectedVoice=-1){
+ return function draw(active,enabled,mix,time,t,vowel,beat,reduced,selectedVoice=-1,soloVoice=-1,hasClash=false){
    c.putImageData(bg,0,0)
    const pulse=beat===null||reduced?0:Math.pow(Math.max(0,1-(beat%1)*2.6),2)
    if(reduced)time=0
-   // Beat-reactive string light glow
    if(pulse>.12&&!reduced){
      for(const [lx,ly] of lights){
        box(lx-2,ly-1,6,6,'#ffbd6440')
        box(lx-1,ly,4,4,'#fff0cb99')
      }
    }
-   // Harmony-lock sparkles when 4+ voices sing together
    const singingCount=active.filter((e,v)=>e&&mix[v]>0).length
    if(singingCount>=4&&!reduced){
      for(let k=0;k<6;k++){
        const sx=(k*83+Math.floor(time*18))%460+10
        const sy=10+(k*19)%34
-       const on=(Math.floor(time*6)+k)%2===0
-       if(on){box(sx,sy,2,2,light);box(sx-1,sy+1,4,1,'#ffbd6488')}
+       if((Math.floor(time*6)+k)%2===0){box(sx,sy,2,2,light);box(sx-1,sy+1,4,1,'#ffbd6488')}
      }
    }
    for(let v=0;v<6;v++){
-     drawSinger(v,40+v*80,0,active,enabled,mix,time,t,vowel,beat,pulse,reduced,selectedVoice)
+     drawSinger(v,40+v*80,0,active,enabled,mix,time,t,vowel,beat,pulse,reduced,selectedVoice,soloVoice,hasClash)
    }
  }
 }
@@ -253,14 +312,11 @@ export function verticalStage(el){
  function alley2Tier(){
    for(let y=0;y<140;y++)box(0,y,240,1,'hsl('+(235+y*.35)+' 35% '+(12+y*.22)+'%)')
    for(let k=0;k<45;k++)box(k*97%240,k*k*5%78,1,1,'#e9dfaa')
-   // Full moon centered in the alley sky
    for(let y=-14;y<=14;y++){const x=Math.round(Math.sqrt(196-y*y));box(120-x,26+y,x*2,1,light)}
-   // Pine silhouettes
    for(let k=0;k<20;k++){
      const x=k*13-4,h=22+(k*19)%30
      for(let j=0;j<h;j+=2){const w=Math.floor(j*.28)%10+2;box(x-w,118-h+j,w*2,6,'#19242e')}
    }
-   // Side brick buildings
    for(const x of [-18,200]){
      box(x,0,58,240,'#302638')
      for(let y=2;y<236;y+=6)for(let j=0;j<3;j++)box(x+j*18+(y%12),y,16,5,'#443344')
@@ -269,7 +325,6 @@ export function verticalStage(el){
        for(let j=0;j<2;j++)for(let i=0;i<2;i++)box(x+18+j*11,wy+2+i*10,9,8,'#bb7652')
      }
    }
-   // String lights across top
    for(let i=0;i<240;i++){
      const y=6+11*Math.sin(Math.PI*i/240)
      box(i,y,1,1,ink)
@@ -278,11 +333,9 @@ export function verticalStage(el){
        box(i,y,2,5,ink);box(i-1,y+4,4,4,'#ffbd64');box(i,y+5,2,3,light)
      }
    }
-   // Upper fire-escape / ledge tier (y = 122..130)
    box(0,118,240,12,'#171b26')
    box(6,118,228,4,'#587377');box(4,122,232,5,ink)
    for(let k=0;k<11;k++)box(14+k*21,112,2,10,'#3b4b54')
-   // Lower alley wall + dumpsters (y = 130..240)
    box(0,127,240,113,'#171b26')
    for(let j=0;j<2;j++){
      const x=j*120
@@ -311,9 +364,7 @@ export function verticalStage(el){
        if((Math.floor(time*6)+k)%2===0){box(sx,sy,2,2,light);box(sx-1,sy+1,4,1,'#ffbd6488')}
      }
    }
-   // Top tier: Lead (0), Alto (1), Tenor (2)
-   for(let v=0;v<3;v++)drawSinger(v,40+v*80,14,active,enabled,mix,time,t,vowel,beat,pulse,reduced,-1)
-   // Bottom tier: Bass (3), Soprano (4), Baritone (5)
-   for(let v=3;v<6;v++)drawSinger(v,40+(v-3)*80,126,active,enabled,mix,time,t,vowel,beat,pulse,reduced,-1)
+   for(let v=0;v<3;v++)drawSinger(v,40+v*80,14,active,enabled,mix,time,t,vowel,beat,pulse,reduced,-1,-1,false)
+   for(let v=3;v<6;v++)drawSinger(v,40+(v-3)*80,126,active,enabled,mix,time,t,vowel,beat,pulse,reduced,-1,-1,false)
  }
 }

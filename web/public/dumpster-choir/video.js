@@ -1,9 +1,9 @@
-import {verticalStage,colors} from './stage.js?v=200'
-import {events,timings,chordForBar,notes} from './music.js?v=200'
-import {bus,channel,sing} from './sound.js?v=200'
+import {verticalStage,colors} from './stage.js?v=210'
+import {events,timings,chordForBar,notes} from './music.js?v=210'
+import {bus,channel,sing} from './sound.js?v=210'
 
 const $=id=>document.getElementById(id)
-export function scene(canvas,s,mix){
+export function scene(canvas,s,mix,fx=null){
  const strip=document.createElement('canvas')
  strip.width=240;strip.height=240
  const paint=verticalStage(strip),g=canvas.getContext('2d')
@@ -12,22 +12,20 @@ export function scene(canvas,s,mix){
  function title(text,y,size,color='#fff'){
    g.fillStyle=color;g.font='bold '+size+'px monospace';g.fillText(text,360,y,660)
  }
+ const activeFx=fx?['lofi','echo','slow','stutter'].filter(k=>fx[k]).map(k=>k.toUpperCase()):[]
  return ({letter,part,list},time,t,duration)=>{
    const active=[]
    for(const e of list)if(t>=e.t&&t<e.t+e.len)active[e.v]=e
    paint(active,s.enabled,mix,time,t,s.vowel,t*s.bpm/60,false)
-   // Pure OLED black Orpheus Deck frame
    g.fillStyle='#000000';g.fillRect(0,0,720,1280)
    g.strokeStyle='#ffffff';g.lineWidth=4;g.strokeRect(18,18,684,1244)
    title('JUNKFEATHERS TECH // DC-01',68,20,'#9a9a9a')
    title((s.title||'DUMPSTER CHOIR').toUpperCase(),122,46,'#ffffff')
-   // Seamless 2-tier 720x720 pixel stage (scaled crisp 3x from 240x240)
    g.strokeStyle='#ffffff';g.lineWidth=3;g.strokeRect(24,148,672,672)
    g.drawImage(strip,0,0,240,240,24,148,672,672)
    const bar=Math.min(3,Math.floor(t*4/duration))
    const ch=chordForBar(s,part,bar)
    title(letter+' / '+ch.name+' ('+ch.roman+')  ·  '+notes[s.key]+' '+s.scale.toUpperCase()+'  ·  '+s.bpm+' BPM',874,26,'#ffffff')
-   // 6-voice visualizer strip
    g.fillStyle='#080808';g.fillRect(36,906,648,186)
    g.strokeStyle='#333333';g.lineWidth=2;g.strokeRect(36,906,648,186)
    for(let i=0;i<16;i++){
@@ -39,17 +37,21 @@ export function scene(canvas,s,mix){
      g.fillRect(40+640*e.t/duration,y,Math.max(4,640*e.len/duration-2),10)
    }
    g.fillStyle='#ffffff';g.fillRect(40+t*640/duration,908,3,182)
-   title((s.style||'CAMPFIRE').toUpperCase()+' · '+(s.space||'ALLEY').toUpperCase(),1144,20,'#a0a0a0')
+   const meta=(s.style||'CAMPFIRE').toUpperCase()+' · '+(s.space||'ALLEY').toUpperCase()+(activeFx.length?' · O-FX: '+activeFx.join('+'):'')
+   title(meta,1144,20,'#a0a0a0')
    title('junkfeathers.com/dumpster-choir',1212,24,colors[0])
  }
 }
 
-export function record(ctx,s,order,mix,volume){
+export function record(ctx,s,order,mix,volume,fx=null){
  const dialog=$('film'),canvas=$('portrait'),video=$('preview'),link=$('clip'),status=$('report')
- const duration=timings(s)[32],total=duration*order.length
+ const slowMul=fx?.slow?0.88:1
+ const effSong=slowMul<1?{...s,bpm:Math.round(s.bpm*slowMul)}:s
+ const duration=timings(effSong)[32],total=duration*order.length
  const chunks=[],parts=[...order].map(letter=>{
-   const part=s.parts['ABC'.indexOf(letter)]
-   return {letter,part,list:events(s,part).filter(e=>mix[e.v])}
+   const part=effSong.parts['ABC'.indexOf(letter)]
+   const list=events(effSong,part).filter(e=>mix[e.v]).map(e=>slowMul<1?{...e,n:e.n-2}:e)
+   return {letter,part,list}
  })
  let stream,recorder,frame,output,url,aborted=false
  function release(){
@@ -76,7 +78,7 @@ export function record(ctx,s,order,mix,volume){
  dialog.showModal()
  if(!parts.some(p=>p.list.length))return fail('Add a note or turn on chord backing first.')
  try{
-   const draw=scene(canvas,s,mix)
+   const draw=scene(canvas,effSong,mix,fx)
    draw(parts[0],0,0,duration)
    const mimeType=['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/webm;codecs=vp8,opus','video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))
    if(!mimeType)throw Error()
@@ -98,10 +100,10 @@ export function record(ctx,s,order,mix,volume){
      $('finish').textContent='Done'
    }
    output=ctx.createGain()
-   output.connect(bus(ctx,volume,audio,s.space||'Alley'))
-   const inputs=mix.map((_,v)=>channel(ctx,output,s.pan[v]).input)
+   output.connect(bus(ctx,volume,audio,effSong.space||'Alley',fx,effSong.bpm))
+   const inputs=mix.map((_,v)=>channel(ctx,output,effSong.pan[v]).input)
    function schedule(i){
-     for(const e of parts[i].list)sing(ctx,inputs[e.v],e,start+i*duration,s,mix[e.v])
+     for(const e of parts[i].list)sing(ctx,inputs[e.v],e,start+i*duration,effSong,mix[e.v])
    }
    document.addEventListener('visibilitychange',visibility)
    recorder.start()
