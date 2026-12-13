@@ -2,7 +2,7 @@ import {
   score,reroll,roles as names,cast,personalities,spaces,voicings,qualities,patterns,diction,
   voiceChoices,notes,scales,styles,vowels,seq,nearest,inScale,chord,chordForBar,
   noteRole,transposeSong,rows,generate,surprise,starters,guess,timings,events
-} from './music.js?v=220'
+} from './music.js?v=230'
 const STORE_KEY='jf-dc-01-v1'
 const LIB_KEY='jf-dc-01-library'
 const SNAP_KEY='jf-dc-01-snapshots'
@@ -71,7 +71,7 @@ function decode(raw){
   delete a.chain
   if(typeof a.title!=='string')a.title='DUMPSTER CHOIR'
   a.title=a.title.slice(0,26)
-  if(typeof a.order!=='string'||!/^[ABC]{0,12}$/.test(a.order)||!index(a.bed,101))throw Error('Invalid order/bed')
+  if(typeof a.order!=='string'||!/^[ABC]{0,12}$/.test(a.order)||!index(a.bed,201))throw Error('Invalid order/bed')
   if(!index(a.count-1,6))throw Error('Invalid count')
   if(!rawSong.parts)throw Error('Missing sections')
   if(!rawSong.enabled)a.enabled=seq(6).map(i=>i<a.count)

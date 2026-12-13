@@ -1,3 +1,4 @@
+import {diphthongs} from './music.js?v=230'
 export const colors=['#ffb754','#8fe1d2','#ed8c96','#aba1ef','#e7db7a','#8bbcfa']
 const head=[
 '..###...........###..',
@@ -56,17 +57,36 @@ export function articulation(event,t){
  if(!event)return 0
  const age=t-event.t
  const short=['Zip','Zap'].includes(event.syllable)
- const left=(short?Math.min(.25,event.len*.75):event.len)-age
+ const breath=event.phraseEnd&&!['Chip','Robot'].includes(event.persona)?Math.min(.045,event.len*.09):0
+ const left=(short?Math.min(.24,event.len*.75):event.len-breath)-age
  if(age<=0||left<=0)return 0
  const attack=Math.min(1,age/Math.min(.048,event.len*.25))
  const release=Math.min(1,left/Math.min(.085,event.len*.3))
  return attack*release*(.8+.2*Math.exp(-age*10)+.055*Math.sin(age*30))
 }
 
+// Shared by the wide alley and portrait recording. All motion follows the note clock.
+export function gesture(e,t){
+ const age=t-e.t,phase=Math.max(0,Math.min(1,age/e.len))
+ const leap=Math.sign(e.interval||0)*Math.min(1,Math.abs(e.interval||0)/7)
+ const held=Math.min(1,e.len/.7)*Math.sin(Math.PI*phase)
+ const punch=Math.max(0,1-age/.19)
+ const end=e.phraseEnd?Math.max(0,(phase-.66)/.34):0
+ return {leap,held,punch,end}
+}
+
 function makeHelpers(c){
  function box(x,y,w,h,color){c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h)}
- function mouth(x,y,vowel,amount){
-   const [width,height]={Ah:[8,10],Oh:[6,9],Oo:[4,7],Ee:[10,5],Mm:[6,2]}[vowel]||[8,10]
+ const shapes={Ah:[8,10],Oh:[6,9],Oo:[4,7],Ee:[10,5],Mm:[6,2]}
+ function mouth(x,y,vowel,amount,event,age){
+   let [width,height]=shapes[vowel]||shapes.Ah
+   const morph=diphthongs[event?.syllable]
+   if(morph){
+     const [a,b,duration]=morph
+     const f=Math.min(1,Math.max(0,age/Math.min(event.len*.55,duration*(event.persona==='Human-ish'?1.2:1))))
+     width=shapes[a][0]+(shapes[b][0]-shapes[a][0])*f
+     height=shapes[a][1]+(shapes[b][1]-shapes[a][1])*f
+   }
    const w=Math.round(3+(width-3)*amount),h=Math.round(height*amount)
    if(h<2||vowel==='Mm'){
      box(x-w,y,2*w+1,2,ink)
@@ -118,14 +138,22 @@ function makeHelpers(c){
    const open=articulation(event,t)
    const accent=!reduced&&event?Math.max(0,1-age*6):0
    const lift=event?Math.min(5,Math.max(0,(event.n-49)/6)):0
-   const sway=reduced?0:Math.sin((beat===null?time*.9:beat*Math.PI/2)+v*.75)
+   const smooth=Math.sin((beat===null?time*.9:beat*Math.PI/2)+v*.75)
+   const robotic=event?.persona==='Robot'
+   const sway=reduced?0:robotic?Math.round(smooth):smooth
    const performing=event&&!reduced
    const sustained=performing?Math.min(1,age*4,(event.len-age)*5):0
+   const {leap,held,punch,end}=performing?gesture(event,t):{leap:0,held:0,punch:0,end:0}
+   const belt=performing&&event.persona==='Opera'?held:0
+   const bounce=performing&&event.persona==='Chip'?punch:0
+   const glide=performing&&event.persona==='Ghost'?held:0
+   const listener=!event&&on&&!reduced?active.findIndex((e,i)=>i<6&&e&&mix[i]>0):-1
+   const glance=listener<0?0:Math.sign(listener-v)
    const soloBoost=soloVoice===v?-2:0
    const lean=performing?[accent*3,sway*3,-accent*4,0,sway*2,-sway*3][v]:0
-   const x=center+Math.round(sway*(event?3:1)+lean)
+   const x=center+Math.round(Math.max(-7,Math.min(7,sway*(event?3:1)+lean+glance*3+leap*2*punch)))
    const bob=reduced?0:Math.round(Math.sin(time*2+v)*1.1-lift-3*accent+2*pulse+(v===3?5*pulse:v===4?-4*sustained:0))
-   const y=baseY+34+bob+soloBoost+[0,5,2,-4,6,1][v]+(on?0:3)
+   const y=baseY+34+bob+Math.round(3*end-5*leap*punch-4*belt-4*bounce-5*glide)+soloBoost+[0,5,2,-4,6,1][v]+(on?0:3)
    const blink=!reduced&&((time+v*.74)%4<.14||event&&age>.45&&event.n>71)
    const fur=furPal[v]
    const pal={'#':ink,a:fur,b:'#50505e',c:'#eee2cd',e:blink?ink:'#fff',p:'#cc8588'}
@@ -180,11 +208,13 @@ function makeHelpers(c){
    const scarf=y+49+Math.round(open*4)
    box(x-18,scarf,36,5,color);box(x+7,scarf+5,6,9,color)
    const humming=['Bom','Dum'].includes(event?.syllable)&&age>event.len*.55
-   mouth(x,y+42,humming?'Mm':event?.vowel||vowel,open)
+   mouth(x,y+42,humming?'Mm':event?.vowel||vowel,Math.min(1,open*(1+.24*belt)),event,age)
    if(performing){
      for(const eye of [-1,1]){
        const ex=x+eye*11
-       if((v===0&&eye===1&&event.i%8===0&&age<.17)||(v===4&&sustained>.65)){
+       if(leap>.6&&punch>.4){
+         box(ex-3,y+25,7,7,light);box(ex-1,y+27,3,4,ink)
+       }else if(belt>.5||(v===0&&eye===1&&event.i%8===0&&age<.17)||(v===4&&sustained>.65)){
          box(ex-5,y+27,11,6,ink)
          box(ex-4,y+29,9,2,light);box(ex-2,y+28,5,1,light)
        }
@@ -193,6 +223,12 @@ function makeHelpers(c){
          box(ex-4,by,9,2,pal.c);box(ex+(eye>0?4:-6),by+1,3,2,pal.c)
        }
        if(v===2&&!blink)box(ex+(sway<0?-3:0),y+28,3,3,ink)
+     }
+   }else if(glance&&!blink){
+     for(const eye of [-1,1]){
+       const ex=x+eye*11
+       box(ex-4,y+26,9,7,ink);box(ex-3+glance*2,y+27,6,5,light)
+       box(ex-1+glance*4,y+28,2,3,ink)
      }
    }else if(!reduced&&!blink&&Math.sin(time*0.7+v*2.1)>0.85){
      // Subtle idle glance sideways during rests
@@ -206,7 +242,9 @@ function makeHelpers(c){
      const clap=performing&&v===2?Math.max(accent,pulse):0
      const reach=performing?[hand===1?19*accent:4*pulse,hand*sway*7+6,9*clap,10*pulse,17*sustained,hand===-1?24*sustained:8*accent][v]:0
      const px=x+hand*Math.round(on?18-13*clap+(v===5&&hand<0?9*sustained:0):9)
-     const py=on?baseY+93-Math.round(4*pulse+reach):baseY+95
+     const cue=performing&&event.phraseStart&&hand===side?9*punch:0
+     const flourish=performing&&event.j===32?10*held:0
+     const py=on?baseY+93-Math.round(4*pulse+reach+cue+flourish+9*belt-4*end):baseY+95
      if(py<baseY+86&&v!==2){
        box(px-4,py+5,9,baseY+88-py,ink);box(px-2,py+5,5,baseY+87-py,fur)
      }
@@ -216,7 +254,10 @@ function makeHelpers(c){
    if(v===0||v===5){
      box(x-21,y-2,42,4,ink);for(const a of [-32,25]){box(x+a,y+15,8,18,ink);box(x+a+2,y+18,4,11,color)}
    }
-   if(v===1||v===4){box(x-15,y,31,9,color);box(x-20,y+7,41,4,ink);box(x-5,y-6,10,6,color)}
+   if(v===1||v===4){
+     const hat=y-Math.round(4*punch+3*bounce)
+     box(x-15,hat,31,9,color);box(x-20,hat+7,41,4,ink);box(x-5,hat-6,10,6,color)
+   }
    if(v===2){box(x-24,y+6,17,7,color);box(x-19,y+2,7,15,color);box(x-17,y+7,4,4,light)}
    if(v===3){
      // Grom's shades: drop slightly with an unimpressed sideways glare when someone goes off-key!

@@ -1,0 +1,56 @@
+<!doctype html><title>DC-01 mix checks</title><pre>Rendering stereo RMS and peak dBFS</pre><script type="module">
+import {bus,sing,channel} from '../public/dumpster-choir/sound.js'
+import {events,starters,timings} from '../public/dumpster-choir/music.js'
+import {buildFromStarter} from '../public/dumpster-choir/storage.js'
+import {playbackSong,playbackNote} from '../public/dumpster-choir/transport.js'
+const output=document.querySelector('pre')
+const db=x=>20*Math.log10(x)
+async function render(song,fx,voices,unity=false,volume=.72){
+ const s=playbackSong(song,fx),rate=44100,d=timings(s)[32]
+ const ctx=new OfflineAudioContext(2,Math.ceil(rate*d),rate)
+ const g=bus(ctx,volume,null,s.space,fx,s.bpm)
+ const channels=Array.from({length:7},(_,v)=>channel(ctx,g,s.pan[v]||0).input)
+ for(const e of events({...s,backing:true},s.parts[0])){
+  if(!voices.includes(e.v))continue
+  sing(ctx,channels[e.v],playbackNote(e,fx),0,s,unity?1:(e.v===6?s.bed:s.level[e.v])/100)
+ }
+ const result=await ctx.startRendering()
+ let energy=0,peak=0
+ for(let ch=0;ch<2;ch++)for(const x of result.getChannelData(ch)){energy+=x*x;peak=Math.max(peak,Math.abs(x))}
+ const rms=db(Math.sqrt(energy/(2*result.length)))
+ if(!Number.isFinite(rms)||peak>=1)output.textContent+=' FAIL'
+ return [rms,db(peak)].map(x=>+x.toFixed(1))
+}
+const all=[0,1,2,3,4,5,6]
+const song=buildFromStarter(starters[0])
+try{
+ const harmony=await render(song,{},[1,2,3,4,5])
+ for(const v of [[0],[1],[2],[3],[4],[5],[1,2,3,4,5],[6]]){
+   output.textContent+='\n'+v+' default '+await render(song,{},v)+' max '+await render(song,{},v,true)
+ }
+ for(const timbre of ['Warm pad','Soft sine','Pluck'])output.textContent+='\n'+timbre+' max '+await render({...song,timbre,bed:100},{},[6])
+ for(const timbre of ['Warm pad','Soft sine','Pluck']){
+  const max=await render({...song,timbre,bed:200},{},[6])
+  output.textContent+='\n'+timbre+' boost '+max
+  if(max[0]<harmony[0])output.textContent+=' FAIL backing range'
+ }
+ for(const timbre of ['Warm pad','Soft sine','Pluck']){
+  const hot={...song,timbre,bed:200,level:Array(6).fill(100),personalities:Array(6).fill('Chip')}
+  output.textContent+='\n'+timbre+' hot '+await render(hot,{echo:true,stutter:true,intensity:100},all,false,1)
+ }
+ for(const p of starters){
+  const s=buildFromStarter(p)
+  const voices=all.filter(v=>v===6?s.backing:s.enabled[v])
+  output.textContent+='\n'+s.title
+  let dry
+  for(const flags of ['dry','lofi','echo','slow','stutter','lofi echo','lofi echo slow stutter']){
+    const fx=Object.fromEntries(flags.split(' ').map(k=>[k,true]))
+    const result=await render(s,fx,voices)
+    dry??=result[0]
+    output.textContent+=' | '+flags+' '+result
+    if(result[0]-dry>3)output.textContent+=' FAIL effect gain'
+  }
+ }
+ output.textContent+='\nDone'
+}catch(e){output.textContent+=e.stack}
+</script>

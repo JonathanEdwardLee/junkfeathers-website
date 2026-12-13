@@ -52,6 +52,17 @@ try{
  check(imported.parts[0].lead[0]===60&&imported.parts[0].manual[1]?.[3]===64&&imported.bpm===120,'two-channel MIDI and tempo')
  q('#undo').click()
  check(JSON.parse(localStorage.getItem(STORE_KEY)).bpm===s.bpm,'import undo')
+ q('#bed').value=200
+ q('#bed').dispatchEvent(new Event('input'))
+ q('#bed').dispatchEvent(new Event('change'))
+ check(JSON.parse(localStorage.getItem(STORE_KEY)).bed===200,'chord headroom saved')
+ q('#voice0 button[aria-label^=Mute]').click()
+ q('#practiceBtn').click()
+ q('#practiceParts button:nth-child(2)').click()
+ check(q('#rehearse').open&&!q('#tempoRamp')&&q('#practiceTempo').textContent===s.bpm+' BPM','practice at fixed tempo')
+ q('#donePractice').click()
+ await wait()
+ check(q('#voice0 button[aria-label^=Mute]').getAttribute('aria-pressed')==='true','practice restores mutes')
  frame.width=375
  await wait()
  for(const mode of ['play','edit','stage']){
