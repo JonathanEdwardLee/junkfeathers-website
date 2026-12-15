@@ -1,0 +1,46 @@
+---
+import { tools, supportEmail } from '../data/discovery';
+import { ORPHEUS_PLAY_STORE_URL } from '../data/appShowcase';
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+const path = Astro.url.pathname;
+const absolute = (route: string) => new URL(route, Astro.site).href;
+const org = { '@id': absolute('/#publisher') };
+const site = { '@id': absolute('/#website') };
+const person = { '@id': absolute('/about/#creator') };
+const app = (route: string) => ({ '@id': absolute(route + '#app') });
+const types: Record<string,string> = {
+  '/about/': 'AboutPage', '/contact/': 'ContactPage', '/orpheus-deck/support/': 'ContactPage',
+  '/tech/': 'CollectionPage', '/music/archive/': 'CollectionPage',
+};
+const graph: Record<string,unknown>[] = [
+  { ...org, '@type': 'Organization', name: 'Junkfeathers', url: absolute('/'),
+    sameAs: ['https://ko-fi.com/junkfeathers'],
+    contactPoint: { '@type': 'ContactPoint', contactType: 'Orpheus Deck support',
+      url: absolute('/orpheus-deck/support/'), email: supportEmail } },
+  { ...site, '@type': 'WebSite', name: 'Junkfeathers', url: absolute('/'), publisher: org },
+  { '@type': types[path] ?? 'WebPage', '@id': absolute(path + '#page'), name: title,
+    description, url: absolute(path), isPartOf: site, publisher: org,
+    ...(tools.some(tool => tool.path === path) && { mainEntity: app(path) }),
+    ...(path === '/about/' && { about: [org, person] }) },
+];
+if (path === '/about/') graph.push({ ...person, '@type': 'Person', name: 'Jonathan Edward Lee', url: absolute(path) });
+if (path === '/' || path === '/tech/') graph.push({
+  '@type': 'ItemList', name: 'Music tools', itemListElement: tools.map((tool, i) => ({
+    '@type': 'ListItem', position: i + 1, name: tool.name, url: absolute(tool.path),
+  })),
+});
+if (path === '/orpheus-deck/') graph.push({
+  ...app(path), '@type': 'SoftwareApplication', name: 'Orpheus Deck', description,
+  publisher: org, url: absolute(path), operatingSystem: 'Android', softwareVersion: '2.0',
+  applicationCategory: 'MultimediaApplication', downloadUrl: ORPHEUS_PLAY_STORE_URL,
+  offers: [['Free to try', '0'], ['Orpheus Pro monthly', '3.33'], ['Orpheus Pro lifetime', '14.99']]
+    .map(([name, price]) => ({ '@type': 'Offer', name, price, priceCurrency: 'USD', url: ORPHEUS_PLAY_STORE_URL })),
+});
+if (path === '/orpheus-deck/guide/') graph.push({
+  '@type': 'TechArticle', headline: title, description, publisher: org,
+  mainEntityOfPage: absolute(path + '#page'), about: app('/orpheus-deck/'),
+});
+const metadata = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
+---
+<script type="application/ld+json" is:inline set:html={metadata} />

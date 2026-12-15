@@ -13,6 +13,7 @@
     "dev": "astro dev",
     "start": "astro dev",
     "build": "astro build",
+    "postbuild": "node scripts/check-discovery.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "check": "astro check",

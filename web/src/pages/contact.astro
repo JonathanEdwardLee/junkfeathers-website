@@ -1,0 +1,14 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { supportEmail } from '../data/discovery';
+---
+<Layout title="Contact Junkfeathers | Music and app support" description="Contact Jonathan about Junkfeathers music, report a problem or get help with Orpheus Deck.">
+  <article style="max-width: 64ch; margin: 2rem auto; padding: 1rem; line-height: 1.65; overflow-wrap: anywhere;">
+    <h1>Contact Junkfeathers</h1>
+    <p>For music, collaborations or feedback on a tool, go to the <a href="#contact-machine">radio below</a>, choose <strong>Open Channels</strong>, then <strong>Contact</strong>.</p>
+    <h2>Orpheus Deck support</h2>
+    <p>Email <a href={'mailto:' + supportEmail}>{supportEmail}</a> or visit <a href="/orpheus-deck/support/">Orpheus Deck support</a>.</p>
+    <p>For a bug report, include your device, app version and the steps that led to the problem. Leave out passwords and private recordings.</p>
+    <p><a href="/orpheus-deck/guide/">Recording guide</a> · <a href="/privacy/">Website privacy</a> · <a href="/orpheus-deck-privacy-policy/">App privacy</a></p>
+  </article>
+</Layout>

@@ -1,0 +1,21 @@
+import type { APIRoute } from 'astro';
+import { tools } from '../data/discovery';
+
+export const GET: APIRoute = ({ site }) => {
+  const link = (label: string, path: string) => '[' + label + '](' + new URL(path, site).href + ')';
+  const lines = [
+    '# Junkfeathers', '',
+    '> Music and software for musicians by Jonathan Edward Lee.', '',
+    '## Music tools', '',
+    ...tools.map(tool => '- ' + link(tool.name, tool.path) + ': ' + tool.summary),
+    '', '## Guides and support', '',
+    '- ' + link('Orpheus Deck guide', '/orpheus-deck/guide/'),
+    '- ' + link('Orpheus Deck support', '/orpheus-deck/support/'),
+    '- ' + link('Contact', '/contact/'),
+    '', '## Artist and recordings', '',
+    '- ' + link('About Junkfeathers', '/about/'),
+    '- ' + link('Music', '/music/'),
+    '- ' + link('Music archive', '/music/archive/'), '',
+  ];
+  return new Response(lines.join('\n'), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+};

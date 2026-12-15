@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import ToolMetadata from '../components/ToolMetadata.astro';
-const title = 'Dumpster Choir – Free Online Vocal Harmony Generator';
+const title = 'Dumpster Choir – Free Vocal Harmony Generator with MIDI & WAV Export';
 const description = 'Write a melody or import MIDI, hear six singing raccoons harmonize, and practice each vocal part. Export MIDI, WAV stems or a vertical video free in your browser.';
 ---
 <Layout title={title} description={description}>
@@ -346,8 +346,21 @@ const description = 'Write a melody or import MIDI, hear six singing raccoons ha
       <p>Open Vocal practice, choose the singers you want to hear and loop a short section. Sing along, then try Fade guide over 8 passes to hear whether you can hold your line as the guide gets quieter.</p>
     </details>
     <details>
+      <summary>How do I practice a three-part harmony?</summary>
+      <p>Draw a short lead in section A. In Vocal practice, choose Lead, Alto and Tenor. Loop the phrase, listen to all three, then isolate Alto and sing it twice. Bring Lead back and keep singing Alto. Add Tenor once you can hold your notes through the last chord.</p>
+      <p>If you drift toward the melody, slow the tempo and practice only the change where the voices separate. Try the same phrase with Fade guide over 8 passes.</p>
+    </details>
+    <details>
+      <summary>Can I import a voice memo?</summary>
+      <p>The melody importer takes MIDI files (.mid or .midi). For a voice memo, draw the melody in the piano roll or transcribe it to MIDI first. Import a short phrase at a time. The import window covers four bars of 4/4 and rounds notes to eighth notes.</p>
+    </details>
+    <details>
       <summary>Can I use the parts in my recording software?</summary>
       <p>Yes. Choose Save / Export for MIDI notes you can edit, a WAV mix or individual WAV stems. Save a JSON project to keep editing in Dumpster Choir. You can also record a vertical video.</p>
+    </details>
+    <details>
+      <summary>Should I export MIDI or WAV stems for REAPER?</summary>
+      <p>Choose MIDI to edit the notes and assign instruments to separate named parts. Choose WAV Stems to hear the choir sounds, including active Space reverb and O-FX. Place the files on separate tracks at the same start time. Keep a JSON copy for future edits.</p>
     </details>
     <p>Playing along on guitar? Try the <a href="/guitar-practice/">Guitar Discipline Machine metronome and scale exercises</a>.</p>
   </section>

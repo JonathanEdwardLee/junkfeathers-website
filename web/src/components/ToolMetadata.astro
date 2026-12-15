@@ -11,12 +11,12 @@ const url = new URL(Astro.url.pathname, Astro.site).href;
 const app = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
-  name, url, description, image,
+  '@id': url + '#app', name, url, description, image,
   applicationCategory: 'MultimediaApplication',
   operatingSystem: 'Any',
   browserRequirements: 'Requires JavaScript and Web Audio',
   featureList: features,
-  publisher: { '@type': 'Organization', name: 'Junkfeathers Tech', url: 'https://junkfeathers.com/tech/' },
+  publisher: { '@id': new URL('/#publisher', Astro.site).href },
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
 };
 ---

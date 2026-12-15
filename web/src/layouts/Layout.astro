@@ -4,6 +4,8 @@ import AnalyticsConsent from '../components/AnalyticsConsent.astro';
 import AnalyticsSettingsLink from '../components/AnalyticsSettingsLink.astro';
 import CommunicationMachine from '../components/CommunicationMachine.astro';
 
+import SearchMetadata from '../components/SearchMetadata.astro';
+
 interface Props {
   title: string;
   description?: string;
@@ -24,6 +26,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://junkfeat
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
+    {!Astro.url.pathname.startsWith('/play/') && <SearchMetadata title={title} description={description} />}
     <slot name="head" />
   </head>
   <body>
@@ -51,6 +54,9 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://junkfeat
             © {new Date().getFullYear()} Junkfeathers. Pet the <a href="https://snorkleprawn.com" target="_blank" rel="noopener noreferrer" style="color: var(--jf-fg); border-color: var(--jf-fg);">SnorklePrawn</a>.
           </div>
           <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 0.65rem 1rem; margin-top: 0.75rem;">
+            {Object.entries({ '/about/': 'About', '/contact/': 'Contact', '/orpheus-deck/support/': 'Orpheus support' }).map(([href, label]) => (
+              <a href={href} style="color: var(--jf-fg); font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase;">{label}</a>
+            ))}
             <a href="/privacy/" style="color: var(--jf-gray-mid); border-color: var(--jf-gray-soft); font-size: 0.72rem; letter-spacing: 0.08em;">PRIVACY</a>
             <AnalyticsSettingsLink />
           </div>

@@ -1,0 +1,53 @@
+---
+import { ORPHEUS_PLAY_STORE_URL } from '../data/appShowcase';
+const rows = [
+  ['Recording', 'Four tracks, live input meter, headphone monitoring and 4-to-1 bounce', 'WAV import and track-name templates'],
+  ['Timing', 'All Chronos meters, Groove, Polyrhythm and count-in', 'Everything is already free'],
+  ['Effects', 'LEVEL, TONE, Auto EQ and SPACE reverb', 'PAN, Auto Pan, ECHO, PITCH and LOFI'],
+  ['Editing', 'Zoom, scroll and tape scrubbing', 'Non-destructive CUT and rhythmic AUTO CUT'],
+  ['WAV export', 'Raw Mix and Master Mix in 16-bit, 24-bit or 32-bit float', 'Export all recorded tracks as separate WAVs in one pass'],
+];
+---
+<section class="deck-faq" aria-labelledby="compare-deck" id="compare">
+  <h2 id="compare-deck">Orpheus Deck 2.0 · Free vs. Pro</h2>
+  <p>You can record a complete four-track song and export it for free, without ads or a subscription. Pro costs $3.33 a month or $14.99 for a lifetime unlock in the US. Check <a href={ORPHEUS_PLAY_STORE_URL}>Google Play</a> for local pricing and compatibility.</p>
+  <table>
+    <caption>What you can do on Android</caption>
+    <thead><tr><th scope="col">Task</th><th scope="col">Free</th><th scope="col">Pro adds</th></tr></thead>
+    <tbody>
+      {rows.map(([task, free, pro]) => (
+        <tr><th scope="row">{task}</th><td>{free}</td><td>{pro}</td></tr>
+      ))}
+    </tbody>
+  </table>
+  <h2>Before you record</h2>
+  <details>
+    <summary>What do I need on my phone?</summary>
+    <p>Version 2.0 requires Android 7.0 or later and microphone permission to record. Start with the phone mic and wired headphones. If you use an external mic, check MIC SOURCE and make a short test recording. USB device compatibility varies.</p>
+  </details>
+  <details>
+    <summary>Can I record offline?</summary>
+    <p>Yes. Recording and playback use local files and require no Junkfeathers login. Connect to Google Play for purchases. Export important takes before uninstalling or changing phones.</p>
+  </details>
+  <details>
+    <summary>How can I keep a second guitar in time?</summary>
+    <p>Use wired headphones to avoid Bluetooth delay. Run the latency test in SETTINGS, then record a few muted strums against the click. Listen back before recording the whole overdub.</p>
+  </details>
+  <details>
+    <summary>Can I mix the tracks in REAPER?</summary>
+    <p>Yes. Solo one track and export a Raw Mix for free, or use Export All Tracks with Pro. Try 24-bit WAV for desktop mixing. Disable any effects you want to add later.</p>
+  </details>
+  <p><a href="/orpheus-deck/guide/">Open the recording and export guide</a> · <a href="/orpheus-deck/support/">Get support</a></p>
+</section>
+<style>
+  .deck-faq { max-width: 52rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.55; overflow-wrap: anywhere; }
+  h2 { margin: 2rem 0 1rem; font-size: clamp(1.1rem, 4vw, 1.55rem); }
+  table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: clamp(.8rem, 2vw, 1rem); }
+  th, td { text-align: left; vertical-align: top; padding: .75rem .5rem; border-bottom: 1px solid var(--jf-gray-soft); }
+  thead th:first-child { width: 24%; }
+  caption { text-align: left; margin-top: 1rem; }
+  details { border-top: 1px solid var(--jf-gray-soft); }
+  summary { padding: .9rem 0; cursor: pointer; font-weight: bold; }
+  summary:focus-visible { outline: 2px solid currentColor; }
+  @media (max-width: 420px) { th, td { padding: .6rem .2rem; } }
+</style>
