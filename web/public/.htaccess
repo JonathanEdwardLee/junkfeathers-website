@@ -1,0 +1,24 @@
+# Negotiate the root only. Keep normal browser navigation on HTML.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+  RewriteCond %{HTTP_ACCEPT} "(^|,)[[:space:]]*text/markdown[[:space:]]*(;|,|$)" [NC]
+  RewriteCond %{HTTP_ACCEPT} "!text/markdown[^,]*;[[:space:]]*q=0(\.0*)?[[:space:]]*(,|;|$)" [NC]
+  RewriteCond %{HTTP_ACCEPT} "!text/html" [NC]
+  RewriteRule ^$ home.md [L]
+</IfModule>
+<IfModule mod_mime.c>
+  AddType text/markdown .md
+</IfModule>
+<IfModule mod_headers.c>
+  <FilesMatch "^index\.html$">
+    Header add Link '<https://junkfeathers.com/llms.txt>; rel="describedby"; type="text/plain"'
+    Header append Vary Accept
+  </FilesMatch>
+  <Files "home.md">
+    Header set Content-Type "text/markdown; charset=utf-8"
+    Header set Cache-Control "no-store"
+    Header append Vary Accept
+    Header add Link '<https://junkfeathers.com/>; rel="canonical", <https://junkfeathers.com/llms.txt>; rel="describedby"'
+  </Files>
+</IfModule>

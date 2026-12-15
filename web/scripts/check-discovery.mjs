@@ -47,3 +47,12 @@ for (const feature of ['BOUNCE 4-TO-1', 'EXPORT WAV DEPTH', 'Every Chronos contr
 assert.ok(read('dumpster-choir/index.html').includes('three-part harmony'));
 assert.ok(read('guitar-practice/index.html').includes('alternate picking for 15 minutes'));
 console.log('Verified 2.0 guide, comparison and practice lessons.');
+
+const markdown = read('home.md');
+assert.ok(markdown.startsWith('# Junkfeathers'));
+for (const path of apps.keys()) assert.ok(markdown.includes(origin + path));
+assert.ok(read('index.html').includes('list_junkfeathers_music_tools'));
+assert.ok(read('index.html').includes('href="/home.md"'));
+assert.ok(read('about/index.html').includes('learn harmony with digital raccoons'));
+assert.ok(read('.htaccess').includes('RewriteRule ^$ home.md'));
+assert.ok(read('robots.txt').includes('Content-Signal: search=yes, ai-input=yes'));
