@@ -6,6 +6,8 @@ const modified = new Map([
   ['/', '2026-12-14'],
   ['/about/', '2026-12-14'],
   ['/contact/', '2026-12-14'],
+  ['/dumpster-choir/', '2026-12-14'],
+  ['/guitar-practice/', '2026-12-14'],
   ['/tech/', '2026-12-14'],
   ['/orpheus-deck/', '2026-12-14'],
   ['/orpheus-deck/guide/', '2026-12-14'],

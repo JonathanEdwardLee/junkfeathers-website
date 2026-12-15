@@ -102,8 +102,6 @@ export const orpheusDeckShowcase: AppShowcaseConfig = {
     'PAN + Auto Pan, ECHO, 4-voice PITCH, and LOFI (Bloom / Wobble / Bitcrush / Dust)',
     'Import WAV and one-tap all-track WAV export',
     'Track name templates',
-    'Additional Advanced Metronome time signatures',
-    'Groove controls',
   ],
   overview: {
     paragraphs: [
@@ -113,16 +111,17 @@ export const orpheusDeckShowcase: AppShowcaseConfig = {
     ],
     featuresTitle: 'BUILT FOR MAKING MUSIC',
     features: [
-      'Native low-latency Android 4-track recording and overdubbing',
+      'Four tracks of 48 kHz, 32-bit float audio with low-latency overdubbing',
       'Retro cassette-inspired interface',
       'Track arm, mute, solo, and volume controls',
       'Waveform display and precision positioning',
       'Free LEVEL, TONE + Auto EQ, and SPACE Reverb',
       'Full FX suite with PAN + Auto Pan, ECHO, 4-voice PITCH, and LOFI (Bloom / Wobble / Bitcrush / Dust)',
       'Non-destructive EDIT with CUT and AUTO CUT',
-      'Advanced Metronome with BPM, accent sound, and visual beat guidance',
-      'Project save and load',
-      'Raw Mix, Master Mix, and all-track WAV export',
+      'Free Chronos metronome with all five meters, Groove, Polyrhythm and a one-bar count-in',
+      'Project save and load, tape scrubbing and free 4-to-1 bounce',
+      'Input trim, rumble filter, limiter, live meter and headphone monitoring',
+      '16-bit, 24-bit or 32-bit float WAV mixes and Pro all-track export',
       'No ads — recordings and projects stay local unless you choose to export or share them',
     ],
     proLead: 'Free to try with core 4-track recording, LEVEL, TONE + Auto EQ, SPACE Reverb, and WAV export. Unlock Orpheus Pro for $3.33/mo or $14.99 one-time Lifetime to add:',
@@ -239,7 +238,7 @@ export const orpheusDeckShowcase: AppShowcaseConfig = {
     {
       src: '/media/orpheus/screens/OrpheusDeck_1_3_05_Chronos_OFX.jpg',
       alt: 'Orpheus Deck 1.3 Advanced Metronome interface labeled CHRONOS O-FX in the app',
-      title: 'Advanced Metronome',
+      title: 'Chronos · version 1.3',
       width: 1080,
       height: 2104,
     },
@@ -295,7 +294,7 @@ export const orpheusDeckShowcase: AppShowcaseConfig = {
     {
       src: '/media/orpheus/screens/OrpheusDeck_1_3_12_Pro.jpg',
       alt: 'Orpheus Deck 1.3 Pro feature screen',
-      title: 'Pro',
+      title: 'Pro · version 1.3',
       width: 1080,
       height: 2104,
     },

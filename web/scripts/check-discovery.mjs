@@ -33,3 +33,17 @@ for (const path of ['/', '/tech/', ...routes]) {
   }
 }
 console.log('Verified product identities, directory, sitemap and navigation.');
+
+const deck = read('orpheus-deck/index.html');
+const guide = read('orpheus-deck/guide/index.html');
+for (const page of [deck, guide]) {
+  assert.ok(page.includes('32-bit float'));
+  assert.doesNotMatch(page, /48 kHz PCM16|Additional Advanced Metronome time signatures|What does Pro add to the Advanced Metronome/);
+}
+assert.ok(deck.includes('Free vs. Pro'));
+for (const feature of ['BOUNCE 4-TO-1', 'EXPORT WAV DEPTH', 'Every Chronos control is free', 'REAPER']) {
+  assert.ok(guide.includes(feature), feature);
+}
+assert.ok(read('dumpster-choir/index.html').includes('three-part harmony'));
+assert.ok(read('guitar-practice/index.html').includes('alternate picking for 15 minutes'));
+console.log('Verified 2.0 guide, comparison and practice lessons.');

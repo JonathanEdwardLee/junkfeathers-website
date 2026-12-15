@@ -1,4 +1,5 @@
 ---
+import DeckQuestions from '../components/DeckQuestions.astro';
 import Layout from '../layouts/Layout.astro';
 import AppShowcaseMachine from '../components/app-showcase/AppShowcaseMachine.astro';
 import { orpheusDeckShowcase } from '../data/appShowcase';
@@ -9,4 +10,5 @@ import { orpheusDeckShowcase } from '../data/appShowcase';
   description="Orpheus Deck 2.0 is now live on Google Play: a pocket 4-track cassette-style Android DAW with native low-latency audio, full FX suite, and WAV export. Free to try; Pro unlock is $3.33/mo or $14.99 one-time Lifetime."
 >
   <AppShowcaseMachine config={orpheusDeckShowcase} />
+  <DeckQuestions />
 </Layout>

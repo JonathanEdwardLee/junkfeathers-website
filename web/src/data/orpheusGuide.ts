@@ -4,13 +4,13 @@ import { ORPHEUS_PLAY_STORE_URL } from './appShowcase';
 export const orpheusDeckGuide: AppGuideConfig = {
   appId: 'orpheus-deck',
   appName: 'ORPHEUS DECK',
-  statusStrip: 'ORPHEUS DECK // GUIDE',
-  pageTitle: 'Orpheus Deck Guide — Recording, O-FX, Projects & Troubleshooting',
+  statusStrip: 'ORPHEUS DECK 2.0 // GUIDE',
+  pageTitle: 'Orpheus Deck 2.0 Guide — Recording, O-FX, Projects & Troubleshooting',
   metaDescription:
-    'Learn Orpheus Deck recording, Advanced Metronome, LEVEL, EDIT, project, export, privacy, and troubleshooting basics.',
+    'Record and overdub in Orpheus Deck 2.0 for Android. Set up Chronos, bounce tracks, export WAV files for REAPER and compare Free with Pro.',
   heading: 'ORPHEUS DECK GUIDE',
   lead:
-    'Learn the four-track controls and troubleshoot recordings. The current release is 2.0. Some examples and screenshots show version 1.5.',
+    'Record your first take, build up layers and move the song into a desktop DAW. Screenshots from versions 1.3 and 1.5 show earlier controls. The steps and feature list cover 2.0.',
   showcaseLink: { label: 'ORPHEUS DECK', href: '/orpheus-deck/' },
   supportLink: { label: 'CONTACT', href: '/orpheus-deck/support/' },
   storeAction: {
@@ -44,7 +44,7 @@ export const orpheusDeckGuide: AppGuideConfig = {
             {
               kind: 'paragraph',
               text:
-                'Open PROJECTS, create a project, give it a name, and open it. A project keeps the recordings and settings for that song together.',
+                'Open PROJECT MGMT and choose NEW PROJECT. Use VIEW PROJECTS to reopen or rename a song. A project keeps the recordings and settings for that song together.',
             },
           ],
         },
@@ -57,8 +57,8 @@ export const orpheusDeckGuide: AppGuideConfig = {
               items: [
                 'Open PROJECT MGMT and choose NEW PROJECT, or open an existing project.',
                 'Choose the track you want to record.',
-                'Turn ARM on for that track.',
-                'Press RECORD and play. If Count In is enabled, wait for the count to finish before you begin.',
+                'Tap A to arm just that track.',
+                'Press REC and play. If Count In is enabled, wait for the count to finish before you begin.',
                 'Press STOP when you are finished.',
                 'Play it back and adjust the track volume.',
               ],
@@ -72,7 +72,7 @@ export const orpheusDeckGuide: AppGuideConfig = {
             {
               kind: 'paragraph',
               text:
-                'Leave the tracks you want to hear available for playback, ARM the new track, then record while the existing tracks play. Repeat until you have built your four-track recording.',
+                'Plug in wired headphones. Press STOP twice to return to the start. Leave the first take unmuted, tap A on a different track and press REC. Play along with the first take, then press STOP and listen to both tracks.',
             },
           ],
         },
@@ -97,6 +97,20 @@ export const orpheusDeckGuide: AppGuideConfig = {
       lead: 'Four mono tracks, deck controls, recording levels, and timing.',
       entries: [
         {
+          id: 'input-filter',
+          question: 'What do the rumble filter and input limiter do?',
+          blocks: [
+            { kind: 'paragraph', text: 'In SETTINGS, 80 HZ RUMBLE HPF reduces low thumps and room rumble. Compare it on and off for bass or kick drum. SAFE INPUT LIMITER catches sudden peaks. Set INPUT TRIM for the loudest passage first.' },
+          ],
+        },
+        {
+          id: 'tape-scrub',
+          question: 'How do I find the start of a phrase?',
+          blocks: [
+            { kind: 'paragraph', text: 'Tap the dial above the reels to jump, then drag across it to hear the tape move. For a closer view, zoom in EDIT and drag SCROLL. Switch off TAPE SCRUB SOUND in SETTINGS for silent seeking.' },
+          ],
+        },
+        {
           id: 'arm-mute-solo-fx',
           question: 'How do ARM, MUTE, SOLO, and FX work?',
           blocks: [
@@ -117,7 +131,7 @@ export const orpheusDeckGuide: AppGuideConfig = {
           blocks: [
             {
               kind: 'paragraph',
-              text: 'Orpheus Deck records a four-track mono workflow as 48 kHz PCM16 WAV audio.',
+              text: 'Orpheus Deck 2.0 records one mono track at a time at 48 kHz in 32-bit float WAV. You can layer four tracks. Export depth is a separate setting.',
             },
           ],
         },
@@ -128,7 +142,7 @@ export const orpheusDeckGuide: AppGuideConfig = {
             {
               kind: 'paragraph',
               text:
-                'If a recording is too quiet, raise the appropriate recording or track level gradually. If it is too loud or distorted when you do not want distortion, lower the level. Make level changes in small steps and listen again.',
+                'Start with INPUT TRIM at 0 dB in SETTINGS. Press REC and play the loudest part. Watch IN in the header. If CLIP lights, step back or lower INPUT TRIM. Its range is −12 to +12 dB. Use track volume to balance playback after recording.',
             },
           ],
         },
@@ -139,7 +153,7 @@ export const orpheusDeckGuide: AppGuideConfig = {
             {
               kind: 'paragraph',
               text:
-                'Headphones are recommended while overdubbing because they help keep playback from coming back through the phone speaker and into the new recording.',
+                'Use wired headphones to keep playback out of the microphone. Bluetooth adds delay. To hear yourself during a take, start HEADPHONE MONITOR at 0% and raise it gradually with headphones connected. Build 77 mutes direct monitoring when it detects no wired or USB headphone output.',
             },
           ],
         },
@@ -150,7 +164,7 @@ export const orpheusDeckGuide: AppGuideConfig = {
             {
               kind: 'paragraph',
               text:
-                'If Orpheus is using the wrong microphone, or recorded audio feels early or late against playback, open SETTINGS. Microphone selection and latency adjustment live there.',
+                'Choose MIC SOURCE in SETTINGS. With your recording setup connected, run the latency test and record a short part against the click. Listen back before tracking the full song.',
             },
           ],
         },
@@ -219,23 +233,27 @@ export const orpheusDeckGuide: AppGuideConfig = {
       groups: [
         {
           id: 'chronos-o-fx',
-          heading: 'ADVANCED METRONOME',
+          heading: 'CHRONOS METRONOME',
           state: 'active',
-          lead: 'Timing choices in Orpheus Deck, split clearly between Free and Pro.',
+          lead: 'Every Chronos control is free in 2.0. Tap CLICK to toggle the metronome or hold CLICK to open Chronos.',
           entries: [
             {
               id: 'advanced-metronome-free',
-              question: 'What does the Free Advanced Metronome include?',
+              question: 'How do I set tempo, meter and a count-in?',
               blocks: [
                 {
                   kind: 'list',
-                  items: ['4/4', 'Tap Tempo', 'Count In', 'base Sound', 'Accent Sound'],
+                  items: [
+                    'Set BPM with the slider, tap the number or use TAP to match your playing.',
+                    'Choose 4/4, 3/4, 6/8, 5/4 or 7/8. COUNT plays one bar before recording.',
+                    'Set SOUND for the pulse and ACCENT for beat one. Hold the beat dots to adjust volume.',
+                  ],
                 },
                 {
                   kind: 'image',
                   src: '/media/orpheus/screens/OrpheusDeck_1_3_05_Chronos_OFX.jpg',
                   alt: 'Orpheus Deck 1.3 Advanced Metronome interface labeled CHRONOS O-FX in the app',
-                  caption: 'Advanced Metronome / CHRONOS O-FX interface',
+                  caption: 'Chronos in version 1.3 · all meters are free in 2.0',
                   width: 1080,
                   height: 2104,
                 },
@@ -243,11 +261,14 @@ export const orpheusDeckGuide: AppGuideConfig = {
             },
             {
               id: 'advanced-metronome-pro',
-              question: 'What does Pro add to the Advanced Metronome?',
+              question: 'Do I need Pro for Groove or Polyrhythm?',
               blocks: [
                 {
                   kind: 'list',
-                  items: ['3/4', '6/8', '5/4', '7/8', 'Groove'],
+                  items: [
+                    'No. Use GROOVE to add swing. POLYRHYTHM places 2, 3, 4, 5 or 7 even pulses across one bar.',
+                    'Try 4/4 with three counter-pulses. Pick a distinct POLY SOUND and tap the beat picture until you see Polyrhythm Orbit.',
+                  ],
                 },
               ],
             },
@@ -257,7 +278,7 @@ export const orpheusDeckGuide: AppGuideConfig = {
           id: 'level-limit',
           heading: 'LEVEL',
           state: 'active',
-          lead: 'LEVEL remains Free forever.',
+          lead: 'Set gain and peak ceiling on the selected track for free.',
           entries: [
             {
               id: 'how-do-i-use-level',
@@ -266,7 +287,7 @@ export const orpheusDeckGuide: AppGuideConfig = {
                 {
                   kind: 'paragraph',
                   text:
-                    'Use LEVEL to set output gain and the peak ceiling used when rendering a Master Mix. Master Mix is an export render, not a permanent mastered playback mode.',
+                    'Open O-FX on a track and choose LEVEL. Play the loudest section, turn POWER on and adjust GAIN. Lower CEILING to hold back peaks. Toggle POWER to compare at playback.',
                 },
                 {
                   kind: 'image',
@@ -284,17 +305,17 @@ export const orpheusDeckGuide: AppGuideConfig = {
               blocks: [
                 {
                   kind: 'paragraph',
-                  text: 'Raise GAIN to increase the output level used for the Master Mix render.',
+                  text: 'GAIN adjusts the level of this track. Listen with the other tracks playing to check the balance.',
                 },
               ],
             },
             {
               id: 'how-does-limit-work',
-              question: 'How does LIMIT work?',
+              question: 'How does CEILING work?',
               blocks: [
                 {
                   kind: 'paragraph',
-                  text: 'LIMIT sets the peak ceiling used for the Master Mix export render.',
+                  text: 'CEILING controls peaks on this track. The separate MASTER MIX ceiling applies to the combined export.',
                 },
               ],
             },
@@ -577,10 +598,48 @@ export const orpheusDeckGuide: AppGuideConfig = {
       lead: 'Where songs live, how audio is stored, and what each export choice does.',
       entries: [
         {
+          id: 'bounce-four-to-one',
+          question: 'How do I record a fifth part when all four tracks are full?',
+          blocks: [
+            { kind: 'steps', items: [
+              'Export any takes you want to keep separately and save copies outside the app. A bounce replaces the working tracks.',
+              'Play the section and check balance, mute, solo and O-FX. BOUNCE 4-TO-1 prints the audible mix to one mono track.',
+              'Stop playback. Only when the mix is ready, open EXPORT and select BOUNCE 4-TO-1.',
+              'Listen to Track 1. Tracks 2–4 are cleared for new takes. Arm Track 2 to record the next layer.',
+            ] },
+          ],
+        },
+        {
+          id: 'wav-depth',
+          question: 'Which WAV depth should I use?',
+          blocks: [
+            { kind: 'paragraph', text: 'In SETTINGS under EXPORT, choose EXPORT WAV DEPTH. Use 16-BIT for smaller listening copies, 24-BIT for a desktop mix or 32-BIT F to retain float headroom in compatible software. Some phone players cannot open float files.' },
+          ],
+        },
+        {
+          id: 'reaper-export',
+          question: 'How do I move individual tracks into REAPER?',
+          blocks: [
+            { kind: 'steps', items: [
+              'Choose 24-BIT for a typical mix session. With Pro, stop the transport and choose EXPORT ALL TRACKS to write one WAV per recorded track.',
+              'For one part on the free deck, solo the track and export a RAW MIX. Repeat for each part. Switch off effects you want to recreate in REAPER.',
+              'Transfer the WAVs to your computer. Drag them into REAPER on separate tracks at the same starting position. Check the first downbeat and the timing of any late entrances before mixing.',
+              'Use a RAW MIX as a reference. Mute the reference while listening to the separate tracks so you do not double the mix.',
+            ] },
+          ],
+        },
+        {
+          id: 'project-backup',
+          question: 'Will my songs survive uninstalling the app?',
+          blocks: [
+            { kind: 'paragraph', text: 'Uninstalling can remove local projects. Before you uninstall or switch phones, export the mixes and separate takes you need, copy them off the device and play the copies. WAV files preserve audio but do not restore editable project settings.' },
+          ],
+        },
+        {
           id: 'how-do-i-manage-projects',
           question: 'How do I manage projects?',
           blocks: [
-            { kind: 'paragraph', text: 'Use PROJECTS to create, open, and manage song projects.' },
+            { kind: 'paragraph', text: 'In PROJECT MGMT, choose NEW PROJECT for a fresh tape or VIEW PROJECTS to open, rename or delete a song.' },
           ],
         },
         {
@@ -600,7 +659,7 @@ export const orpheusDeckGuide: AppGuideConfig = {
           blocks: [
             {
               kind: 'paragraph',
-              text: 'The deck records four-track mono audio as 48 kHz PCM16 WAV.',
+              text: 'New takes use 48 kHz, 32-bit float WAV. Changing export depth leaves the recorded takes alone.',
             },
           ],
         },
@@ -656,6 +715,13 @@ export const orpheusDeckGuide: AppGuideConfig = {
       lead: 'The free four-track deck and the optional Pro additions.',
       entries: [
         {
+          id: 'lifetime',
+          question: 'Can I use Orpheus Deck without a subscription?',
+          blocks: [
+            { kind: 'paragraph', text: 'Yes. Keep recording and exporting mixes for free, or buy a one-time Lifetime unlock instead of paying monthly. Google Play shows the current price for your region. Manage Pro in SETTINGS.' },
+          ],
+        },
+        {
           id: 'do-i-need-pro-to-record',
           question: 'Do I need Pro to record?',
           blocks: [
@@ -669,16 +735,13 @@ export const orpheusDeckGuide: AppGuideConfig = {
             {
               kind: 'list',
               items: [
-                'Four-track mono recording and playback',
+                'Four tracks with 48 kHz, 32-bit float recording, input controls and live metering',
+                'Tape scrubbing, headphone monitoring and BOUNCE 4-TO-1',
                 'LEVEL, TONE, Auto EQ, and SPACE reverb',
                 'Raw Mix export',
                 'Master Mix export',
                 'EDIT waveform browsing with ZOOM and SCROLL',
-                'Advanced Metronome 4/4',
-                'Tap Tempo',
-                'Count In',
-                'base Sound',
-                'Accent Sound',
+                'All Chronos meters, Groove, Polyrhythm, sounds and count-in',
               ],
             },
           ],
@@ -695,8 +758,6 @@ export const orpheusDeckGuide: AppGuideConfig = {
                 'Track-name templates',
                 'Non-destructive EDIT CUT and AUTO CUT',
                 'PAN and Auto Pan, ECHO, PITCH voices, and LOFI with BLOOM and MIX',
-                'Advanced Metronome meters 3/4, 6/8, 5/4, and 7/8',
-                'Groove',
               ],
             },
           ],
@@ -718,7 +779,7 @@ export const orpheusDeckGuide: AppGuideConfig = {
         {
           id: 'do-i-need-an-account',
           question: 'Do I need an account to use Orpheus Deck?',
-          blocks: [{ kind: 'paragraph', text: 'No account or special sign-in is required.' }],
+          blocks: [{ kind: 'paragraph', text: 'You can record locally without a Junkfeathers account. Google Play handles Pro purchases and subscriptions.' }],
         },
         {
           id: 'does-orpheus-upload-my-recordings',
@@ -738,7 +799,7 @@ export const orpheusDeckGuide: AppGuideConfig = {
             {
               kind: 'paragraph',
               text:
-                'The current Google Play Data Safety entry says the app does not collect or share user data. Advertising ID is not used.',
+                'Recording is local to your device. For information about permissions, purchases and data handling, see the app privacy policy.',
             },
             {
               kind: 'links',
@@ -757,6 +818,20 @@ export const orpheusDeckGuide: AppGuideConfig = {
       state: 'active',
       lead: 'Check these first when the deck is not doing what you expect.',
       entries: [
+        {
+          id: 'rec-no-take',
+          question: 'Why does REC do nothing?',
+          blocks: [
+            { kind: 'paragraph', text: 'Tap A on exactly one track. Confirm microphone permission and check MIC SOURCE in SETTINGS. If COUNT is on, wait one bar for recording to begin.' },
+          ],
+        },
+        {
+          id: 'silent-effect',
+          question: 'Why can I move an effect control without hearing a change?',
+          blocks: [
+            { kind: 'paragraph', text: 'Play a recorded track and check the effect POWER button. You can preview the controls for PAN, ECHO, PITCH and LOFI for free. Their audio processing requires Pro. LEVEL, TONE and SPACE work on the free deck.' },
+          ],
+        },
         {
           id: 'orpheus-cant-hear-my-microphone',
           question: "Why can't Orpheus hear my microphone?",
