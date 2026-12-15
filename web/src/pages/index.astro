@@ -1,13 +1,34 @@
 ---
+import { tools } from '../data/discovery';
 import Layout from '../layouts/Layout.astro';
 import JunkfeathersMachine from '../components/JunkfeathersMachine.astro';
 import HomeMachinesSection from '../components/HomeMachinesSection.astro';
 ---
 
 <Layout title="Junkfeathers Music and Tech" description="Music and software by Jonathan Edward Lee. Record on Android with Orpheus Deck, practice guitar scales or create vocal harmonies in your browser.">
+  <meta slot="head" name="msvalidate.01" content="B244F4EC4A0D364600211BBEAFB1004C" />
+  <link slot="head" rel="alternate" type="text/markdown" href="/home.md" />
   <JunkfeathersMachine />
   <p style="max-width: 60ch; margin: 1.5rem auto; padding-inline: 1rem; text-align: center;">
     <a href="/about/">Junkfeathers</a> is musician and developer Jonathan Edward Lee’s home for original recordings and tools for recording, guitar practice and vocal harmony.
   </p>
   <HomeMachinesSection />
+  <script define:vars={{ tools }}>
+    // Read-only lookup. Older implementations expose the API on navigator.
+    (async () => {
+      const context = document.modelContext ?? navigator.modelContext;
+      if (typeof context?.registerTool !== 'function') return;
+      await context.registerTool({
+        name: 'list_junkfeathers_music_tools',
+        description: 'List Junkfeathers recording, guitar practice and vocal harmony tools with official links.',
+        inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+        annotations: { readOnlyHint: true },
+        execute: async () => ({
+          content: [{ type: 'text', text: tools.map(tool =>
+            tool.name + ' — ' + tool.summary + ' ' + new URL(tool.path, location.origin).href
+          ).join('\n') }],
+        }),
+      });
+    })().catch(() => console.warn('Music tool lookup unavailable in this browser.'));
+  </script>
 </Layout>
