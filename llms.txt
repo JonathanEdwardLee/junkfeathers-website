@@ -1,0 +1,21 @@
+# Junkfeathers
+
+> Music and software for musicians by Jonathan Edward Lee.
+
+## Music tools
+
+- [Orpheus Deck](https://junkfeathers.com/orpheus-deck/): Record four tracks on Android, add effects and export WAV files.
+- [Guitar Discipline Machine](https://junkfeathers.com/guitar-practice/): Practice guitar scales with playable tabs, a metronome and chord backing for free in your browser.
+- [Dumpster Choir](https://junkfeathers.com/dumpster-choir/): Generate vocal harmonies for free in your browser, solo a voice and export MIDI or WAV stems.
+
+## Guides and support
+
+- [Orpheus Deck guide](https://junkfeathers.com/orpheus-deck/guide/)
+- [Orpheus Deck support](https://junkfeathers.com/orpheus-deck/support/)
+- [Contact](https://junkfeathers.com/contact/)
+
+## Artist and recordings
+
+- [About Junkfeathers](https://junkfeathers.com/about/)
+- [Music](https://junkfeathers.com/music/)
+- [Music archive](https://junkfeathers.com/music/archive/)
