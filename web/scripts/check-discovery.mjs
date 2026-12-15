@@ -56,3 +56,4 @@ assert.ok(read('index.html').includes('href="/home.md"'));
 assert.ok(read('about/index.html').includes('learn harmony with digital raccoons'));
 assert.ok(read('.htaccess').includes('RewriteRule ^$ home.md'));
 assert.ok(read('robots.txt').includes('Content-Signal: search=yes, ai-input=yes'));
+assert.ok(read('index.html').split('</head>')[0].includes('name="msvalidate.01"'));
