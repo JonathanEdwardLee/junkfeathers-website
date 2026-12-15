@@ -1,0 +1,11 @@
+---
+import { tools } from '../data/discovery';
+---
+<section class="tool-directory">
+  <h2>Music tools</h2>
+  {tools.map(tool => <p><a href={tool.path}>{tool.name}</a> {tool.summary}</p>)}
+</section>
+<style>
+  .tool-directory { max-width: 64ch; margin: 2rem auto; padding: 1rem; line-height: 1.6; }
+  .tool-directory a { display: block; width: fit-content; font-weight: bold; }
+</style>

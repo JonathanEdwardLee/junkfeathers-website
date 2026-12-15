@@ -4,13 +4,13 @@ import { ORPHEUS_PLAY_STORE_URL } from './appShowcase';
 export const orpheusDeckGuide: AppGuideConfig = {
   appId: 'orpheus-deck',
   appName: 'ORPHEUS DECK',
-  statusStrip: 'ORPHEUS DECK 1.5 // GUIDE',
+  statusStrip: 'ORPHEUS DECK // GUIDE',
   pageTitle: 'Orpheus Deck Guide — Recording, O-FX, Projects & Troubleshooting',
   metaDescription:
-    'Learn Orpheus Deck 1.5 recording, Advanced Metronome, LEVEL, EDIT, project, export, privacy, and troubleshooting basics.',
+    'Learn Orpheus Deck recording, Advanced Metronome, LEVEL, EDIT, project, export, privacy, and troubleshooting basics.',
   heading: 'ORPHEUS DECK GUIDE',
   lead:
-    'How to use the four-track deck, what each shipped control does, and what to check when something sounds wrong.',
+    'Learn the four-track controls and troubleshoot recordings. The current release is 2.0. Some examples and screenshots show version 1.5.',
   showcaseLink: { label: 'ORPHEUS DECK', href: '/orpheus-deck/' },
   supportLink: { label: 'CONTACT', href: '/orpheus-deck/support/' },
   storeAction: {
@@ -221,7 +221,7 @@ export const orpheusDeckGuide: AppGuideConfig = {
           id: 'chronos-o-fx',
           heading: 'ADVANCED METRONOME',
           state: 'active',
-          lead: 'Timing choices in Orpheus Deck 1.5, split clearly between Free and Pro.',
+          lead: 'Timing choices in Orpheus Deck, split clearly between Free and Pro.',
           entries: [
             {
               id: 'advanced-metronome-free',
@@ -653,7 +653,7 @@ export const orpheusDeckGuide: AppGuideConfig = {
       navLabel: 'FREE + PRO',
       heading: 'FREE + PRO',
       state: 'active',
-      lead: 'The free four-track deck and the optional Pro additions in release 1.5.',
+      lead: 'The free four-track deck and the optional Pro additions.',
       entries: [
         {
           id: 'do-i-need-pro-to-record',
