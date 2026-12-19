@@ -1,0 +1,727 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const version = '1.3.0';
+const zipUrl = `/downloads/Junkfeathers-Reaper-Theme-v${version}.zip`;
+const kofiUrl = 'https://ko-fi.com/junkfeathers';
+const ogImageUrl = 'https://junkfeathers.com/images/reapertheme/junkfeathers-reaper-theme-overview.png';
+
+const closeups = [
+  {
+    title: 'Track Controls & Auto-Colored Waveforms',
+    caption: 'Pure black TCP controls, outlined track name boxes, calibrated meters, and dark charcoal waveforms on pastel stem blocks.',
+    src: '/images/reapertheme/junkfeathers-reaper-theme-tcp-waveforms.webp',
+    width: 1180,
+    height: 454,
+    alt: 'Close-up of Junkfeathers Reaper Theme track control panels and auto-colored audio waveforms for Vocals, Other Instruments, and Bass',
+  },
+  {
+    title: 'Mixer Console, Transport & Calibrated Meters',
+    caption: '1:1 crisp Master and Mixer buttons, solid red Record Arm, solid white Mute, and −18 to −6 dB green sweet-spot meters.',
+    src: '/images/reapertheme/junkfeathers-reaper-theme-mixer-closeup.webp',
+    width: 742,
+    height: 352,
+    alt: 'Close-up of Junkfeathers Reaper Theme transport bar, Master meter, and Mixer channel strips with colored track number badges',
+  },
+  {
+    title: 'MIDI Editor & Drum / Synth Tracks',
+    caption: 'High-contrast dark piano roll, velocity lane, and crisp white-on-black MIDI transport icons.',
+    src: '/images/reapertheme/junkfeathers-reaper-theme-midi-editor.webp',
+    width: 1732,
+    height: 814,
+    alt: 'Junkfeathers Reaper Theme MIDI Editor window alongside Kick, Hats, Moog Bass, and Gloss Stab tracks',
+  },
+];
+
+const colorRules = [
+  { group: 'Vocals', color: '#E6A162', label: 'Warm Peach', keywords: 'vox, vocal, lead v, sing' },
+  { group: 'Backing Vocals', color: '#D8B48A', label: 'Soft Apricot', keywords: 'bg vox, bgv, bg, harmony, adlib, choir, double' },
+  { group: 'Live Drums', color: '#D4715A', label: 'Terracotta Coral', keywords: 'drum, kick, snare, tom, hat, oh, cymbal, kit, room' },
+  { group: 'Beat / 808', color: '#C96A7A', label: 'Dusty Rose', keywords: 'beat, 808, 909, drum machine, perc, shaker, clap' },
+  { group: 'Bass', color: '#66B88A', label: 'Mint Sage', keywords: 'bass, sub' },
+  { group: 'Acoustic Guitar', color: '#CFA968', label: 'Warm Sand', keywords: 'acoustic, ac gtr, nylon, ukulele, uke' },
+  { group: 'Electric Guitar', color: '#5FA6B5', label: 'Steel Teal', keywords: 'electric, el gtr, gtr, guitar, amp, lead g' },
+  { group: 'Keys / Piano', color: '#7393C7', label: 'Slate Blue', keywords: 'piano, key, organ, rhodes, wurli, ep, clav' },
+  { group: 'Synth / Pads', color: '#9A84C4', label: 'Muted Lavender', keywords: 'synth, pad, string, brass, horn, arp' },
+  { group: 'FX / Samples', color: '#8AA2A8', label: 'Cool Mist', keywords: 'fx, sfx, riser, foley, sample, reverb, delay' },
+  { group: 'Buses / Groups', color: '#B4B8BE', label: 'Warm Silver', keywords: 'bus, submix, group' },
+  { group: 'Guide / Ref', color: '#6E747C', label: 'Slate Gray', keywords: 'ref, guide, click, print' },
+];
+
+const buttonStates = [
+  { badge: 'REC', style: 'rec', meaning: 'Solid red — track is armed for recording' },
+  { badge: 'M', style: 'mute', meaning: 'Solid white — track is muted' },
+  { badge: 'S', style: 'solo', meaning: 'Warm amber (#E8B84B) — track is soloed' },
+  { badge: 'FX', style: 'fx', meaning: 'Muted coral (#D95C52) — track FX are bypassed' },
+  { badge: 'MON', style: 'mon', meaning: 'Speaker icon — X off, A auto, wave monitor on' },
+  { badge: 'M/S', style: 'ms', meaning: 'Single / linked rings — Master Mono or Stereo' },
+];
+---
+
+<Layout
+  title="Junkfeathers Reaper Theme – Free Dark REAPER 7 Theme & Auto-Color Script | Junkfeathers"
+  description="Download the Junkfeathers Reaper Theme for REAPER 7 free (donation-supported): high-contrast black OLED studio UI, calibrated gain-staging meters, crisp 100%–200% scaling, and a zero-dependency Lua auto-color script."
+>
+  <Fragment slot="head">
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Junkfeathers Reaper Theme – Free Dark REAPER 7 Theme" />
+    <meta property="og:description" content="High-contrast pure black REAPER 7 studio theme with calibrated recording meters and a zero-dependency Lua auto-color script. Free download (donation-supported)." />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={ogImageUrl} />
+  </Fragment>
+  <article class="rt-page">
+    <header class="rt-hero">
+      <p class="rt-eyebrow">JF / STUDIO THEME · REAPER 7 · v{version}</p>
+      <h1>JUNKFEATHERS REAPER THEME</h1>
+      <p class="rt-lead">
+        The dark, high-contrast REAPER 7 theme I built for my own recording and mixing sessions.
+        Pure black panels, crisp 100%–200% hardware-style buttons, calibrated recording meters, and a silent
+        Lua script that auto-colors your tracks as you name them — without requiring SWS.
+      </p>
+
+      <div class="rt-cta-row">
+        <a
+          class="rt-btn rt-btn--primary"
+          href={zipUrl}
+          download={`Junkfeathers-Reaper-Theme-v${version}.zip`}
+          data-analytics-event="reaper_theme_download"
+          data-rt-download
+        >
+          DOWNLOAD FREE (v{version} · 1.69 MB)
+        </a>
+        <a
+          class="rt-btn rt-btn--secondary"
+          href={kofiUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          SUPPORT ON KO-FI (OPTIONAL) ↗
+        </a>
+      </div>
+
+      <p class="rt-meta-note" data-rt-status aria-live="polite">
+        Free to download and use on Windows, macOS, and Linux (REAPER 7+). Donation-supported — pay what you want if it improves your sessions.
+      </p>
+    </header>
+
+    <section class="rt-panel" aria-labelledby="rt-screens-title">
+      <p class="rt-section-kicker">00 / IN REAPER 7</p>
+      <h2 id="rt-screens-title">Screenshots &amp; close-ups</h2>
+
+      <figure class="rt-shot rt-shot--hero">
+        <a href="/images/reapertheme/junkfeathers-reaper-theme-overview.webp" target="_blank" rel="noopener noreferrer" aria-label="Open full-size workspace screenshot">
+          <img
+            src="/images/reapertheme/junkfeathers-reaper-theme-overview.webp"
+            alt="Junkfeathers Reaper Theme full studio workspace showing track control panels, auto-colored audio waveforms, transport bar, and mixer console in REAPER 7"
+            width="1796"
+            height="912"
+            loading="eager"
+            decoding="async"
+          />
+        </a>
+        <figcaption>
+          <strong>Full Studio Workspace — Arrange, Track Controls &amp; Mixer</strong>
+          <span>Click any screenshot to inspect full-resolution 1:1 pixel detail.</span>
+        </figcaption>
+      </figure>
+
+      <div class="rt-shot-grid">
+        {closeups.map((shot) => (
+          <figure class="rt-shot">
+            <a href={shot.src} target="_blank" rel="noopener noreferrer" aria-label={`Open full-size ${shot.title} screenshot`}>
+              <img
+                src={shot.src}
+                alt={shot.alt}
+                width={shot.width}
+                height={shot.height}
+                loading="lazy"
+                decoding="async"
+              />
+            </a>
+            <figcaption>
+              <strong>{shot.title}</strong>
+              <span>{shot.caption}</span>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+
+    <section class="rt-panel" aria-labelledby="rt-features-title">
+      <p class="rt-section-kicker">01 / DESIGNED FOR LONG SESSIONS</p>
+      <h2 id="rt-features-title">What makes it different</h2>
+      <ul class="rt-feature-grid">
+        <li>
+          <strong>Pure black controls, colored stems</strong>
+          <span>Track colors tint only the numbered sidebar, mixer badge, and waveform clips — keeping TCP/MCP controls sleek black and text crisp white.</span>
+        </li>
+        <li>
+          <strong>Calibrated gain-staging meters</strong>
+          <span>512 px meter gradients mapped to REAPER's −62 dB to 0 dB scale so your recording sweet spot (−18 to −6 dB) is obvious at a glance.</span>
+        </li>
+        <li>
+          <strong>Crisp at 100%, 150%, and 200%</strong>
+          <span>Supersampled Master, Mixer IO, FX, and MIDI Editor buttons so nothing looks muddy on standard or HiDPI displays.</span>
+        </li>
+        <li>
+          <strong>Zero-dependency Auto-Color script</strong>
+          <span>Type full stem names like <code>Bass DI - Fender P</code> or <code>Kick In - Beta 52</code> and <code>Junkfeathers_AutoColor.lua</code> colors them silently in the background.</span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="rt-panel" aria-labelledby="rt-meters-title">
+      <p class="rt-section-kicker">02 / VISUAL TELEMETRY</p>
+      <h2 id="rt-meters-title">Recording meter scale &amp; button states</h2>
+
+      <div class="rt-meter-box" aria-label="Meter calibration from -62 dB to 0 dB">
+        <div class="rt-meter-bar" aria-hidden="true">
+          <span class="rt-meter-seg rt-meter-seg--slate"></span>
+          <span class="rt-meter-seg rt-meter-seg--green"></span>
+          <span class="rt-meter-seg rt-meter-seg--amber"></span>
+          <span class="rt-meter-seg rt-meter-seg--red"></span>
+        </div>
+        <div class="rt-meter-legend">
+          <div><strong>Below −24 dB</strong><span>Neutral slate (quiet signal)</span></div>
+          <div><strong>−18 dB to −6 dB</strong><span>Soft green (recording sweet spot)</span></div>
+          <div><strong>−6 dB to −2 dB</strong><span>Warm amber (getting hot)</span></div>
+          <div><strong>Above −2 dB</strong><span>Red peak / clip warning</span></div>
+        </div>
+      </div>
+
+      <p class="rt-tip">
+        <strong>Recommended REAPER setting:</strong> Go to <code>Options &gt; Preferences &gt; Appearance &gt; Track Control Panels / VU Meters</code> and uncheck <em>Sticky clip indicators</em> so red clip flags clear automatically.
+      </p>
+
+      <div class="rt-states">
+        {buttonStates.map((item) => (
+          <div class="rt-state-item">
+            <span class={`rt-badge rt-badge--${item.style}`}>{item.badge}</span>
+            <span>{item.meaning}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="rt-panel" aria-labelledby="rt-install-title">
+      <p class="rt-section-kicker">03 / 2-MINUTE SETUP</p>
+      <h2 id="rt-install-title">How to install</h2>
+
+      <div class="rt-install-cols">
+        <div>
+          <h3>Part 1 — Install the theme</h3>
+          <ol class="rt-steps">
+            <li>Unzip <code>Junkfeathers-Reaper-Theme-v{version}.zip</code>.</li>
+            <li>Open REAPER 7 (or later).</li>
+            <li>Drag and drop <code>Junkfeathers Reaper Theme.ReaperThemeZip</code> directly onto the REAPER window.</li>
+          </ol>
+          <p class="rt-small-note">
+            Upgrading later? Switch to another theme first, open <code>Options &gt; Show REAPER resource path</code>, replace the file inside <code>ColorThemes</code>, then re-select the theme.
+          </p>
+        </div>
+
+        <div>
+          <h3>Part 2 — Turn on Auto-Color (optional)</h3>
+          <ol class="rt-steps">
+            <li>In REAPER, click <code>Options &gt; Show REAPER resource path</code> and open the <code>Scripts</code> folder.</li>
+            <li>Copy <code>extras/Junkfeathers_AutoColor.lua</code> into <code>Scripts</code>.</li>
+            <li>Press <code>?</code> (Action List) → <code>New action... &gt; Load ReaScript...</code> → select <code>Junkfeathers_AutoColor.lua</code>.</li>
+            <li>Double-click <code>Script: Junkfeathers_AutoColor.lua</code> to run it silently in the background.</li>
+          </ol>
+          <p class="rt-small-note">
+            Want it to start automatically every time REAPER opens? With the free SWS Extension, right-click the script in the Action List → <em>Copy selected action command ID</em> → <code>Extensions &gt; Startup actions &gt; Set global startup action</code>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="rt-panel" aria-labelledby="rt-autocolor-title">
+      <p class="rt-section-kicker">04 / AUTOMATIC STEM PALETTE</p>
+      <h2 id="rt-autocolor-title">Auto-Color track keywords</h2>
+      <p class="rt-body">
+        Keep full descriptive stem names for collaborators. The script matches whole-word keywords in priority order so short tokens (like <code>oh</code>, <code>ep</code>, or <code>amp</code>) never hijack unrelated words like <em>Sample</em> or <em>Rhodes</em>.
+      </p>
+
+      <div class="rt-color-table" role="list">
+        {colorRules.map((rule) => (
+          <div class="rt-color-row" role="listitem">
+            <span class="rt-swatch" style={`background:${rule.color}`} aria-hidden="true"></span>
+            <div class="rt-color-name">
+              <strong>{rule.group}</strong>
+              <span>{rule.label}</span>
+            </div>
+            <code class="rt-color-keys">{rule.keywords}</code>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="rt-panel" aria-labelledby="rt-bundle-title">
+      <p class="rt-section-kicker">05 / PACKAGE &amp; FAQ</p>
+      <h2 id="rt-bundle-title">What's in the download &amp; common questions</h2>
+
+      <dl class="rt-faq">
+        <div>
+          <dt>What files are inside the ZIP?</dt>
+          <dd>
+            <code>Junkfeathers Reaper Theme.ReaperThemeZip</code>, <code>extras/Junkfeathers_AutoColor.lua</code>, <code>StudioCheck.RPP</code> (a tiny 3-track test project), <code>INSTALL.txt</code>, <code>CHANGELOG.md</code>, and <code>COPYING.LESSER.txt</code>.
+          </dd>
+        </div>
+        <div>
+          <dt>Is it really free?</dt>
+          <dd>
+            Yes — download it directly with no account or paywall. If it becomes part of your studio workflow and you want to support my music and tools, optional donations are welcome on <a href={kofiUrl} target="_blank" rel="noopener noreferrer">Ko-fi</a>.
+          </dd>
+        </div>
+        <div>
+          <dt>Which REAPER versions and platforms work?</dt>
+          <dd>
+            Built on REAPER Default 7 and tested on REAPER 7.x across Windows, macOS, and Linux at 100%, 150%, and 200% scaling.
+          </dd>
+        </div>
+        <div>
+          <dt>License &amp; customization</dt>
+          <dd>
+            Based on REAPER Default 7. Editable WALTER layout and PNG assets are inside the <code>.ReaperThemeZip</code> archive. Retains the Cockos Inc. copyright notice (2015 onward) and LGPL v2 or later terms (see <code>COPYING.LESSER.txt</code>). Provided without warranty.
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <nav class="rt-footer-nav" aria-label="Related Junkfeathers pages">
+      <a href="/music/">← BACK TO JUNKFEATHERS MUSIC</a>
+      <a href="/orpheus-deck/">ORPHEUS DECK (4-TRACK ANDROID RECORDER) ↗</a>
+    </nav>
+  </article>
+</Layout>
+
+<script>
+  const dlBtn = document.querySelector<HTMLAnchorElement>('[data-rt-download]');
+  const statusEl = document.querySelector<HTMLElement>('[data-rt-status]');
+  if (dlBtn && statusEl) {
+    dlBtn.addEventListener('click', () => {
+      statusEl.innerHTML = 'Download started — unzip and drag <code>Junkfeathers Reaper Theme.ReaperThemeZip</code> into REAPER. If it helps your sessions, optional tips are welcome on <a href="https://ko-fi.com/junkfeathers" target="_blank" rel="noopener noreferrer">Ko-fi</a>.';
+    });
+  }
+</script>
+
+<style>
+  .rt-page {
+    width: min(100% - 1rem, 820px);
+    margin: clamp(1.25rem, 5vw, 2.75rem) auto;
+    display: grid;
+    gap: clamp(1.25rem, 4vw, 2rem);
+    text-align: left;
+  }
+
+  .rt-hero,
+  .rt-panel {
+    border: 1px solid #464646;
+    background: #020202;
+    padding: clamp(1rem, 4vw, 1.75rem);
+    box-shadow: 4px 4px 0 #171717;
+  }
+
+  .rt-hero {
+    border-width: 2px;
+    border-color: var(--jf-fg);
+  }
+
+  .rt-eyebrow,
+  .rt-section-kicker {
+    margin: 0 0 0.45rem;
+    color: var(--jf-gray-mid);
+    font-family: monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .rt-hero h1 {
+    margin: 0 0 0.75rem;
+    font-size: clamp(1.55rem, 6.2vw, 2.9rem);
+    line-height: 0.96;
+    letter-spacing: 0.04em;
+    overflow-wrap: anywhere;
+  }
+
+  .rt-lead,
+  .rt-body {
+    margin: 0 0 1.25rem;
+    color: #cccccc;
+    line-height: 1.55;
+    max-width: 68ch;
+  }
+
+  .rt-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .rt-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0.7rem 1.15rem;
+    border: 2px solid var(--jf-fg);
+    border-radius: 0;
+    font-family: monospace;
+    font-size: 0.84rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    transition: background-color 0.12s ease, color 0.12s ease;
+  }
+
+  .rt-btn--primary {
+    background: var(--jf-fg);
+    color: #000;
+  }
+
+  .rt-btn--primary:is(:hover, :focus-visible) {
+    background: #000;
+    color: var(--jf-fg);
+  }
+
+  .rt-btn--secondary {
+    background: #050505;
+    color: var(--jf-fg);
+    border-color: #858585;
+  }
+
+  .rt-btn--secondary:is(:hover, :focus-visible) {
+    background: var(--jf-fg);
+    color: #000;
+    border-color: var(--jf-fg);
+  }
+
+  .rt-meta-note,
+  .rt-small-note,
+  .rt-tip {
+    margin: 0;
+    color: #9a9a9a;
+    font-size: 0.84rem;
+    line-height: 1.5;
+  }
+
+  .rt-tip {
+    margin: 1rem 0 1.25rem;
+    padding: 0.75rem 0.9rem;
+    border-left: 2px solid #858585;
+    background: #090909;
+    color: #cccccc;
+  }
+
+  .rt-panel h2 {
+    margin: 0 0 1rem;
+    font-size: clamp(1.15rem, 4.5vw, 1.55rem);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .rt-panel h3 {
+    margin: 0 0 0.65rem;
+    font-family: monospace;
+    font-size: 0.92rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--jf-fg);
+  }
+
+  .rt-feature-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .rt-shot {
+    margin: 0;
+    border: 1px solid #353535;
+    background: #000;
+    display: grid;
+  }
+
+  .rt-shot--hero {
+    margin-bottom: 1rem;
+    border-color: #666;
+  }
+
+  .rt-shot a {
+    display: block;
+    overflow: hidden;
+    border-bottom: 1px solid #282828;
+    background: #000;
+  }
+
+  .rt-shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .rt-shot figcaption {
+    padding: 0.7rem 0.85rem;
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .rt-shot figcaption strong {
+    color: var(--jf-fg);
+    font-family: monospace;
+    font-size: 0.84rem;
+    letter-spacing: 0.03em;
+  }
+
+  .rt-shot figcaption span {
+    color: #aaaaaa;
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
+
+  .rt-shot-grid {
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .rt-feature-grid li {
+    border: 1px solid #282828;
+    background: #060606;
+    padding: 0.85rem 0.95rem;
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .rt-feature-grid strong {
+    color: var(--jf-fg);
+    font-family: monospace;
+    font-size: 0.9rem;
+    letter-spacing: 0.03em;
+  }
+
+  .rt-feature-grid span {
+    color: #cccccc;
+    font-size: 0.9rem;
+    line-height: 1.48;
+  }
+
+  .rt-meter-box {
+    border: 1px solid #282828;
+    background: #050505;
+    padding: 0.9rem;
+  }
+
+  .rt-meter-bar {
+    display: grid;
+    grid-template-columns: 38fr 28fr 20fr 14fr;
+    gap: 3px;
+    height: 18px;
+    margin-bottom: 0.85rem;
+  }
+
+  .rt-meter-seg--slate { background: #4a535e; }
+  .rt-meter-seg--green { background: #5ea378; }
+  .rt-meter-seg--amber { background: #d69c46; }
+  .rt-meter-seg--red { background: #d44942; }
+
+  .rt-meter-legend {
+    display: grid;
+    gap: 0.5rem;
+    font-size: 0.84rem;
+  }
+
+  .rt-meter-legend div {
+    display: grid;
+    gap: 0.1rem;
+  }
+
+  .rt-meter-legend strong {
+    font-family: monospace;
+    color: var(--jf-fg);
+  }
+
+  .rt-meter-legend span {
+    color: #aaaaaa;
+  }
+
+  .rt-states {
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .rt-state-item {
+    display: grid;
+    grid-template-columns: 54px minmax(0, 1fr);
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.88rem;
+    color: #cccccc;
+  }
+
+  .rt-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+    border: 1px solid #555;
+    font-family: monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  .rt-badge--rec { background: #cc2929; border-color: #cc2929; color: #fff; }
+  .rt-badge--mute { background: #ffffff; border-color: #ffffff; color: #000; }
+  .rt-badge--solo { background: #E8B84B; border-color: #E8B84B; color: #000; }
+  .rt-badge--fx { background: #D95C52; border-color: #D95C52; color: #000; }
+  .rt-badge--mon,
+  .rt-badge--ms { background: #090909; border-color: #858585; color: #fff; }
+
+  .rt-install-cols {
+    display: grid;
+    gap: 1.4rem;
+  }
+
+  .rt-steps {
+    margin: 0 0 0.75rem;
+    padding-left: 1.25rem;
+    color: #cccccc;
+    line-height: 1.55;
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .rt-color-table {
+    display: grid;
+    border-top: 1px solid #282828;
+  }
+
+  .rt-color-row {
+    display: grid;
+    grid-template-columns: 14px minmax(0, 1fr);
+    gap: 0.35rem 0.75rem;
+    align-items: center;
+    padding: 0.65rem 0;
+    border-bottom: 1px solid #222;
+  }
+
+  .rt-swatch {
+    width: 14px;
+    height: 100%;
+    min-height: 22px;
+    grid-row: span 2;
+  }
+
+  .rt-color-name {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.6rem;
+    align-items: baseline;
+  }
+
+  .rt-color-name strong {
+    color: var(--jf-fg);
+    font-size: 0.9rem;
+  }
+
+  .rt-color-name span {
+    color: #858585;
+    font-family: monospace;
+    font-size: 0.76rem;
+  }
+
+  .rt-color-keys {
+    color: #cccccc;
+    font-size: 0.82rem;
+    overflow-wrap: anywhere;
+  }
+
+  .rt-faq {
+    margin: 0;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .rt-faq dt {
+    font-family: monospace;
+    font-weight: 700;
+    color: var(--jf-fg);
+    margin-bottom: 0.25rem;
+  }
+
+  .rt-faq dd {
+    margin: 0;
+    color: #cccccc;
+    line-height: 1.55;
+    font-size: 0.92rem;
+  }
+
+  .rt-footer-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+    padding-top: 0.25rem;
+  }
+
+  .rt-footer-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-family: monospace;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--jf-fg);
+    border-bottom: 1px dashed #858585;
+  }
+
+  .rt-footer-nav a:is(:hover, :focus-visible) {
+    border-bottom-color: var(--jf-fg);
+  }
+
+  .rt-page code {
+    font-family: monospace;
+    font-size: 0.9em;
+    color: #ffffff;
+    background: #121212;
+    padding: 0.08rem 0.3rem;
+  }
+
+  @media (min-width: 640px) {
+    .rt-page {
+      width: min(100% - 2rem, 820px);
+    }
+
+    .rt-feature-grid,
+    .rt-install-cols,
+    .rt-states {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .rt-shot-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .rt-shot-grid .rt-shot:last-child {
+      grid-column: 1 / -1;
+    }
+
+    .rt-meter-legend {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .rt-color-row {
+      grid-template-columns: 14px 230px minmax(0, 1fr);
+    }
+
+    .rt-swatch {
+      grid-row: auto;
+    }
+  }
+</style>

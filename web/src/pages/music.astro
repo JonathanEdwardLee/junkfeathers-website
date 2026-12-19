@@ -154,6 +154,15 @@ const channels = channelIds.map((channel, index) => {
         <a href="/music/archive/" data-analytics-event="music_archive_enter">ENTER ARCHIVE <span aria-hidden="true">↗</span></a>
       </div>
     </aside>
+
+    <aside class="studio-theme-entry" aria-labelledby="studio-theme-title">
+      <div class="studio-theme-copy">
+        <p class="archive-entry-signal">JF / STUDIO SETUP · REAPER 7</p>
+        <h2 id="studio-theme-title">JUNKFEATHERS REAPER THEME</h2>
+        <p>The custom dark REAPER 7 DAW theme I built and use for my own recording and mixing sessions — pure black controls, calibrated gain-staging meters, and automatic stem coloring. Free to download (donation-supported).</p>
+        <a href="/reapertheme/">GET THE REAPER THEME <span aria-hidden="true">↗</span></a>
+      </div>
+    </aside>
   </div>
 </Layout>
 
@@ -291,9 +300,46 @@ const channels = channelIds.map((channel, index) => {
   }
 
   .archive-entry a:hover,
-  .archive-entry a:focus {
+  .archive-entry a:focus,
+  .studio-theme-entry a:hover,
+  .studio-theme-entry a:focus {
     color: var(--jf-fg);
     border-bottom-color: var(--jf-fg);
+  }
+
+  .studio-theme-entry {
+    --archive-mid: #858585;
+    margin-top: clamp(1.5rem, 4vw, 2.25rem);
+    border: 1px solid var(--archive-mid);
+    background: #020202;
+    box-shadow: 4px 4px 0 #171717;
+  }
+
+  .studio-theme-copy {
+    display: grid;
+    justify-items: start;
+    padding: clamp(1rem, 4vw, 1.5rem);
+  }
+
+  .studio-theme-entry h2 {
+    margin: 0 0 0.35rem;
+    font-size: clamp(1.1rem, 5vw, 1.55rem);
+  }
+
+  .studio-theme-entry p:not(.archive-entry-signal) {
+    margin: 0 0 0.85rem;
+    color: var(--jf-gray-strong);
+  }
+
+  .studio-theme-entry a {
+    width: fit-content;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    color: var(--jf-fg);
+    border-bottom: 1px dashed var(--archive-mid);
+    font-weight: 700;
+    letter-spacing: 0.08em;
   }
 
   @media (min-width: 620px) {

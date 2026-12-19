@@ -15,6 +15,7 @@ export const GET: APIRoute = ({ site }) => {
     '', '## Artist and recordings', '',
     '- ' + link('About Junkfeathers', '/about/'),
     '- ' + link('Music', '/music/'),
+    '- ' + link('Junkfeathers Reaper Theme', '/reapertheme/') + ' - Free donation-supported dark REAPER 7 DAW theme with calibrated recording meters and a zero-dependency Lua auto-color script.',
     '- ' + link('Songs A-Z', '/music/songs/') + ' - Song pages, recording credits, listening links and available lyrics.',
     '- ' + link('Music archive', '/music/archive/') + ' - Search by project, title and decade.',
     'The archive is in progress. Keep recordings and artist identities distinct. Upload dates do not establish recording dates.', '',

@@ -23,6 +23,7 @@ const graph: Record<string,unknown>[] = [
   { '@type': types[path] ?? 'WebPage', '@id': absolute(path + '#page'), name: title,
     description, url: absolute(path), isPartOf: site, publisher: org,
     ...(tools.some(tool => tool.path === path) && { mainEntity: app(path) }),
+    ...(path === '/reapertheme/' && { mainEntity: app(path) }),
     ...(path === '/about/' && { about: [org, person] }) },
 ];
 if (path === '/about/') graph.push({ ...person, '@type': 'Person', name: 'Jonathan Edward Lee', url: absolute(path) });
@@ -41,6 +42,21 @@ if (path === '/orpheus-deck/') graph.push({
 if (path === '/orpheus-deck/guide/') graph.push({
   '@type': 'TechArticle', headline: title, description, publisher: org,
   mainEntityOfPage: absolute(path + '#page'), about: app('/orpheus-deck/'),
+});
+if (path === '/reapertheme/') graph.push({
+  ...app(path), '@type': 'SoftwareApplication', name: 'Junkfeathers Reaper Theme', description,
+  publisher: org, author: person, url: absolute(path),
+  operatingSystem: 'Windows, macOS, Linux', softwareVersion: '1.3.0',
+  softwareRequirements: 'REAPER 7 or later',
+  applicationCategory: 'MultimediaApplication',
+  license: 'https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html',
+  screenshot: absolute('/images/reapertheme/junkfeathers-reaper-theme-overview.png'),
+  downloadUrl: absolute('/downloads/Junkfeathers-Reaper-Theme-v1.3.0.zip'),
+  isAccessibleForFree: true,
+  offers: {
+    '@type': 'Offer', name: 'Free download (optional donation on Ko-fi)',
+    price: '0', priceCurrency: 'USD', url: absolute(path),
+  },
 });
 const metadata = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
 ---
