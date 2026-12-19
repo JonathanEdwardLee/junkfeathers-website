@@ -18,6 +18,7 @@
 
 - [About Junkfeathers](https://junkfeathers.com/about/)
 - [Music](https://junkfeathers.com/music/)
+- [Junkfeathers Reaper Theme](https://junkfeathers.com/reapertheme/) - Free donation-supported dark REAPER 7 DAW theme with calibrated recording meters and a zero-dependency Lua auto-color script.
 - [Songs A-Z](https://junkfeathers.com/music/songs/) - Song pages, recording credits, listening links and available lyrics.
 - [Music archive](https://junkfeathers.com/music/archive/) - Search by project, title and decade.
 The archive is in progress. Keep recordings and artist identities distinct. Upload dates do not establish recording dates.
