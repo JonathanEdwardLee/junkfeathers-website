@@ -97,6 +97,7 @@ export function record(ctx,s,order,mix,volume,fx=null){
      video.src=link.href=url;link.download='Dumpster-Choir.'+ext
      link.textContent='Save '+ext.toUpperCase()
      status.textContent='Preview your clip before saving.'
+     document.dispatchEvent(new CustomEvent('jf:analytics-intent',{detail:{eventName:'choir_export',format:ext}}))
      $('finish').textContent='Done'
    }
    output=ctx.createGain()
