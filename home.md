@@ -13,6 +13,6 @@ Orpheus Deck 2.0 is free to try. US Pro pricing is $3.33 monthly or $14.99 lifet
 
 ## Music
 
-[Music](https://junkfeathers.com/music/) · [Recordings and collaborations](https://junkfeathers.com/music/archive/)
+[Music](https://junkfeathers.com/music/) · [Songs A–Z](https://junkfeathers.com/music/songs/) · [Recordings and collaborations](https://junkfeathers.com/music/archive/)
 
 [Contact](https://junkfeathers.com/contact/) · [Privacy](https://junkfeathers.com/privacy/) · [Site directory](https://junkfeathers.com/llms.txt)
