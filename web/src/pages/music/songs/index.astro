@@ -1,0 +1,31 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { catalog, pages, jsonLd } from '../../lib/music-catalog';
+import '../../styles/songbook.css';
+const groups = [...new Set(catalog.map(s => s.title[0].toUpperCase()))];
+const url = new URL('/music/songs/', Astro.site).href;
+const schema = {
+  '@context': 'https://schema.org', '@type': 'ItemList', '@id': url + '#list', mainEntityOfPage: { '@id': url + '#page' },
+  name: 'Junkfeathers song pages', numberOfItems: pages.length,
+  itemListElement: pages.map((s, i) => ({ '@type': 'ListItem', position: i + 1,
+    name: s.title, url: new URL(s.url, Astro.site).href })),
+};
+---
+<Layout title="Songs A–Z | Junkfeathers Music Archive" description="Browse songs by Junkfeathers, Leadership Class, Floob, Nora and Gnoll and other projects. Find recordings, credits and available lyrics by title.">
+  <script slot="head" type="application/ld+json" set:html={jsonLd(schema)} />
+  <div class="songbook" aria-labelledby="catalog-title">
+    <nav><a href="/music/">Music</a> / <a href="/music/archive/">Search the archive</a></nav>
+    <header>
+      <p class="plate">JF / MUSIC ARCHIVE · {catalog.length} SONGS</p>
+      <h1 id="catalog-title">Songs A–Z</h1>
+      <p>Browse by title or <a href="/music/archive/">filter by band, decade or platform</a>. I’m still piecing together the history. Entries marked “Archive” open directly in the archive machine.</p>
+    </header>
+    <nav class="letters" aria-label="Jump to a title">{groups.map((letter,i) => <a href={'#group-' + i}>{letter}</a>)}</nav>
+    {groups.map((letter,i) => <section id={'group-' + i} class="letter-group">
+      <h2>{letter}</h2>
+      <ul>{catalog.filter(s => s.title[0].toUpperCase() === letter).map(s =>
+        <li><a href={s.url}><strong>{s.title}</strong><small>{s.projects.join(' / ')}{!s.publish && ' · Archive'}</small></a></li>)}</ul>
+    </section>)}
+    <a href="#catalog-title">Back to A–Z ↑</a>
+  </div>
+</Layout>

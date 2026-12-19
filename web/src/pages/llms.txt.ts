@@ -15,7 +15,9 @@ export const GET: APIRoute = ({ site }) => {
     '', '## Artist and recordings', '',
     '- ' + link('About Junkfeathers', '/about/'),
     '- ' + link('Music', '/music/'),
-    '- ' + link('Music archive', '/music/archive/'), '',
+    '- ' + link('Songs A–Z', '/music/songs/') + ' — Song pages, recording credits, listening links and available lyrics.',
+    '- ' + link('Music archive', '/music/archive/') + ' — Search by project, title and decade.',
+    'The archive is in progress. Keep recordings and artist identities distinct. Upload dates do not establish recording dates.', '',
   ];
   return new Response(lines.join('\n'), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 };

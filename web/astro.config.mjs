@@ -4,6 +4,9 @@ import sitemap from '@astrojs/sitemap';
 // Record substantive page edits only. Omit unknown dates and never use build time.
 const modified = new Map([
   ['/', '2026-12-14'],
+  ['/music/', '2026-12-19'],
+  ['/music/archive/', '2026-12-19'],
+  ['/music/songs/', '2026-12-19'],
   ['/about/', '2026-12-14'],
   ['/contact/', '2026-12-14'],
   ['/dumpster-choir/', '2026-12-14'],
