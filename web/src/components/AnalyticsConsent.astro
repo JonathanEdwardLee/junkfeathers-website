@@ -104,6 +104,16 @@
       });
     };
 
+    // Preserve attribution without copying share fragments, archive searches or tokens.
+    const landing = new URL(window.location.pathname, window.location.origin);
+    const query = new URLSearchParams(window.location.search);
+    for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']) {
+      const value = query.get(key);
+      if (value && /^[a-z0-9_-]{1,80}$/i.test(value)) landing.searchParams.set(key, value);
+    }
+    const fromYouTube = landing.searchParams.get('utm_source')?.toLowerCase() === 'youtube'
+      || (!landing.searchParams.has('utm_source') && /^https?:\/\/([\w-]+\.)*(youtube\.com|youtu\.be)\//i.test(document.referrer));
+
     const loadAnalytics = () => {
       if (!isProductionHost || document.querySelector(scriptSelector)) return;
 
@@ -123,11 +133,14 @@
       });
       gtag('js', new Date());
       gtag('config', measurementId, {
+        page_location: landing.href,
         send_page_view: false,
         allow_google_signals: false,
         allow_ad_personalization_signals: false,
       });
       gtag('event', 'page_view', { page_path: window.location.pathname });
+
+      if (fromYouTube) sendEvent('youtube_landing');
 
       const googleScript = document.createElement('script');
       googleScript.async = true;
@@ -158,19 +171,42 @@
       deleteAnalyticsCookies();
     };
 
-    const sendEvent = (eventName: string) => {
+    const sendEvent = (eventName: string, detail: { songId?: unknown; format?: unknown; destination?: string } = {}) => {
       if (readChoice() !== 'granted' || !isProductionHost) return;
 
       const eventParameters: Record<string, Record<string, string>> = {
         communication_open: { source_module: 'communication_machine' },
         contact_message_sent: { source_module: 'communication_machine' },
         subscribe_request_submitted: { source_module: 'communication_machine', provider: 'reach' },
-        support_lab_click: { source_module: 'communication_machine', destination_type: 'kofi' },
+        support_lab_click: { destination_type: 'kofi' },
+        youtube_landing: {},
+        choir_play: {},
+        choir_export: {},
+        choir_share_copy: {},
+        choir_share_prompt: {},
+        gdm_practice_start: {},
+        gdm_practice_complete: {},
+        music_archive_enter: {},
+        music_archive_search: {},
+        music_song_open: {},
+        music_listen_open: {},
+        music_watch_open: {},
+        music_lyrics_open: {},
+        music_outbound_click: {},
         orpheus_get_click: { project_name: 'orpheus_deck', destination_type: 'google_play' },
       };
       const parameters = eventParameters[eventName];
-      if (!parameters) return;
-      if (eventName === 'communication_open' && sentOnce.has(eventName)) return;
+      if (!Object.prototype.hasOwnProperty.call(eventParameters, eventName)) return;
+      if (eventName === 'support_lab_click' && detail.destination === 'radio') parameters.source_module = 'communication_machine';
+      if (eventName === 'choir_export') {
+        if (typeof detail.format !== 'string' || !['midi', 'wav', 'stems', 'mp4', 'webm', 'json'].includes(detail.format)) return;
+        parameters.export_format = detail.format;
+      }
+      if (eventName.startsWith('music_') && typeof detail.songId === 'string' && /^SONG-\d{4}$/.test(detail.songId)) {
+        parameters.song_id = detail.songId;
+      }
+      if (eventName === 'music_outbound_click' && detail.destination) parameters.destination_type = detail.destination;
+      if (['communication_open', 'youtube_landing'].includes(eventName) && sentOnce.has(eventName)) return;
 
       sentOnce.add(eventName);
       gtag('event', eventName, parameters);
@@ -203,6 +239,26 @@
     });
 
     document.addEventListener('click', (event) => {
+      const anchor = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
+      if (anchor && (anchor.hostname === 'ko-fi.com' || anchor.hostname === 'www.ko-fi.com')) {
+        sendEvent('support_lab_click', { destination: anchor.dataset.analyticsEvent === 'support_lab_click' ? 'radio' : 'link' });
+        return;
+      }
+      if (anchor && window.location.pathname.startsWith('/music/') && anchor.hostname !== location.hostname) {
+        const host = anchor.hostname;
+        const destination = host.endsWith('.bandcamp.com') ? 'bandcamp'
+          : host.startsWith('music.amazon.') ? 'amazon_music'
+          : host.endsWith('.youtube.com') || host === 'youtu.be' ? 'youtube'
+          : host === 'music.apple.com' ? 'apple_music'
+          : host === 'open.spotify.com' ? 'spotify'
+          : host === 'distrokid.com' ? 'distrokid'
+          : host === 'audius.co' ? 'audius'
+          : host.endsWith('.soundcloud.com') ? 'soundcloud' : '';
+        if (destination) {
+          sendEvent('music_outbound_click', { destination, songId: anchor.closest<HTMLElement>('[data-analytics-song]')?.dataset.analyticsSong });
+          return;
+        }
+      }
       const target = event.target instanceof Element
         ? event.target.closest<HTMLElement>('[data-analytics-event]')
         : null;
@@ -211,7 +267,7 @@
 
     document.addEventListener('jf:analytics-intent', (event) => {
       if (event instanceof CustomEvent && typeof event.detail?.eventName === 'string') {
-        sendEvent(event.detail.eventName);
+        sendEvent(event.detail.eventName, { songId: event.detail.songId, format: event.detail.format });
       }
     });
 

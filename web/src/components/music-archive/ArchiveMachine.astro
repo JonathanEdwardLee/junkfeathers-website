@@ -776,6 +776,7 @@
     };
 
     const closeMachine = (recordHistory = true) => {
+      delete mm.dataset.analyticsSong;
       openSong = null;
       openVersion = null;
       openSurface = 'INFO';
@@ -785,9 +786,14 @@
       moreButton?.focus();
     };
 
+    const trackMusic = (eventName: string, songId?: string) => {
+      document.dispatchEvent(new CustomEvent('jf:analytics-intent', { detail: { eventName, songId } }));
+    };
     const openMachine = (item: SearchItem, channelId: string | null, surface: Surface | null, recordHistory = true, replace = false) => {
       const version = versionForChannel(item, channelId);
       if (!version) return;
+      if (openSong?.id !== item.id) trackMusic('music_song_open', item.id);
+      mm.dataset.analyticsSong = item.id;
       openSong = item;
       openVersion = version;
       const validChannelId = channelId && (version.listenChannelIds.includes(channelId) || version.watchChannelIds.includes(channelId))
@@ -796,6 +802,8 @@
       openSurface = surface ?? (channel?.type === 'vhs' ? 'WATCH' : channel?.type === 'cassette' ? 'LISTEN' : 'INFO');
       const surfaces = surfacesFor(version);
       if (!surfaces.includes(openSurface)) openSurface = 'INFO';
+      if (openSurface === 'WATCH') trackMusic('music_watch_open', item.id);
+      if (openSurface === 'LISTEN') trackMusic('music_listen_open', item.id);
       if (recordHistory) writeParams(item.id, validChannelId, replace);
       pageToSong(item);
       render();
@@ -847,6 +855,9 @@
         resultCount.textContent = 'ARCHIVE OFFLINE';
       });
 
+    search.addEventListener('change', () => {
+      if (search.value.trim()) trackMusic('music_archive_search');
+    });
     search.addEventListener('input', () => { latestView = false; currentPage = 1; render(); });
     filters.forEach((filter) => filter.addEventListener('change', () => {
       latestView = false;
@@ -889,6 +900,11 @@
       const tab = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-surface]');
       const surface = tab?.dataset.surface as Surface | undefined;
       if (!surface || !openSong || !openVersion) return;
+      if (surface !== openSurface) {
+        if (surface === 'LISTEN') trackMusic('music_listen_open', openSong.id);
+        if (surface === 'WATCH') trackMusic('music_watch_open', openSong.id);
+        if (surface === 'LYRICS') trackMusic('music_lyrics_open', openSong.id);
+      }
       openSurface = surface;
       renderMachine();
     });

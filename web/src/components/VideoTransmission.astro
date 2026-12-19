@@ -239,6 +239,9 @@ const statusId = `${anchorId}-status`;
         iframe.allowFullscreen = true;
 
         screen.replaceChildren(iframe);
+        document.dispatchEvent(new CustomEvent('jf:analytics-intent', {
+          detail: { eventName: 'music_watch_open', songId: channel.songId },
+        }));
         screen.classList.remove('crt-screen--booting');
         screen.classList.add('crt-screen--online');
         transmission.classList.add('video-transmission--online');
@@ -255,6 +258,7 @@ const statusId = `${anchorId}-status`;
       indexLabel.textContent = `CH ${channelNumber(channel)} / ${channel.songLinkId}`;
       title.textContent = channel.title;
       renderInfo(channel);
+      transmission.dataset.analyticsSong = channel.songId;
       youtubeLink.href = channel.youtubeUrl;
       if (poweredOn) loadPlayer(channel);
       else {

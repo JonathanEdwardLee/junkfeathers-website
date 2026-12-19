@@ -376,7 +376,7 @@ function setOrder(order){
   const resume=playing
   if(resume)stop()
   edit(()=>{hold=false;s.order=order;if(order)part='ABC'.indexOf(order[0])})
-  if(resume)play()
+  if(resume)play(false)
 }
 function previewOrder(){
   $('sequence').textContent=draft||'—'
@@ -741,6 +741,9 @@ document.querySelectorAll('.mobileModes button').forEach(btn=>{
   }
 })
 
+function trackChoir(eventName,format){
+  document.dispatchEvent(new CustomEvent('jf:analytics-intent',{detail:{eventName,format}}))
+}
 let shareReset
 $('shareLink').onclick=async()=>{
   const hash='#s='+encodeShare(s)
@@ -748,6 +751,7 @@ $('shareLink').onclick=async()=>{
   try{
     if(navigator.clipboard?.writeText){
       await navigator.clipboard.writeText(url)
+      trackChoir('choir_share_copy')
       clearTimeout(shareReset)
       $('shareLink').textContent='Copied!'
       msg('Share link copied — friends can listen & remix safely!')
@@ -755,6 +759,7 @@ $('shareLink').onclick=async()=>{
       return
     }
   }catch{}
+  trackChoir('choir_share_prompt')
   window.prompt('Copy your choir link',url)
 }
 
@@ -840,12 +845,13 @@ function begin(fromStart=false,phase=0,round=0){
   $('play').textContent='■ Stop';msg('Playing')
 }
 
-async function play(){
+async function play(countStart=true){
   const id=++run
   try{
     await ensureAudio()
     if(run!==id)return
     playing=true;begin(true)
+    if(countStart)trackChoir('choir_play')
   }catch{stop();msg('Audio unavailable. Try another browser.')}
 }
 function stop(){
@@ -997,7 +1003,10 @@ function loadSong(song){
   $('fileBox').close()
   msg('Song loaded · Undo or My Songs to revert')
 }
-$('save').onclick=()=>download(new Blob([JSON.stringify(s)],{type:'application/json'}),'json',(s.title||'Dumpster-Choir').replace(/[^a-z0-9]+/gi,'-'))
+$('save').onclick=()=>{
+  download(new Blob([JSON.stringify(s)],{type:'application/json'}),'json',(s.title||'Dumpster-Choir').replace(/[^a-z0-9]+/gi,'-'))
+  trackChoir('choir_export','json')
+}
 $('open').onclick=()=>$('file').click()
 $('file').onchange=async()=>{
   try{
@@ -1020,9 +1029,11 @@ for(const type of ['midi','wav','stems'])$(type).onclick=async()=>{
     else if(type==='wav')await wav(s,parts,mix,volume(),fxState)
     else{
       const count=await wavStems(s,parts,mix,volume(),fxState)
+      if(count)trackChoir('choir_export',type)
       $('fileStatus').textContent=`Exported ${count} synchronized WAV stems!`
       return
     }
+    trackChoir('choir_export',type)
     $('fileStatus').textContent='Export ready. Check your downloads.'
   }catch{$('fileStatus').textContent='Check your mix or try a different browser.'}
   finally{$(type).disabled=false}
@@ -1156,7 +1167,7 @@ async function startVideo(orderStr){
   $('video').disabled=$('videoClip').disabled=true
   try{
     await ensureAudio()
-    const {record}=await import('./video.js?v=230')
+    const {record}=await import('./video.js?v=242')
     record(ctx,s,orderStr,mix,volume(),fxState)
   }catch{msg('Video unavailable. Try WAV or another browser.')}
   finally{$('video').disabled=$('videoClip').disabled=false}

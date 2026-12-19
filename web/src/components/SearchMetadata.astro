@@ -15,7 +15,7 @@ const types: Record<string,string> = {
 };
 const graph: Record<string,unknown>[] = [
   { ...org, '@type': 'Organization', name: 'Junkfeathers', url: absolute('/'),
-    sameAs: ['https://ko-fi.com/junkfeathers'],
+    sameAs: ['https://ko-fi.com/junkfeathers', 'https://www.youtube.com/@junkfeathers', 'https://www.youtube.com/@JunkfeathersTech'],
     contactPoint: { '@type': 'ContactPoint', contactType: 'Orpheus Deck support',
       url: absolute('/orpheus-deck/support/'), email: supportEmail } },
   { ...site, '@type': 'WebSite', name: 'Junkfeathers', url: absolute('/'), publisher: org },
