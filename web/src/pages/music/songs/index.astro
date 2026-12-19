@@ -1,7 +1,7 @@
 ---
-import Layout from '../../layouts/Layout.astro';
-import { catalog, pages, jsonLd } from '../../lib/music-catalog';
-import '../../styles/songbook.css';
+import Layout from '../../../layouts/Layout.astro';
+import { catalog, pages, jsonLd } from '../../../lib/music-catalog';
+import '../../../styles/songbook.css';
 const groups = [...new Set(catalog.map(s => s.title[0].toUpperCase()))];
 const url = new URL('/music/songs/', Astro.site).href;
 const schema = {

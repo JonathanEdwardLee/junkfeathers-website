@@ -1,7 +1,7 @@
 ---
-import Layout from '../../layouts/Layout.astro';
-import { pages, jsonLd } from '../../lib/music-catalog';
-import '../../styles/songbook.css';
+import Layout from '../../../layouts/Layout.astro';
+import { pages, jsonLd } from '../../../lib/music-catalog';
+import '../../../styles/songbook.css';
 
 export function getStaticPaths() {
   return pages.map(song => ({ params: { slug: song.slug }, props: { song } }));

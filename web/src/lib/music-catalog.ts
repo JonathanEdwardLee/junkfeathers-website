@@ -47,7 +47,8 @@ function build(data: Catalog) {
         && (/^https:\/\/[a-z0-9-]+\.bandcamp\.com\/track\//.test(d.url)
           || /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}(&|$)/.test(d.url)
           || /^https:\/\/open\.spotify\.com\/track\//.test(d.url)));
-      if (!links.length) return [];
+      // Multiple videos on one take require separate review before attaching either.
+      if (!links.length || links.filter(link => link.platform === 'YouTube').length > 1) return [];
       const titleKey = (name: string) => name.toLowerCase().replace(/[’']/g, '').trim();
       const track = titleKey(rec.title);
       if (track !== titleKey(song.title) && !track.startsWith(titleKey(song.title) + ' (')) return [];
