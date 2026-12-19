@@ -1960,6 +1960,10 @@ function schedule() {
   updateTime();
 }
 
+function practiceEvent(eventName: "gdm_practice_start" | "gdm_practice_complete") {
+  document.dispatchEvent(new CustomEvent("jf:analytics-intent", { detail: { eventName } }));
+}
+
 function stop(message = "Stopped") {
   generation++;
   starting = false;
@@ -2071,7 +2075,10 @@ async function toggle() {
   if (running) {
     const practiced = Boolean(session?.segments?.length);
     stop();
-    if (practiced) void showPracticeWelcome();
+    if (practiced) {
+      practiceEvent("gdm_practice_complete");
+      void showPracticeWelcome();
+    }
     return;
   }
   if (starting) return;
@@ -2122,6 +2129,7 @@ async function toggle() {
     gdcRoot.classList.add("is-running");
     schedule();
     timer = window.setInterval(schedule, 25);
+    practiceEvent("gdm_practice_start");
   } catch {
     stop();
     write("status", "Audio unavailable · try Start again");
