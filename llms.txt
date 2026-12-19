@@ -18,6 +18,6 @@
 
 - [About Junkfeathers](https://junkfeathers.com/about/)
 - [Music](https://junkfeathers.com/music/)
-- [Songs A–Z](https://junkfeathers.com/music/songs/) — Song pages, recording credits, listening links and available lyrics.
-- [Music archive](https://junkfeathers.com/music/archive/) — Search by project, title and decade.
+- [Songs A-Z](https://junkfeathers.com/music/songs/) - Song pages, recording credits, listening links and available lyrics.
+- [Music archive](https://junkfeathers.com/music/archive/) - Search by project, title and decade.
 The archive is in progress. Keep recordings and artist identities distinct. Upload dates do not establish recording dates.
