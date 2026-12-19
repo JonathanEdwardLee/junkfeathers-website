@@ -1,0 +1,32 @@
+.songbook {
+  width: min(100% - 2rem, 760px);
+  margin: 2rem auto 4rem;
+  color: var(--jf-fg);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.songbook a { color: inherit; text-decoration: underline; text-underline-offset: .22em; }
+.songbook :is(a,summary):focus-visible { outline: 3px double white; outline-offset: 3px; }
+.songbook nav, .songbook .destinations { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
+.songbook header { margin: 1rem 0; padding: 1.2rem 0; border-block: 3px double white; }
+.songbook .plate { color: #bbb; font: bold .8rem/1.5 monospace; letter-spacing: .09em; margin: 0 0 .5rem; }
+.songbook h1 { font: bold clamp(2rem, 7vw, 3.8rem)/1.1 monospace; margin: .3em 0; text-transform: none; }
+.songbook h2 { font: bold 1.4rem/1.25 monospace; margin: .5em 0; text-transform: none; }
+.songbook .artist-line { font-size: 1.2rem; font-weight: 700; }
+.songbook section { margin: 1.5rem 0; scroll-margin-top: 1rem; }
+.songbook .take { padding: clamp(.85rem, 4vw, 1.5rem); border: 1px solid #777; border-left: 4px solid white; }
+.songbook .destinations { margin: 1rem 0; }
+.songbook .destinations a, .songbook .letters a {
+  display: inline-flex; min-height: 44px; min-width: 44px; justify-content: center; align-items: center;
+  padding: .55rem .75rem; border: 1px solid #888; text-decoration: none; font: bold .9rem/1.25 monospace;
+}
+.songbook .destinations a:first-child, .songbook .letters a:hover, .songbook .destinations a:hover,
+.songbook li a:hover { background: white; color: black; }
+.songbook summary { padding: .8rem 0; border-top: 1px dashed #888; cursor: pointer; font-weight: bold; }
+.songbook .words { white-space: pre-wrap; font: 1rem/1.7 system-ui,sans-serif; }
+.songbook ul { margin: 0; padding: 0; list-style: none; }
+.songbook li a { display: flex; flex-wrap: wrap; padding: .8rem .4rem; gap: .4rem 1rem; justify-content: space-between; align-items: baseline; text-decoration: none; border-top: 1px solid #555; }
+.songbook small { font-size: .85rem; }
+.songbook .letter-group { display: grid; grid-template-columns: 2.5rem minmax(0,1fr); }
+.songbook footer { padding: 1rem 0; border-top: 1px solid #777; color: #ccc; }

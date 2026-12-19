@@ -34,6 +34,47 @@ for (const path of ['/', '/tech/', ...routes]) {
 }
 console.log('Verified product identities, directory, sitemap and navigation.');
 
+// Check the rendered catalog, not just the source data.
+const archive = JSON.parse(read('data/music-archive/v04/archive.json'));
+const az = read('music/songs/index.html');
+const songs = [...az.matchAll(/href="(\/music\/songs\/(\d{4})-[a-z0-9-]+\/)"/g)];
+const published = new Set(songs.map(m => 'SONG-' + m[2]));
+assert.equal(songs.length, published.size);
+assert.equal(published.size, 126, 'Review changes to the publication set');
+assert.ok(directory.includes(origin + '/music/songs/'));
+assert.ok(read('music/index.html').includes('href="/music/songs/"'));
+assert.ok(read('music/archive/index.html').includes('href="/music/songs/"'));
+for (const song of archive.songs) {
+  const fallback = az.includes('href="/music/archive/?song=' + song.id + '"');
+  assert.equal(Number(published.has(song.id)) + Number(fallback), Number(song.eligibility === 'Yes'), song.id);
+}
+for (const id of ['SONG-0016', 'SONG-0018', 'SONG-0061', 'SONG-0202']) assert.ok(!published.has(id));
+for (const [, path, digits] of songs) {
+  const id = 'SONG-' + digits;
+  const html = read(path.slice(1) + 'index.html');
+  const url = origin + path;
+  assert.ok(sitemap.includes('<loc>' + url + '</loc>'), path);
+  assert.ok(html.includes('rel="canonical" href="' + url + '"'), path);
+  const nodes = Array.from(html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g),
+    m => JSON.parse(m[1])).flatMap(data => data['@graph'] ?? [data]);
+  const work = nodes.find(n => n['@type'] === 'MusicComposition');
+  const song = archive.songs.find(s => s.id === id);
+  assert.equal(work.name, song.title);
+  assert.equal(work.url, url);
+  const recordings = nodes.filter(n => n['@type'] === 'MusicRecording');
+  assert.ok(recordings.length > 0 && recordings.length === work.recording.length);
+  for (const recording of recordings) {
+    assert.ok(song.recordingIds.includes(recording.identifier));
+    assert.equal(recording.recordingOf['@id'], work['@id']);
+    assert.ok(archive.playerChannels.some(c => c.songId === id && c.recordingId === recording.identifier &&
+      html.replaceAll('&amp;', '&').includes('?song=' + id + '&channel=' + c.id)));
+  }
+  if (id === 'SONG-0055') assert.equal(recordings.length, 4);
+  if (id === 'SONG-0003') assert.ok(!html.includes('2001-10-10'));
+  if (song.projectNames.includes('Bitfeathers')) assert.ok(!read('music/index.html').includes(path));
+}
+console.log('Verified catalog coverage, public routes, song identities and version links.');
+
 const deck = read('orpheus-deck/index.html');
 const guide = read('orpheus-deck/guide/index.html');
 for (const page of [deck, guide]) {

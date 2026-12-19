@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import Layout from '../layouts/Layout.astro';
+import { catalog, routes } from '../lib/music-catalog';
 import VideoTransmission from '../components/VideoTransmission.astro';
 
 interface ArchiveCredit { name: string; category: string; role: string }
@@ -116,17 +117,24 @@ const channels = channelIds.map((channel, index) => {
 });
 ---
 
-<Layout title="Music - Junkfeathers" description="A curated selection of Junkfeathers music.">
+<Layout title="Junkfeathers Music | Songs, Videos and Bands by Jonathan Edward Lee" description="Watch Junkfeathers videos and find recordings and lyrics from Jonathan Edward Lee, Leadership Class, Nora and Gnoll, Floob and more.">
   <div class="music-page">
     <header class="music-opening">
       <p class="music-system-line" aria-hidden="true">JF / AUDIO MACHINE</p>
-      <h1>MUSIC</h1>
+      <h1>JUNKFEATHERS MUSIC</h1>
     </header>
 
     <VideoTransmission
       anchorId="first-video-module"
       channels={channels}
     />
+
+    <nav class="track-list" aria-label="Featured songs">
+      <h2>On the channel machine</h2>
+      {channels.map(c => <a href={routes[c.songId] ?? '/music/archive/?song=' + c.songId}>
+        <span>CH {String(c.number).padStart(2,'0')}</span><strong>{c.title}</strong><span aria-hidden="true">↗</span>
+      </a>)}
+    </nav>
 
     <aside class="archive-entry" aria-labelledby="archive-entry-title">
       <div class="archive-entry-art" aria-hidden="true">
@@ -142,13 +150,19 @@ const channels = channelIds.map((channel, index) => {
         <p class="archive-entry-signal">JF / MUSIC CATALOG</p>
         <h2 id="archive-entry-title">MUSIC ARCHIVE</h2>
         <p>The music archive is a work in process. Explore my music catalog of over twenty years. Get the latest Junkfeathers releases and my other musical projects like Leadership Class, Nora and Gnoll and more.</p>
-        <a href="/music/archive/?view=latest" data-analytics-event="music_archive_enter">ENTER ARCHIVE <span aria-hidden="true">↗</span></a>
+        <a href="/music/songs/">ALL {catalog.length} SONGS A–Z ↗</a><br />
+        <a href="/music/archive/" data-analytics-event="music_archive_enter">ENTER ARCHIVE <span aria-hidden="true">↗</span></a>
       </div>
     </aside>
   </div>
 </Layout>
 
 <style>
+  .track-list { margin: 1.25rem 0; border-block: 2px solid white; text-align: left; }
+  .track-list h2 { margin: .8rem 0; font: bold 1.05rem monospace; text-transform: uppercase; }
+  .track-list a { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 1rem; align-items: center; min-height: 46px; padding: .6rem; color: white; border-top: 1px solid #555; overflow-wrap: anywhere; }
+  .track-list a:is(:hover,:focus-visible) { background: white; color: black; }
+  .track-list span { font: bold .82rem monospace; }
   .music-page {
     width: min(100% - 1rem, 780px);
     margin: clamp(1rem, 5vw, 2.5rem) auto;
@@ -167,7 +181,8 @@ const channels = channelIds.map((channel, index) => {
 
   .music-opening h1 {
     margin: 0 0 clamp(0.9rem, 4vw, 1.5rem);
-    font-size: clamp(2.5rem, 14vw, 6rem);
+    font-size: clamp(1.65rem, 7.25vw, 3.9rem);
+    overflow-wrap: anywhere;
     line-height: 0.9;
     letter-spacing: 0.04em;
   }

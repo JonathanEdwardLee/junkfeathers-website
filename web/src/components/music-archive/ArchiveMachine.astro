@@ -1,10 +1,14 @@
+---
+import { routes } from '../../lib/music-catalog';
+---
 <div class="archive-stack" data-archive-stack>
-<section class="archive-machine" data-archive-machine>
+<section class="archive-machine" data-archive-machine data-song-pages={JSON.stringify(routes)}>
   <div class="archive-console-top">
     <header class="archive-header">
       <div>
         <p class="archive-kicker">JF / MUSIC CATALOG</p>
         <h1>MUSIC ARCHIVE</h1>
+        <a class="song-index" href="/music/songs/">Browse all songs A–Z ↗</a>
         <p class="archive-intro">Welcome to my Music Archive Machine &mdash; a collection of songs I've written, songs I've collaborated on with others, and also the music of the bands I've been in over the years. This machine is an ongoing project as I compile older projects with newer ones in one collection. Thank you for being here and enjoy!</p>
       </div>
       <div class="archive-counter" aria-label="215 known songs">
@@ -82,7 +86,7 @@
     </nav>
 
     <noscript>
-      <p class="archive-noscript">Interactive archive search requires JavaScript. The existing music transmission remains available on the <a href="/music/">Music page <span aria-hidden="true">&#8599;</span></a>.</p>
+      <p class="archive-noscript"><a href="/music/songs/">Browse songs A–Z without JavaScript</a>. Interactive archive search requires JavaScript. The existing music transmission remains available on the <a href="/music/">Music page <span aria-hidden="true">&#8599;</span></a>.</p>
     </noscript>
   </div>
 </section>
@@ -204,8 +208,7 @@
     const mmPanel = mm.querySelector<HTMLElement>('[data-mm-panel]')!;
     const mmDrawer = mm.querySelector<HTMLElement>('[data-mm-drawer]')!;
     const pageSize = 2;
-    const defaultLimit = 16;
-    const defaultDecade = '2020s';
+    const songPages: Record<string, string> = JSON.parse(machine.dataset.songPages ?? '{}');
     let currentPage = 1;
     let data: ArchiveData;
     let items: SearchItem[] = [];
@@ -246,6 +249,7 @@
     };
     const writeParams = (songId: string | null, channelId: string | null, replace = false) => {
       const url = new URL(window.location.href);
+      if (!latestView) url.searchParams.delete('view');
       if (songId) url.searchParams.set('song', songId); else url.searchParams.delete('song');
       if (channelId) url.searchParams.set('channel', channelId); else url.searchParams.delete('channel');
       history[replace ? 'replaceState' : 'pushState']({ song: songId, channel: channelId }, '', url);
@@ -358,6 +362,13 @@
       button.setAttribute('aria-label', `More about ${item.title}`);
       button.textContent = 'MORE';
       actions.append(button);
+      if (songPages[item.id]) {
+        const link = document.createElement('a');
+        link.href = songPages[item.id];
+        link.textContent = 'SONG PAGE ↗';
+        link.setAttribute('aria-label', 'Song page for ' + item.title);
+        actions.append(link);
+      }
       article.append(actions);
       return article;
     };
@@ -383,7 +394,7 @@
         ? matching.filter((item) => latestIds.has(item.id))
         : hasInput
           ? matching
-          : items.filter((item) => item.eligibility === 'Yes' && !item.projectIds.includes('PRJ-PROJ-001')).slice(0, defaultLimit);
+          : items.filter((item) => item.eligibility === 'Yes');
       return { catalog, matching, showingLatest, hasInput };
     };
 
@@ -402,7 +413,7 @@
         ? `${data.meta.latestView.releaseTitle.toUpperCase()} / ${catalog.length} SONG${catalog.length === 1 ? '' : 'S'}`
         : hasInput
           ? `${matching.length} MATCH${matching.length === 1 ? '' : 'ES'}`
-          : `${data.meta.counts.songs} ARCHIVE ENTRIES / SHOWING ${catalog.length}`;
+          : `${catalog.length} SONGS / ALL PROJECTS`;
       noResults.hidden = catalog.length > 0;
       pager.hidden = catalog.length <= pageSize;
       if (pageSelect.options.length !== pageCount || pageSelect.options[0]?.value !== '1') {
@@ -840,8 +851,9 @@
         for (const project of archive.facets.projects) projectFilter.append(option(project.id, project.name.toUpperCase()));
         const platformFilter = filters.find((filter) => filter.dataset.filter === 'platform')!;
         for (const platform of archive.facets.platforms) platformFilter.append(option(platform, platform.toUpperCase()));
-        projectFilter.value = archive.meta.latestView.projectId;
-        if (!latestView) decadeFilter.value = defaultDecade;
+        const alias = archive.projects.find(p => p.id === 'PRJ-PROJ-001');
+        if (alias && !archive.facets.projects.some(p => p.id === alias.id)) projectFilter.append(option(alias.id, alias.name.toUpperCase()));
+        if (latestView) projectFilter.value = archive.meta.latestView.projectId;
         search.disabled = false;
         reset.disabled = false;
         filters.forEach((filter) => { filter.disabled = false; });
@@ -858,7 +870,12 @@
     search.addEventListener('change', () => {
       if (search.value.trim()) trackMusic('music_archive_search');
     });
-    search.addEventListener('input', () => { latestView = false; currentPage = 1; render(); });
+    search.addEventListener('input', () => {
+      if (latestView) filters.find(filter => filter.dataset.filter === 'project')!.value = 'all';
+      latestView = false;
+      currentPage = 1;
+      render();
+    });
     filters.forEach((filter) => filter.addEventListener('change', () => {
       latestView = false;
       currentPage = 1;
@@ -876,8 +893,10 @@
       currentPage = 1;
       search.value = '';
       filters.forEach((filter) => { filter.value = 'all'; });
-      filters.find((filter) => filter.dataset.filter === 'decade')!.value = defaultDecade;
-      filters.find((filter) => filter.dataset.filter === 'project')!.value = data.meta.latestView.projectId;
+      if (openSong) closeMachine(false);
+      const clean = new URL(location.href);
+      for (const key of ['view', 'song', 'channel']) clean.searchParams.delete(key);
+      history.replaceState(null, '', clean);
       render();
       search.focus();
     });
@@ -1096,6 +1115,7 @@
   .archive-results :global(.archive-meta span) { color: var(--archive-mid); }
   .archive-results :global(.archive-meta strong) { color: var(--jf-gray-strong); font-weight: 400; }
   .archive-results :global(.archive-actions) { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: auto; padding-top: .75rem; border-top: 1px dashed var(--jf-gray-soft); }
+  .song-index, .archive-results :global(.archive-actions a) { display: inline-flex; align-items: center; min-height: 44px; color: white; font: bold .82rem monospace; text-decoration: underline; text-underline-offset: .24em; }
   .archive-results :global(.archive-actions button) { min-width: 92px; font: 700 .72rem/1 monospace; }
   .archive-pager {
     display: flex;

@@ -12,6 +12,7 @@ const app = (route: string) => ({ '@id': absolute(route + '#app') });
 const types: Record<string,string> = {
   '/about/': 'AboutPage', '/contact/': 'ContactPage', '/orpheus-deck/support/': 'ContactPage',
   '/tech/': 'CollectionPage', '/music/archive/': 'CollectionPage',
+  '/music/': 'CollectionPage', '/music/songs/': 'CollectionPage',
 };
 const graph: Record<string,unknown>[] = [
   { ...org, '@type': 'Organization', name: 'Junkfeathers', url: absolute('/'),

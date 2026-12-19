@@ -1,0 +1,67 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import { pages, jsonLd } from '../../../lib/music-catalog';
+import '../../../styles/songbook.css';
+
+export function getStaticPaths() {
+  return pages.map(song => ({ params: { slug: song.slug }, props: { song } }));
+}
+interface Props { song: (typeof pages)[number] }
+const { song } = Astro.props;
+const url = new URL(song.url, Astro.site).href;
+const artists = [...new Set(song.versions.map(v => v.artist))].join(' / ');
+const lyrics = song.versions.some(v => v.lyrics);
+const albums = [...new Set(song.versions.map(v => v.release))];
+const title = [song.title, artists, lyrics ? 'Lyrics & recordings' : 'Recordings'].join(' | ');
+const description = song.title + ' by ' + artists + '. Explore ' + albums.slice(0,2).join(' and ') + (lyrics ? ', lyrics and listening links.' : ' and listening links.') + ' From the Junkfeathers Music Archive.';
+const work = url + '#work';
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@id': url + '#page', '@type': 'WebPage', mainEntity: { '@id': work } },
+    { '@type': 'MusicComposition', '@id': work, name: song.title, url,
+      recording: song.versions.map(v => ({ '@id': url + '#' + v.id })) },
+    ...song.versions.map(v => ({
+      '@type': 'MusicRecording', '@id': url + '#' + v.id, name: v.track,
+      recordingOf: { '@id': work }, creditText: v.artist, identifier: v.id,
+      isPartOf: { '@type': 'CreativeWork', name: v.release },
+      ...(!['Bitfeathers', 'Junkfeathers'].includes(v.artist) && { byArtist: { '@type': 'MusicGroup', name: v.artist } }),
+      url: v.links[0].url,
+    })),
+  ],
+};
+const related = pages.filter(other => other.id !== song.id &&
+  other.versions.some(v => song.versions.some(item => item.releaseId === v.releaseId))).slice(0,4);
+---
+<Layout title={title} description={description}>
+  <script slot="head" type="application/ld+json" set:html={jsonLd(schema)} />
+  <article class="songbook" data-analytics-song={song.id}>
+    <nav><a href="/music/">Music</a> / <a href="/music/songs/">Songs A–Z</a> / <a href={song.archive}>Archive machine</a></nav>
+    <header>
+      <p class="plate">JF / {song.id} · {song.versions.length} {song.versions.length === 1 ? 'RECORDING' : 'RECORDINGS'}</p>
+      <h1>{song.title}</h1>
+      <p class="artist-line">{artists}</p>
+      {song.writing && <p>Writing credit · {song.writing}</p>}
+    </header>
+    {song.versions.map((v,i) => <section id={v.id} class="take">
+      <p class="plate">{String(i + 1).padStart(2,'0')} / {v.artist}</p>
+      <h2>{v.release}</h2>
+      {v.track !== song.title && <p>Listed as “{v.track}”</p>}
+      <div class="destinations">
+        <a href={v.player}>Open player ↗</a>
+        {v.links.map(link => <a href={link.url} target="_blank" rel="noopener noreferrer">{link.platform === 'Bandcamp' ? 'View track on Bandcamp' : link.platform} ↗</a>)}
+      </div>
+      {v.lyrics && <details><summary>Lyrics · {v.artist} / {v.release}</summary><p class="words">{v.lyrics}</p></details>}
+    </section>)}
+    {related.length > 0 && <section><h2>From the same releases</h2><ul>{related.map(other =>
+      <li><a href={other.url}>{other.title}</a></li>)}</ul></section>}
+    <footer>This collection is a work in progress. <a href={song.archive}>See the archive entry</a> or <a href="/contact/">send a correction</a>.</footer>
+  </article>
+</Layout>
+<script>
+  const article = document.querySelector<HTMLElement>('.songbook[data-analytics-song]');
+  article?.querySelectorAll('details').forEach(panel => panel.addEventListener('toggle', () => {
+    if (panel.open) document.dispatchEvent(new CustomEvent('jf:analytics-intent',
+      { detail: { eventName: 'music_lyrics_open', songId: article.dataset.analyticsSong } }));
+  }));
+</script>
