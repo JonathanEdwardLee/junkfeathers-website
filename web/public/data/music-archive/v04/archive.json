@@ -6,7 +6,7 @@
     "sourceSha256": "1713BE9ED735A5F6273FAD98FDBC0610364F97EF1976084F6862FD8B7D246447",
     "sourceSheetCount": 35,
     "rollbackArtifact": "/data/music-archive/v03/archive.json",
-    "publicKnownSongs": 215,
+    "publicKnownSongs": 214,
     "counts": {
       "releases": 59,
       "recordings": 334,
@@ -14,7 +14,7 @@
       "projects": 7,
       "songLinks": 640,
       "playerChannels": 409,
-      "lyrics": 147,
+      "lyrics": 148,
       "bandcampEmbedRegistry": 139
     },
     "coverage": {
@@ -21071,7 +21071,9 @@
     {
       "id": "SONG-0202",
       "title": "Am I an Alien",
-      "aliases": [],
+      "aliases": [
+        "Don't Fit In"
+      ],
       "projectIds": [
         "PRJ-SOLO-001"
       ],
@@ -21095,13 +21097,13 @@
       "appearanceCount": 2,
       "relationship": "Junkfeathers primary artist / performer; songwriting and lyrics pending",
       "eligibility": "Yes",
-      "alternateTitle": null,
-      "writing": null,
-      "lyrics": null,
-      "vocal": null,
+      "alternateTitle": "Don't Fit In",
+      "writing": "Jonathan Edward Lee",
+      "lyrics": "Jonathan Edward Lee",
+      "vocal": "Jonathan Edward Lee",
       "acoustic": false,
-      "creditStatus": "Junkfeathers release/performance confirmed; songwriter/lyrics/vocals pending",
-      "linerNotes": "Recovered as track 3 of Witches and Goblins.",
+      "creditStatus": "Founder confirmed",
+      "linerNotes": "Track 3 of the 3-song Witches and Goblins theme EP (flows together: Witches and Goblins, The Vibe, Am I an Alien). Music, lyrics, and production by Jonathan Edward Lee. Also used as the soundtrack in the Axolotl VR painting time-lapse video (https://www.youtube.com/watch?v=5g42YXR4QRc).",
       "decade": "2020s",
       "contexts": [],
       "credits": [
@@ -21131,8 +21133,10 @@
           "watchChannelIds": [
             "PCH-0151"
           ],
-          "lyricIds": [],
-          "lyricState": "missing",
+          "lyricIds": [
+            "LYR-0148"
+          ],
+          "lyricState": "public",
           "destinations": [
             {
               "id": "SLNK-0405",
@@ -21567,12 +21571,12 @@
       "relationship": "Junkfeathers primary artist / performer; songwriting and lyrics pending founder confirmation",
       "eligibility": "Yes",
       "alternateTitle": null,
-      "writing": null,
-      "lyrics": null,
-      "vocal": null,
-      "acoustic": false,
-      "creditStatus": "Performance/media confirmed; finer credits pending",
-      "linerNotes": "Founder channel video includes substantial original lyric text.",
+      "writing": "Jonathan Edward Lee",
+      "lyrics": "Jonathan Edward Lee",
+      "vocal": "Jonathan Edward Lee",
+      "acoustic": true,
+      "creditStatus": "Founder confirmed",
+      "linerNotes": "Acoustic performance of an unreleased original song by Jonathan Edward Lee.",
       "decade": "2020s",
       "contexts": [],
       "credits": [
@@ -21710,12 +21714,12 @@
       "relationship": "Junkfeathers primary artist / performer; composition/lyric split pending",
       "eligibility": "Yes",
       "alternateTitle": null,
-      "writing": null,
-      "lyrics": null,
-      "vocal": null,
+      "writing": "Jonathan Edward Lee",
+      "lyrics": "No lyrics",
+      "vocal": "Instrumental",
       "acoustic": false,
-      "creditStatus": "Performance/media confirmed; finer credits pending",
-      "linerNotes": "Description identifies original music recorded and produced by Jonathan.",
+      "creditStatus": "Founder confirmed",
+      "linerNotes": "Original instrumental recorded specifically for this YouTube VR painting video (Faces is what Jonathan was painting); no official audio release.",
       "decade": "2020s",
       "contexts": [],
       "credits": [
@@ -21776,14 +21780,14 @@
       ],
       "appearanceCount": 1,
       "relationship": "Junkfeathers primary artist / performer; composition/lyric split pending",
-      "eligibility": "Yes",
+      "eligibility": "No — VR painting video using Am I an Alien (SONG-0202)",
       "alternateTitle": null,
       "writing": null,
       "lyrics": null,
       "vocal": null,
       "acoustic": false,
-      "creditStatus": "Performance/media confirmed; finer credits pending",
-      "linerNotes": "Official founder channel labels this as original music.",
+      "creditStatus": "Founder confirmed — duplicate media entry for SONG-0202",
+      "linerNotes": "Live VR painting time-lapse of an axolotl set to Am I an Alien (SONG-0202). Excluded from song directory.",
       "decade": "2020s",
       "contexts": [],
       "credits": [
@@ -42753,6 +42757,20 @@
       "sourceType": "Archived Captain Tulip website lyric page / preserved Drive snapshots",
       "evidence": "ARCHIVED PRIMARY SOURCE / DUPLICATE-SNAPSHOT CONTINUITY / FOUNDER CREDIT INPUT",
       "rights": "Exact historical lyric text is identical in both surviving 2002 snapshots. Founder credit identifies Jonathan as lyricist; Jason Conley is separately credited on the recording but not as lyric author. Restored to a clean row after append-integrity QA.",
+      "publicEligible": true,
+      "state": "public",
+      "sampleTreatment": null
+    },
+    {
+      "id": "LYR-0148",
+      "songId": "SONG-0202",
+      "title": "Am I an Alien",
+      "version": "Witches and Goblins EP (founder supplied)",
+      "text": "I don't fit in anywhere\nAm I an alien?\nI don't think that I am, but it's debatable\n\nI don't fit in anywhere\nAm I an alien?\nI don't think that I am, but it's debatable\n\nDrifting out into space\nFeeling so out of place\nHolding onto what I have until it's time to let it go\nSearching for a place to call home\nCalling out to ground control\n\nI don't fit in anywhere\nAm I an alien?\nI don't think that I am, but it's debatable",
+      "authors": "Jonathan Edward Lee",
+      "sourceType": "Founder supplied directly (2026-12-22)",
+      "evidence": "Founder confirmed music, lyrics, and production on 2026-12-22.",
+      "rights": "Founder owned and approved for public display.",
       "publicEligible": true,
       "state": "public",
       "sampleTreatment": null
