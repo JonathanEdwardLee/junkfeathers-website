@@ -21296,17 +21296,33 @@
       "relationship": "Junkfeathers co-artist / performer; songwriting/lyrics/vocals pending",
       "eligibility": "Yes",
       "alternateTitle": null,
-      "writing": null,
-      "lyrics": null,
-      "vocal": null,
+      "writing": "Jonathan Edward Lee; Mike Hanks; Matt Mullins (Saltysoul)",
+      "lyrics": "No lyrics",
+      "vocal": "Instrumental",
       "acoustic": false,
-      "creditStatus": "Junkfeathers collaboration participation confirmed; songwriter/lyrics/vocals pending",
-      "linerNotes": "Exact 2020-01-24 collaboration track.",
+      "creditStatus": "Founder confirmed",
+      "linerNotes": "Originated from a guitar (Jonathan Edward Lee) and drums (Mike Hanks) sample given to Matt Mullins (Saltysoul), who added instruments, produced, and released it as a lo-fi track.",
       "decade": "2020s",
       "contexts": [
         "Collaboration"
       ],
-      "credits": [],
+      "credits": [
+        {
+          "name": "Jonathan Edward Lee",
+          "category": "Performance",
+          "role": "Guitar (original sample)"
+        },
+        {
+          "name": "Mike Hanks",
+          "category": "Performance",
+          "role": "Drums (original sample)"
+        },
+        {
+          "name": "Matt Mullins (Saltysoul)",
+          "category": "Production",
+          "role": "Additional instruments, lo-fi production, release"
+        }
+      ],
       "date": {
         "value": "2020-01-24",
         "precision": "Exact",
@@ -21374,17 +21390,33 @@
       "relationship": "Junkfeathers co-artist / performer; songwriting/lyrics/vocals pending",
       "eligibility": "Yes",
       "alternateTitle": null,
-      "writing": null,
-      "lyrics": null,
-      "vocal": null,
+      "writing": "Jonathan Edward Lee; Mike Hanks; Matt Mullins (Saltysoul)",
+      "lyrics": "No lyrics",
+      "vocal": "Instrumental",
       "acoustic": false,
-      "creditStatus": "Junkfeathers collaboration participation confirmed; songwriter/lyrics/vocals pending",
-      "linerNotes": "Exact 2020-01-24 collaboration track.",
+      "creditStatus": "Founder confirmed",
+      "linerNotes": "Originated from a guitar (Jonathan Edward Lee) and drums (Mike Hanks) jam sample given to Matt Mullins (Saltysoul), who produced and released it as a lo-fi track.",
       "decade": "2020s",
       "contexts": [
         "Collaboration"
       ],
-      "credits": [],
+      "credits": [
+        {
+          "name": "Jonathan Edward Lee",
+          "category": "Performance",
+          "role": "Guitar (original jam sample)"
+        },
+        {
+          "name": "Mike Hanks",
+          "category": "Performance",
+          "role": "Drums (original jam sample)"
+        },
+        {
+          "name": "Matt Mullins (Saltysoul)",
+          "category": "Production",
+          "role": "Lo-fi production, release"
+        }
+      ],
       "date": {
         "value": "2020-01-24",
         "precision": "Exact",
@@ -21451,17 +21483,28 @@
       "relationship": "Junkfeathers featured/co-credited performer; songwriting/lyrics/vocals pending",
       "eligibility": "Yes",
       "alternateTitle": "Deep in the Woodz",
-      "writing": null,
-      "lyrics": null,
-      "vocal": null,
+      "writing": "Jonathan Edward Lee; Matt Mullins (Saltysoul)",
+      "lyrics": "No lyrics",
+      "vocal": "Instrumental",
       "acoustic": false,
-      "creditStatus": "Junkfeathers collaboration participation confirmed; songwriter/lyrics/vocals pending",
-      "linerNotes": "Founder-channel video spells Woodz and links an exact Spotify track; formal release date remains pending.",
+      "creditStatus": "Founder confirmed",
+      "linerNotes": "Originated from a piano piece created by Jonathan Edward Lee; sample given to Matt Mullins (Saltysoul), who recreated and produced it into a lo-fi Saltysoul track.",
       "decade": "2010s",
       "contexts": [
         "Collaboration"
       ],
-      "credits": [],
+      "credits": [
+        {
+          "name": "Jonathan Edward Lee",
+          "category": "Composition",
+          "role": "Original piano music / sample"
+        },
+        {
+          "name": "Matt Mullins (Saltysoul)",
+          "category": "Production",
+          "role": "Lo-fi recreation, production, release"
+        }
+      ],
       "date": null,
       "versions": [
         {
