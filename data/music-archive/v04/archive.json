@@ -13,7 +13,7 @@
       "songs": 220,
       "projects": 7,
       "songLinks": 640,
-      "playerChannels": 409,
+      "playerChannels": 411,
       "lyrics": 148,
       "bandcampEmbedRegistry": 139
     },
@@ -558,12 +558,14 @@
           "releaseId": "REL-SOLO-001",
           "projectId": "PRJ-SOLO-001",
           "projectName": "Junkfeathers",
-          "label": "Lost Art — 4:08 Captain Tulip & Friends version",
+          "label": "Captain Tulip & Friends version (with Rin and Steve)",
           "datePrecision": "2001-10-10 — exact current platform/catalog date",
           "listenChannelIds": [
             "PCH-0375"
           ],
-          "watchChannelIds": [],
+          "watchChannelIds": [
+            "PCH-0414"
+          ],
           "lyricIds": [],
           "lyricState": "missing",
           "destinations": [
@@ -582,6 +584,14 @@
               "kind": "release-page",
               "label": "RELEASE PAGE",
               "level": "Release fallback"
+            },
+            {
+              "id": "SLNK-0510",
+              "platform": "YouTube",
+              "url": "https://www.youtube.com/watch?v=mCKKsjS7368",
+              "kind": "exact",
+              "label": "YOUTUBE / EXACT TRACK",
+              "level": "Exact recording / version"
             }
           ]
         },
@@ -591,12 +601,14 @@
           "releaseId": "REL-SOLO-003",
           "projectId": "PRJ-SOLO-001",
           "projectName": "Junkfeathers",
-          "label": "Lost Art — 3:46 Jojo & Starla version",
+          "label": "Jojo & Starla version",
           "datePrecision": "2004-08-16 — exact platform release date",
           "listenChannelIds": [
             "PCH-0376"
           ],
-          "watchChannelIds": [],
+          "watchChannelIds": [
+            "PCH-0413"
+          ],
           "lyricIds": [],
           "lyricState": "missing",
           "destinations": [
@@ -606,6 +618,14 @@
               "url": "https://music.apple.com/ng/album/jojo-starla/1528189132",
               "kind": "exact",
               "label": "APPLE MUSIC / EXACT TRACK",
+              "level": "Exact recording / version"
+            },
+            {
+              "id": "SLNK-0488",
+              "platform": "YouTube",
+              "url": "https://www.youtube.com/watch?v=g-NH_RtEExI",
+              "kind": "exact",
+              "label": "YOUTUBE / EXACT TRACK",
               "level": "Exact recording / version"
             }
           ]
@@ -23594,7 +23614,7 @@
       "releaseId": "REL-SOLO-001",
       "projectId": "PRJ-SOLO-001",
       "title": "Lost Art",
-      "version": null,
+      "version": "Captain Tulip & Friends version (with Rin and Steve)",
       "duration": "4:08",
       "artist": "Junkfeathers",
       "featured": null,
@@ -23602,7 +23622,7 @@
       "leadVocal": "Unknown",
       "recordingPeriod": "Unknown",
       "creationPeriod": "Unknown",
-      "status": "Core metadata recovered"
+      "status": "Founder confirmed Captain Tulip & Friends version with Rin and Steve (2026-12-22)"
     },
     {
       "id": "REC-SOLO-006",
@@ -23677,7 +23697,7 @@
       "leadVocal": "Unknown",
       "recordingPeriod": "Unknown",
       "creationPeriod": "Unknown",
-      "status": "Core metadata recovered"
+      "status": "Platform identity confirmed on YouTube and Spotify (founder confirmed 2026-12-22)"
     },
     {
       "id": "REC-SOLO-011",
@@ -23692,7 +23712,7 @@
       "leadVocal": "Unknown",
       "recordingPeriod": "Unknown",
       "creationPeriod": "Unknown",
-      "status": "Core metadata recovered"
+      "status": "Platform identity confirmed on YouTube and Spotify (founder confirmed 2026-12-22)"
     },
     {
       "id": "REC-SOLO-012",
@@ -24029,7 +24049,7 @@
       "releaseId": "REL-SOLO-003",
       "projectId": "PRJ-SOLO-001",
       "title": "Lost Art",
-      "version": null,
+      "version": "Jojo & Starla version",
       "duration": "3:46",
       "artist": "Junkfeathers",
       "featured": null,
@@ -24037,7 +24057,7 @@
       "leadVocal": "Unknown",
       "recordingPeriod": "Unknown",
       "creationPeriod": "Unknown",
-      "status": "Core metadata recovered"
+      "status": "Founder confirmed Jojo & Starla version (2026-12-22)"
     },
     {
       "id": "REC-SOLO-035",
@@ -28757,9 +28777,9 @@
       "priority": 2,
       "url": "https://www.youtube.com/watch?v=g-NH_RtEExI",
       "linkLevel": "Direct video / song media",
-      "sourceEntityId": null,
-      "releaseId": null,
-      "releaseTitle": "Lost Art",
+      "sourceEntityId": "REC-SOLO-034",
+      "releaseId": "REL-SOLO-003",
+      "releaseTitle": "Jojo & Starla",
       "releaseDate": "2020-08-18",
       "datePrecision": "Exact video publish date",
       "status": "Active",
@@ -28776,9 +28796,9 @@
       "priority": 2,
       "url": "https://www.youtube.com/watch?v=mCKKsjS7368",
       "linkLevel": "Direct video / song media",
-      "sourceEntityId": null,
-      "releaseId": null,
-      "releaseTitle": "Lost Art",
+      "sourceEntityId": "REC-SOLO-005",
+      "releaseId": "REL-SOLO-001",
+      "releaseTitle": "Captain Tulip & Friends",
       "releaseDate": "2020-08-18",
       "datePrecision": "Exact video publish date",
       "status": "Active",
@@ -74536,6 +74556,96 @@
         {
           "label": "PLAYBACK SOURCE",
           "value": "EXTERNAL STREAM / LINKS"
+        }
+      ],
+      "lyrics": []
+    },
+    {
+      "id": "PCH-0413",
+      "songId": "SONG-0005",
+      "title": "Lost Art",
+      "type": "vhs",
+      "order": 1,
+      "label": "Junkfeathers — Jojo & Starla version (YouTube)",
+      "recordingId": "REC-SOLO-034",
+      "releaseId": "REL-SOLO-003",
+      "versionKey": "REC-SOLO-034",
+      "versionLabel": "Lost Art — Jojo & Starla version",
+      "platform": "YouTube",
+      "songLinkId": "SLNK-0488",
+      "playbackMethod": "YouTube no-cookie embed",
+      "externalUrl": "https://www.youtube.com/watch?v=g-NH_RtEExI",
+      "datePrecision": "Founder confirmed 2026-12-22",
+      "projectId": "PRJ-SOLO-001",
+      "projectName": "Junkfeathers",
+      "mediaId": "g-NH_RtEExI",
+      "embedUrl": "https://www.youtube-nocookie.com/embed/g-NH_RtEExI",
+      "playback": {
+        "kind": "youtube",
+        "label": "YOUTUBE / EXACT TRACK",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/g-NH_RtEExI",
+        "registryId": null,
+        "attributionUrl": "https://www.youtube.com/watch?v=g-NH_RtEExI",
+        "releaseFallback": false,
+        "candidates": []
+      },
+      "facts": [
+        {
+          "label": "RELEASE",
+          "value": "Jojo & Starla"
+        },
+        {
+          "label": "VERSION / SOURCE",
+          "value": "Jojo & Starla version (founder confirmed)"
+        },
+        {
+          "label": "PLATFORM",
+          "value": "YouTube"
+        }
+      ],
+      "lyrics": []
+    },
+    {
+      "id": "PCH-0414",
+      "songId": "SONG-0005",
+      "title": "Lost Art",
+      "type": "vhs",
+      "order": 1,
+      "label": "Junkfeathers — Captain Tulip & Friends version (YouTube)",
+      "recordingId": "REC-SOLO-005",
+      "releaseId": "REL-SOLO-001",
+      "versionKey": "REC-SOLO-005",
+      "versionLabel": "Lost Art — Captain Tulip & Friends version (with Rin and Steve)",
+      "platform": "YouTube",
+      "songLinkId": "SLNK-0510",
+      "playbackMethod": "YouTube no-cookie embed",
+      "externalUrl": "https://www.youtube.com/watch?v=mCKKsjS7368",
+      "datePrecision": "Founder confirmed 2026-12-22",
+      "projectId": "PRJ-SOLO-001",
+      "projectName": "Junkfeathers",
+      "mediaId": "mCKKsjS7368",
+      "embedUrl": "https://www.youtube-nocookie.com/embed/mCKKsjS7368",
+      "playback": {
+        "kind": "youtube",
+        "label": "YOUTUBE / EXACT TRACK",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/mCKKsjS7368",
+        "registryId": null,
+        "attributionUrl": "https://www.youtube.com/watch?v=mCKKsjS7368",
+        "releaseFallback": false,
+        "candidates": []
+      },
+      "facts": [
+        {
+          "label": "RELEASE",
+          "value": "Captain Tulip & Friends"
+        },
+        {
+          "label": "VERSION / SOURCE",
+          "value": "Captain Tulip & Friends version with Rin and Steve (founder confirmed)"
+        },
+        {
+          "label": "PLATFORM",
+          "value": "YouTube"
         }
       ],
       "lyrics": []
