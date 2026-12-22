@@ -9,7 +9,7 @@
     "publicKnownSongs": 215,
     "counts": {
       "releases": 59,
-      "recordings": 333,
+      "recordings": 334,
       "songs": 220,
       "projects": 7,
       "songLinks": 640,
@@ -11870,10 +11870,12 @@
         "Floob"
       ],
       "appearanceIds": [
-        "REC-BAND-050"
+        "REC-BAND-050",
+        "REC-BAND-219"
       ],
       "recordingIds": [
-        "REC-BAND-050"
+        "REC-BAND-050",
+        "REC-BAND-219"
       ],
       "releaseIds": [
         "REL-BAND-017"
@@ -11883,7 +11885,7 @@
         "SLNK-0163",
         "SLNK-0164"
       ],
-      "appearanceCount": 1,
+      "appearanceCount": 2,
       "relationship": "Performer / Floob member (track detail may be pending)",
       "eligibility": "Yes",
       "alternateTitle": null,
@@ -11904,16 +11906,15 @@
           "key": "REC-BAND-050",
           "recordingId": "REC-BAND-050",
           "releaseId": "REL-BAND-017",
-          "projectId": "",
-          "projectName": "",
+          "projectId": "PRJ-BAND-002",
+          "projectName": "Floob",
           "label": "From the Basement version — release-page fallback",
           "datePrecision": "2004-03-11 — current platform release date; true recording date pending",
           "listenChannelIds": [
             "PCH-0247"
           ],
           "watchChannelIds": [
-            "PCH-0248",
-            "PCH-0249"
+            "PCH-0248"
           ],
           "lyricIds": [],
           "lyricState": "missing",
@@ -11933,7 +11934,24 @@
               "kind": "exact",
               "label": "YOUTUBE / EXACT TRACK",
               "level": "Exact recording / version"
-            },
+            }
+          ]
+        },
+        {
+          "key": "REC-BAND-219",
+          "recordingId": "REC-BAND-219",
+          "releaseId": "REL-BAND-017",
+          "projectId": "PRJ-BAND-002",
+          "projectName": "Floob",
+          "label": "Live at Nathan P. Murphy's — separate live performance video",
+          "datePrecision": "Date pending exact video metadata",
+          "listenChannelIds": [],
+          "watchChannelIds": [
+            "PCH-0249"
+          ],
+          "lyricIds": [],
+          "lyricState": "missing",
+          "destinations": [
             {
               "id": "SLNK-0163",
               "platform": "YouTube",
@@ -13547,13 +13565,12 @@
           "releaseId": "REL-BAND-015",
           "projectId": "PRJ-BAND-002",
           "projectName": "Floob",
-          "label": "The Box — founder-confirmed original recording / Somewhat Okay distribution",
+          "label": "Produced version of live performance — Somewhat Okay release",
           "datePrecision": "Platform-listed 1999-08-20; original recording date unresolved",
           "listenChannelIds": [
             "PCH-0405"
           ],
           "watchChannelIds": [
-            "PCH-0406",
             "PCH-0407"
           ],
           "lyricIds": [],
@@ -13565,14 +13582,6 @@
               "url": "https://music.apple.com/us/album/somewhat-okay-decent-recordings/1528649863",
               "kind": "exact",
               "label": "APPLE MUSIC / EXACT TRACK",
-              "level": "Exact recording / version"
-            },
-            {
-              "id": "SLNK-0193",
-              "platform": "YouTube",
-              "url": "https://www.youtube.com/watch?v=SusglrDsGwE",
-              "kind": "exact",
-              "label": "YOUTUBE / EXACT TRACK",
               "level": "Exact recording / version"
             },
             {
@@ -13591,13 +13600,24 @@
           "releaseId": "REL-BAND-022",
           "projectId": "PRJ-BAND-002",
           "projectName": "Floob",
-          "label": "The Box historical version",
-          "datePrecision": null,
+          "label": "Live performance video (Magic Bean — same live audio)",
+          "datePrecision": "Magic Bean show date unresolved",
           "listenChannelIds": [],
-          "watchChannelIds": [],
+          "watchChannelIds": [
+            "PCH-0406"
+          ],
           "lyricIds": [],
           "lyricState": "missing",
-          "destinations": []
+          "destinations": [
+            {
+              "id": "SLNK-0193",
+              "platform": "YouTube",
+              "url": "https://www.youtube.com/watch?v=SusglrDsGwE",
+              "kind": "exact",
+              "label": "YOUTUBE / EXACT TRACK",
+              "level": "Exact recording / version"
+            }
+          ]
         }
       ]
     },
@@ -22831,7 +22851,7 @@
       "date": "2003-05-05",
       "year": "2003",
       "datePrecision": "Exact current/catalog date; historical contributor list recovered",
-      "status": "Core metadata recovered; historical release-level contributor list added; track roles still incomplete"
+      "status": "Originally a solo experimental side project, rebranded as a Junkfeathers album (founder confirmed 2026-12-22); track roles still incomplete"
     },
     {
       "id": "REL-SOLO-003",
@@ -24063,6 +24083,21 @@
       "status": "Core metadata recovered"
     },
     {
+      "id": "REC-SOLO-070",
+      "releaseId": "REL-SOLO-004",
+      "projectId": "PRJ-SOLO-001",
+      "title": "I Can't Get You Off My Mind",
+      "version": null,
+      "duration": "3:33",
+      "artist": "Junkfeathers",
+      "featured": null,
+      "instrumental": "Unknown",
+      "leadVocal": "Unknown",
+      "recordingPeriod": "Unknown",
+      "creationPeriod": "Unknown",
+      "status": "Canonical Track 1 on Plumology (founder confirmed 2026-12-22)"
+    },
+    {
       "id": "REC-SOLO-041",
       "releaseId": "REL-SOLO-004",
       "projectId": "PRJ-SOLO-001",
@@ -24496,21 +24531,6 @@
       "recordingPeriod": "Approx. 2001",
       "creationPeriod": "Approx. 2001",
       "status": "Bandcamp core metadata recovered"
-    },
-    {
-      "id": "REC-SOLO-070",
-      "releaseId": "REL-SOLO-004",
-      "projectId": "PRJ-SOLO-001",
-      "title": "I Can't Get You Off My Mind",
-      "version": null,
-      "duration": "3:33",
-      "artist": "Junkfeathers",
-      "featured": null,
-      "instrumental": "Unknown",
-      "leadVocal": "Unknown",
-      "recordingPeriod": "Unknown",
-      "creationPeriod": "Unknown",
-      "status": "Canonical album appearance recovered"
     },
     {
       "id": "REC-SOLO-071",
@@ -26137,7 +26157,7 @@
       "releaseId": "REL-BAND-022",
       "projectId": "PRJ-BAND-002",
       "title": "The Box",
-      "version": "The Box historical version",
+      "version": "Live performance video (Magic Bean)",
       "duration": null,
       "artist": "Floob",
       "featured": null,
@@ -26145,7 +26165,7 @@
       "leadVocal": null,
       "recordingPeriod": null,
       "creationPeriod": null,
-      "status": "Historical The Box release row retained as a grouping representation of the same founder-confirmed original recording distributed on Somewhat Okay / documented by Magic Bean footage"
+      "status": "Founder confirmed live performance video of the same live audio used for the produced Somewhat Okay release (2026-12-22)"
     },
     {
       "id": "REC-BAND-096",
@@ -27382,7 +27402,7 @@
       "releaseId": "REL-BAND-015",
       "projectId": "PRJ-BAND-002",
       "title": "The Box",
-      "version": "Somewhat Okay home recording",
+      "version": "Produced version of live performance (Somewhat Okay)",
       "duration": "1:15",
       "artist": "Floob",
       "featured": null,
@@ -27390,7 +27410,7 @@
       "leadVocal": null,
       "recordingPeriod": null,
       "creationPeriod": null,
-      "status": "Founder-confirmed original The Box recording; same master represented historically by REC-BAND-095 and publicly by Somewhat Okay / Magic Bean media"
+      "status": "Founder confirmed produced version of the same live performance audio as REC-BAND-095 (2026-12-22)"
     },
     {
       "id": "REC-BAND-171",
@@ -28456,6 +28476,21 @@
       "recordingPeriod": "Underlying recording date unresolved; current catalog lists 1998 single",
       "creationPeriod": "Unknown",
       "status": "Current Strongston live single identity recovered at catalog level; direct per-track URL/duration unresolved"
+    },
+    {
+      "id": "REC-BAND-219",
+      "releaseId": "REL-BAND-017",
+      "projectId": "PRJ-BAND-002",
+      "title": "Candle's Hero (Live at Nathan P. Murphy's)",
+      "version": "Live at Nathan P. Murphy's",
+      "duration": null,
+      "artist": "Floob",
+      "featured": null,
+      "instrumental": null,
+      "leadVocal": null,
+      "recordingPeriod": null,
+      "creationPeriod": null,
+      "status": "Founder confirmed separate live performance at Nathan P. Murphy's (2026-12-22)"
     }
   ],
   "songLinks": [
@@ -36161,7 +36196,7 @@
       "priority": 2,
       "url": "https://www.youtube.com/watch?v=zBYs1blWNwQ",
       "linkLevel": "Direct video / song media",
-      "sourceEntityId": "REC-BAND-050",
+      "sourceEntityId": "REC-BAND-219",
       "releaseId": "REL-BAND-017",
       "releaseTitle": "From the Basement",
       "releaseDate": null,
@@ -36826,8 +36861,8 @@
       "priority": 2,
       "url": "https://www.youtube.com/watch?v=SusglrDsGwE",
       "linkLevel": "Direct video / song media",
-      "sourceEntityId": "REC-BAND-170",
-      "releaseId": "REL-BAND-015",
+      "sourceEntityId": "REC-BAND-095",
+      "releaseId": "REL-BAND-022",
       "releaseTitle": "Somewhat Okay Decent Recordings",
       "releaseDate": null,
       "datePrecision": "Magic Bean show date unresolved",
@@ -63916,18 +63951,18 @@
       "title": "Candle's Hero",
       "type": "vhs",
       "order": 2,
-      "label": "Floob — alternate exact archived YouTube song media",
-      "recordingId": "REC-BAND-050",
+      "label": "Floob — Live at Nathan P. Murphy's",
+      "recordingId": "REC-BAND-219",
       "releaseId": "REL-BAND-017",
-      "versionKey": "REC-BAND-050",
-      "versionLabel": "Candle's Hero — alternate founder-supplied public media",
+      "versionKey": "REC-BAND-219",
+      "versionLabel": "Candle's Hero — Live at Nathan P. Murphy's (founder confirmed separate performance)",
       "platform": "YouTube",
       "songLinkId": "SLNK-0163",
       "playbackMethod": "YouTube no-cookie embed",
       "externalUrl": "https://www.youtube.com/watch?v=zBYs1blWNwQ",
       "datePrecision": "Date pending exact video metadata",
-      "projectId": "",
-      "projectName": "",
+      "projectId": "PRJ-BAND-002",
+      "projectName": "Floob",
       "mediaId": null,
       "embedUrl": null,
       "playback": {
@@ -73996,11 +74031,11 @@
       "title": "The Box",
       "type": "vhs",
       "order": 1,
-      "label": "Floob — Magic Bean Candy Time / The Box footage",
-      "recordingId": "REC-BAND-170",
-      "releaseId": "REL-BAND-015",
-      "versionKey": "REC-BAND-170",
-      "versionLabel": "The Box — founder-confirmed same original recording documented by Magic Bean footage",
+      "label": "Floob — Live performance video (Magic Bean)",
+      "recordingId": "REC-BAND-095",
+      "releaseId": "REL-BAND-022",
+      "versionKey": "REC-BAND-095",
+      "versionLabel": "The Box — Live performance video (same audio as produced release)",
       "platform": "YouTube",
       "songLinkId": "SLNK-0193",
       "playbackMethod": "YouTube no-cookie embed",
@@ -74057,11 +74092,11 @@
       "title": "The Box",
       "type": "vhs",
       "order": 2,
-      "label": "Floob — Somewhat Okay The Box auto-upload",
+      "label": "Floob — Produced version of live performance (Somewhat Okay)",
       "recordingId": "REC-BAND-170",
       "releaseId": "REL-BAND-015",
       "versionKey": "REC-BAND-170",
-      "versionLabel": "The Box — Somewhat Okay auto-upload of founder-confirmed original recording",
+      "versionLabel": "The Box — Produced version of same live performance audio",
       "platform": "YouTube",
       "songLinkId": "SLNK-0194",
       "playbackMethod": "YouTube no-cookie embed",

@@ -40,7 +40,7 @@ const az = read('music/songs/index.html');
 const songs = [...az.matchAll(/href="(\/music\/songs\/(\d{4})-[a-z0-9-]+\/)"/g)];
 const published = new Set(songs.map(m => 'SONG-' + m[2]));
 assert.equal(songs.length, published.size);
-assert.equal(published.size, 126, 'Review changes to the publication set');
+assert.equal(published.size, 128, 'Review changes to the publication set');
 assert.ok(directory.includes(origin + '/music/songs/'));
 assert.ok(read('music/index.html').includes('href="/music/songs/"'));
 assert.ok(read('music/archive/index.html').includes('href="/music/songs/"'));
