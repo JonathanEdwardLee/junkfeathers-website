@@ -1741,8 +1741,7 @@
             "PCH-0041"
           ],
           "watchChannelIds": [
-            "PCH-0194",
-            "PCH-0195"
+            "PCH-0194"
           ],
           "lyricIds": [],
           "lyricState": "missing",
@@ -1759,14 +1758,6 @@
               "id": "SLNK-0512",
               "platform": "YouTube",
               "url": "https://www.youtube.com/watch?v=kNDWKVDd2aA",
-              "kind": "exact",
-              "label": "YOUTUBE / EXACT TRACK",
-              "level": "Exact recording / version"
-            },
-            {
-              "id": "SLNK-0442",
-              "platform": "YouTube",
-              "url": "https://www.youtube.com/watch?v=FQc6mQZMwrk",
               "kind": "exact",
               "label": "YOUTUBE / EXACT TRACK",
               "level": "Exact recording / version"
@@ -2886,7 +2877,7 @@
       "vocal": null,
       "acoustic": true,
       "creditStatus": "Founder confirmed",
-      "linerNotes": null,
+      "linerNotes": "Rebranded under Junkfeathers (same recording across Jojo Roberts Bandcamp, YouTube, and Spotify; Jojo Roberts Bandcamp to be retired once native downloads are hosted on junkfeathers.com).",
       "decade": "2000s",
       "contexts": [
         "Acoustic"
@@ -23742,7 +23733,7 @@
       "leadVocal": "Unknown",
       "recordingPeriod": "Unknown",
       "creationPeriod": "Unknown",
-      "status": "Core metadata recovered"
+      "status": "Platform identity confirmed on YouTube and Spotify as Full Color Spectrum Machine Track 4 (founder confirmed 2026-12-22)"
     },
     {
       "id": "REC-SOLO-014",
@@ -23817,7 +23808,7 @@
       "leadVocal": "Unknown",
       "recordingPeriod": "Unknown",
       "creationPeriod": "Unknown",
-      "status": "Core metadata recovered"
+      "status": "Platform identity confirmed as Full Color Spectrum Machine Track 9 (studio YouTube + Spotify; VR 3D painting video FQc6mQZMwrk noted in linerNotes) (founder confirmed 2026-12-22)"
     },
     {
       "id": "REC-SOLO-019",
@@ -23877,7 +23868,7 @@
       "leadVocal": "Unknown",
       "recordingPeriod": "Unknown",
       "creationPeriod": "Unknown",
-      "status": "Core metadata recovered"
+      "status": "Platform identity confirmed on YouTube and Spotify as Full Color Spectrum Machine Track 13 (founder confirmed 2026-12-22)"
     },
     {
       "id": "REC-SOLO-023",
@@ -23922,7 +23913,7 @@
       "leadVocal": "Unknown",
       "recordingPeriod": "Unknown",
       "creationPeriod": "Unknown",
-      "status": "Core metadata recovered"
+      "status": "Platform identity confirmed on YouTube and Spotify as Full Color Spectrum Machine Track 16 (founder confirmed 2026-12-22)"
     },
     {
       "id": "REC-SOLO-026",
@@ -23982,7 +23973,7 @@
       "leadVocal": "Unknown",
       "recordingPeriod": "Unknown",
       "creationPeriod": "Unknown",
-      "status": "Core metadata recovered"
+      "status": "Platform identity confirmed on Bandcamp (jojoroberts), YouTube, and Spotify as same recording; rebranded under Junkfeathers (founder confirmed 2026-12-22)"
     },
     {
       "id": "REC-SOLO-030",

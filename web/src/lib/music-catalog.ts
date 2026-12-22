@@ -28,7 +28,7 @@ function build(data: Catalog) {
   const songs = data.songs.filter(s => s.eligibility === 'Yes');
   const conflicts = new Set(data.lyrics.filter(l => l.state === 'conflicted').map(l => l.songId));
   // Do not resolve ambiguous platform identities by title or chronology.
-  const review = new Set(['Selling Soma', 'Green', 'Red', 'Scones', 'Hole in the Sky']);
+  const review = new Set<string>([]);
   return songs.map(song => {
     const slug = song.id.slice(5) + '-' + song.title.toLowerCase().normalize('NFKD')
       .replace(/[\u0300-\u036f'’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
