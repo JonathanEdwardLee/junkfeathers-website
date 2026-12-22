@@ -40,7 +40,7 @@ const az = read('music/songs/index.html');
 const songs = [...az.matchAll(/href="(\/music\/songs\/(\d{4})-[a-z0-9-]+\/)"/g)];
 const published = new Set(songs.map(m => 'SONG-' + m[2]));
 assert.equal(songs.length, published.size);
-assert.equal(published.size, 128, 'Review changes to the publication set');
+assert.equal(published.size, 130, 'Review changes to the publication set');
 assert.ok(directory.includes(origin + '/music/songs/'));
 assert.ok(read('music/index.html').includes('href="/music/songs/"'));
 assert.ok(read('music/archive/index.html').includes('href="/music/songs/"'));
@@ -48,7 +48,7 @@ for (const song of archive.songs) {
   const fallback = az.includes('href="/music/archive/?song=' + song.id + '"');
   assert.equal(Number(published.has(song.id)) + Number(fallback), Number(song.eligibility === 'Yes'), song.id);
 }
-for (const id of ['SONG-0016', 'SONG-0018', 'SONG-0061', 'SONG-0202']) assert.ok(!published.has(id));
+for (const id of ['SONG-0018', 'SONG-0202']) assert.ok(!published.has(id));
 for (const [, path, digits] of songs) {
   const id = 'SONG-' + digits;
   const html = read(path.slice(1) + 'index.html');
