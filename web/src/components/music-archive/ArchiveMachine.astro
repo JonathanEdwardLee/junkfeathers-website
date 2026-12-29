@@ -1,5 +1,9 @@
 ---
-import { routes } from '../../lib/music-catalog';
+import { pages, routes } from '../../lib/music-catalog';
+const featuredIds = ['SONG-0155', 'SONG-0049', 'SONG-0038', 'SONG-0051', 'SONG-0182'];
+const featuredSongs = featuredIds
+  .map(id => pages.find(p => p.id === id))
+  .filter((p): p is (typeof pages)[number] => Boolean(p));
 ---
 <div class="archive-stack" data-archive-stack>
 <section class="archive-machine" data-archive-machine data-song-pages={JSON.stringify(routes)}>
@@ -30,6 +34,17 @@ import { routes } from '../../lib/music-catalog';
       </div>
     </div>
   </div>
+
+  {featuredSongs.length > 0 && (
+    <nav class="archive-featured" aria-label="Featured recordings">
+      <span class="archive-featured-kicker">FEATURED RECORDINGS</span>
+      <div class="archive-featured-links">
+        {featuredSongs.map(song => (
+          <a href={song.url}><strong>{song.title}</strong><span>{song.versions[0]?.artist ?? song.projects[0]}</span></a>
+        ))}
+      </div>
+    </nav>
+  )}
 
   <div class="archive-controls" aria-label="Archive search controls">
     <label class="archive-search-label" for="archive-search">SEARCH THE ARCHIVE</label>
@@ -1438,4 +1453,43 @@ import { routes } from '../../lib/music-catalog';
   @keyframes mm-scan { from { transform: translateY(-20%); } to { transform: translateY(820%); } }
   @keyframes mm-cursor { 50% { opacity: 0; } }
   @keyframes mm-reel { to { transform: rotate(360deg); } }
+  .archive-featured {
+    border-bottom: 2px solid var(--archive-mid);
+    background: #040404;
+    padding: .75rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+  }
+  .archive-featured-kicker {
+    font-size: .7rem;
+    letter-spacing: .1em;
+    color: #9a9a9a;
+    text-transform: uppercase;
+  }
+  .archive-featured-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+  }
+  .archive-featured-links a {
+    display: inline-flex;
+    flex-direction: column;
+    gap: .1rem;
+    padding: .45rem .65rem;
+    border: 1px solid #464646;
+    background: #000;
+    color: #fff;
+    text-decoration: none;
+    font-size: .78rem;
+  }
+  .archive-featured-links a:hover,
+  .archive-featured-links a:focus-visible {
+    border-color: #fff;
+    background: #141414;
+  }
+  .archive-featured-links span {
+    font-size: .68rem;
+    color: #9a9a9a;
+  }
 </style>

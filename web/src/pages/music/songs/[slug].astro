@@ -32,6 +32,10 @@ const schema = {
 };
 const related = pages.filter(other => other.id !== song.id &&
   other.versions.some(v => song.versions.some(item => item.releaseId === v.releaseId))).slice(0,4);
+const relatedIds = new Set([song.id, ...related.map(r => r.id)]);
+const primaryProject = song.versions[0]?.artist ?? song.projects[0] ?? 'Junkfeathers';
+const moreByProject = pages.filter(other => !relatedIds.has(other.id) &&
+  other.projects.some(p => song.projects.includes(p))).slice(0, 6);
 ---
 <Layout title={title} description={description}>
   <script slot="head" type="application/ld+json" set:html={jsonLd(schema)} />
@@ -54,6 +58,8 @@ const related = pages.filter(other => other.id !== song.id &&
       {v.lyrics && <details><summary>Lyrics · {v.artist} / {v.release}</summary><p class="words">{v.lyrics}</p></details>}
     </section>)}
     {related.length > 0 && <section><h2>From the same releases</h2><ul>{related.map(other =>
+      <li><a href={other.url}>{other.title}</a></li>)}</ul></section>}
+    {moreByProject.length > 0 && <section><h2>More from {primaryProject}</h2><ul>{moreByProject.map(other =>
       <li><a href={other.url}>{other.title}</a></li>)}</ul></section>}
     <footer>This collection is a work in progress. <a href={song.archive}>See the archive entry</a> or <a href="/contact/">send a correction</a>.</footer>
   </article>

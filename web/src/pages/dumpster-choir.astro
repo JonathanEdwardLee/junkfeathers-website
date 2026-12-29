@@ -9,7 +9,7 @@ const description = 'Write a melody or import MIDI, hear six singing raccoons ha
     <ToolMetadata name="Dumpster Choir" title={title} description={description}
       image="https://junkfeathers.com/dumpster-choir/choir.png"
       features={['Six singing raccoons', 'Automatic harmonies', 'Vocal practice', 'MIDI import and export', 'WAV stems', 'Vertical video recording']} />
-    <link rel="stylesheet" href="./panel.css?v=241" />
+    <link rel="stylesheet" href="./panel.css?v=250" />
   </Fragment>
   <div class="dc-app" data-mobile-mode="play">
     <article class="dc-panel" aria-label="Dumpster Choir">
@@ -22,6 +22,7 @@ const description = 'Write a melody or import MIDI, hear six singing raccoons ha
     </div>
   </div>
   <div class="headActions">
+    <button id="practiceTopBtn" class="hot" data-tip="Open Vocal Practice with live mic pitch coach, tempo slow-down & warm-ups">Vocal practice</button>
     <button id="shareLink" data-tip="Copy a playable URL link for this song">Share link</button>
     <button id="show" aria-pressed="false" data-tip="Switch to Stage View with O-FX live deck">Stage view</button>
     <button id="hamb" aria-label="Menu">☰</button>
@@ -279,16 +280,62 @@ const description = 'Write a melody or import MIDI, hear six singing raccoons ha
 </dialog>
 
 <dialog id="rehearse" aria-labelledby="practiceTitle">
-  <div class="strip"><strong id="practiceTitle"><i id="practiceLight"></i> VOCAL PRACTICE</strong><button id="donePractice">Back to choir</button></div>
+  <div class="strip"><strong id="practiceTitle"><i id="practiceLight"></i> VOCAL PRACTICE // REAL VOICE COACH</strong><button id="donePractice">Back to choir</button></div>
+  <div class="practiceWarmups" aria-label="Built-in vocal warm-up presets">
+    <span>Warm-ups</span>
+    <button type="button" data-warmup="WARM-UP: 5-NOTE SCALE">5-Note Scale</button>
+    <button type="button" data-warmup="WARM-UP: MAJOR ARPEGGIO">Major Arpeggio</button>
+    <button type="button" data-warmup="WARM-UP: HARMONY THIRDS">Harmony Thirds</button>
+  </div>
   <div class="practiceBand">
     <canvas id="practiceStage" width="480" height="114" aria-hidden="true"></canvas>
     <div id="practiceTaps" role="group" aria-label="Singers in this rehearsal"></div>
   </div>
-  <div class="strip"><span>Loop section</span><div id="practiceParts"></div><span id="practiceTempo"></span></div>
-  <p>Choose a part to hear it alone. Tap raccoons to add or mute singers.</p>
+  <div class="practiceControls">
+    <div class="practiceGroup"><span>Section</span><div id="practiceParts"></div></div>
+    <div class="practiceGroup"><span>Speed</span><div id="practiceSpeeds" role="group" aria-label="Practice playback speed">
+      <button type="button" data-pspeed="0.5" aria-pressed="false">50%</button>
+      <button type="button" data-pspeed="0.75" aria-pressed="false">75%</button>
+      <button type="button" data-pspeed="0.85" aria-pressed="false">85%</button>
+      <button type="button" data-pspeed="1" aria-pressed="true">100%</button>
+    </div></div>
+    <div class="practiceGroup"><span>Range</span><div id="practiceOctaves" role="group" aria-label="Vocal range octave shift">
+      <button type="button" data-poct="-1" aria-pressed="false">−1 Oct</button>
+      <button type="button" data-poct="0" aria-pressed="true">Orig</button>
+      <button type="button" data-poct="1" aria-pressed="false">+1 Oct</button>
+    </div></div>
+    <span id="practiceTempo"></span>
+  </div>
+  <p class="small">Choose a part to hear it alone. Tap raccoons to add or mute singers.</p>
   <div id="guide"></div>
   <div id="practiceScreen"><strong id="practicePitch">—</strong><div><b id="practiceName"></b><p id="practice" role="status"></p></div></div>
-  <div class="strip"><label><input id="fade" type="checkbox"> Fade guide over 8 passes</label><button class="hot" id="startPractice">Play</button></div>
+  <section class="pitchCoach" aria-label="Live microphone vocal pitch coach">
+    <div class="pitchCoachHead">
+      <strong>LIVE MIC PITCH COACH</strong>
+      <div class="pitchCoachBtns">
+        <button type="button" id="practiceMicBtn" aria-pressed="false">Enable mic</button>
+        <button type="button" id="practiceResetScore" title="Reset pitch accuracy score">Reset %</button>
+      </div>
+    </div>
+    <canvas id="practiceLane" width="480" height="104" aria-label="Live vocal pitch lane comparing your voice against the target note"></canvas>
+    <div class="pitchCoachReadout">
+      <div class="pitchStat"><span>YOU</span><strong id="coachNote">—</strong></div>
+      <div class="pitchMeterWrap">
+        <div id="coachMeter" class="pitchMeter"><span class="pitchZero"></span><i id="coachNeedle"></i></div>
+        <small id="coachCents">Enable mic to track your voice</small>
+      </div>
+      <div class="pitchStat"><span>ON PITCH</span><strong id="coachScore">—</strong></div>
+    </div>
+    <p id="coachStatus" class="small" role="status">Mic off · Use headphones for cleanest pitch tracking</p>
+  </section>
+  <div class="strip practiceFooter">
+    <div class="practiceOpts">
+      <label><input id="fade" type="checkbox"> Fade guide over 8 passes</label>
+      <label><input id="practiceCountIn" type="checkbox" checked> 1-bar count-in</label>
+    </div>
+    <button class="hot" id="startPractice">Play</button>
+  </div>
+  <p class="small practiceOrpheus">Ready to record real multi-track vocal takes? <a href="https://play.google.com/store/apps/details?id=com.junkfeathers.orpheusdeck" target="_blank" rel="noopener noreferrer" data-analytics-event="orpheus_get_click">Try Orpheus Deck 2.0 on Android ↗</a></p>
 </dialog>
 
 <dialog id="helpBox" aria-labelledby="quickTitle">
@@ -364,7 +411,7 @@ const description = 'Write a melody or import MIDI, hear six singing raccoons ha
     </details>
     <p>Playing along on guitar? Try the <a href="/guitar-practice/">Guitar Discipline Machine metronome and scale exercises</a>.</p>
   </section>
-  <script is:inline type="module" src="./choir.js?v=242"></script>
+  <script is:inline type="module" src="./choir.js?v=250"></script>
 </Layout>
 
 <style>

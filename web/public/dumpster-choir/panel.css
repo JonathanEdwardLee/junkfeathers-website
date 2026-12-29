@@ -1220,10 +1220,45 @@ dialog p { margin: 10px 0; color: var(--dc-strong); }
 #startPractice { min-width:106px !important; }
 @media(max-width:480px){ #guide { grid-template-columns:repeat(2,1fr); } #rehearse { padding:9px; } }
 
-.practiceBand { position:relative; margin:12px 0; }
+.practiceBand { position:relative; margin:10px 0; }
 .practiceBand #practiceStage { margin:0; }
 #practiceTaps { position:absolute; inset:0; display:grid; grid-template-columns:repeat(6,1fr); }
 #practiceTaps button { min-width:0; padding:0; background:transparent; border:0; box-shadow:none; touch-action:manipulation; }
 #practiceTaps button:focus-visible { outline:2px solid white; outline-offset:-3px; }
 @media (hover:hover) { #practiceTaps button:hover { box-shadow:inset 0 -3px #fff; } }
+
+.practiceWarmups { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:8px 0 4px; padding:6px 8px; border:1px solid #282828; background:#040404; }
+.practiceWarmups span { font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:#858585; margin-right:4px; }
+.practiceWarmups button { min-height:30px !important; padding:3px 8px; font-size:11px; }
+
+.practiceControls { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin:8px 0; padding:8px; border:1px solid #282828; background:#040404; }
+.practiceGroup { display:flex; align-items:center; gap:6px; }
+.practiceGroup span { font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:#858585; }
+#practiceSpeeds, #practiceOctaves { display:flex; gap:3px; }
+#practiceSpeeds button, #practiceOctaves button { min-width:36px !important; min-height:32px !important; padding:2px 6px; font-size:11px; }
+
+.pitchCoach { border:1px solid #464646; background:#040404; padding:10px; margin:10px 0; }
+.pitchCoachHead { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+.pitchCoachHead strong { font-size:11px; letter-spacing:.08em; color:#fff; }
+.pitchCoachBtns { display:flex; gap:6px; }
+.pitchCoachBtns button { min-height:32px !important; padding:3px 10px; font-size:11px; }
+#practiceLane { border:1px solid #282828; background:#040404; width:100%; height:auto; aspect-ratio:480 / 104; }
+.pitchCoachReadout { display:grid; grid-template-columns:64px 1fr 72px; align-items:center; gap:10px; margin-top:8px; }
+.pitchStat { display:flex; flex-direction:column; align-items:center; border:1px solid #282828; padding:4px; background:#000; }
+.pitchStat span { font-size:9px; letter-spacing:.08em; color:#858585; }
+.pitchStat strong { font:bold 18px monospace; color:#fff; }
+.pitchMeterWrap { display:flex; flex-direction:column; gap:4px; }
+.pitchMeterWrap small { text-align:center; font-size:11px; color:#ccc; }
+.pitchMeter { position:relative; height:12px; border:1px solid #464646; background:#000; }
+.pitchMeter.in-tune { border-color:#7dffb3; }
+.pitchMeter .pitchZero { position:absolute; left:50%; top:0; bottom:0; width:2px; transform:translateX(-50%); background:#464646; }
+.pitchMeter.in-tune .pitchZero { background:#7dffb3; }
+.pitchMeter i { position:absolute; top:-2px; bottom:-2px; left:50%; width:6px; transform:translateX(-50%); background:#fff; transition:left .06s linear; }
+.pitchMeter.in-tune i { background:#7dffb3; }
+#coachStatus { margin:6px 0 0; color:#858585; }
+.practiceFooter { flex-wrap:wrap; gap:8px; margin-top:10px; }
+.practiceOpts { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+.practiceOrpheus { margin:10px 0 0; padding-top:8px; border-top:1px solid #282828; color:#858585; }
+.practiceOrpheus a { color:#fff; text-decoration:underline; }
+@media (prefers-reduced-motion: reduce) { .pitchMeter i { transition:none; } }
 }
