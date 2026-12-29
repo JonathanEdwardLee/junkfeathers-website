@@ -1,14 +1,15 @@
 import {mountImport} from './midi-import.js?v=230'
-import {playbackSong,playbackNote} from './transport.js?v=230'
+import {playbackSong,playbackNote} from './transport.js?v=250'
 import {mountEditor} from './editor.js?v=241'
 import {STORE_KEY,options,defaultPan,flags,buildFromStarter,decode,loadSavedSong,getLibrary,setLibrary,getSnapshots,pushRecoverySnapshot,persist,encodeShare,decodeShare} from './storage.js?v=230'
 import {
   score,reroll,roles as names,cast,personalities,spaces,voicings,qualities,patterns,diction,
   voiceChoices,notes,scales,styles,vowels,seq,nearest,inScale,chord,chordForBar,
   noteRole,transposeSong,rows,generate,surprise,starters,guess,timings,events
-} from './music.js?v=230'
+} from './music.js?v=250'
 import {channel,bus,sing,auditionNote,fadeDisconnect,download,wav,wavStems,midi} from './sound.js?v=230'
 import {stage,colors} from './stage.js?v=230'
+import {createVocalCoach} from './vocal-coach.js?v=250'
 
 const $=id=>document.getElementById(id)
 // Initialize song state safely — NEVER overwrite localStorage from a shared or broken URL!
@@ -773,9 +774,11 @@ const {draw,resetSelection,GUTTER,STEP_W,busy,setCursor}=mountEditor({
 const volume=()=>Number($('volume').value)/100
 $('volume').oninput=()=>{if(master)master.gain.setTargetAtTime(volume(),ctx.currentTime,.015)}
 
+let practiceSpeed=1, practiceOctave=0, countInTimer=0
 function schedule(sectionIndex,atTime,round,position=0,offset=0){
   const song=liveSong()
-  const list=events({...song,count:6,backing:true},s.parts[sectionIndex]).map(e=>playbackNote(e,fxState))
+  const oct=rehearsal?practiceOctave:0
+  const list=events({...song,count:6,backing:true},s.parts[sectionIndex]).map(e=>playbackNote(e,fxState,oct))
   const mix=levels(round)
   const channels=mix.map((level,i)=>{
     const strip=channel(ctx,loopBus,s.pan[i])
@@ -809,7 +812,7 @@ function retune(v){
 }
 
 let next,live
-const liveSong=()=>playbackSong(s,fxState)
+const liveSong=()=>playbackSong(s,fxState,rehearsal?practiceSpeed:1)
 function syncEffects(restartGuide=false){
   const round=restartGuide?0:pass
   const song=liveSong()
@@ -855,7 +858,7 @@ async function play(countStart=true){
   }catch{stop();msg('Audio unavailable. Try another browser.')}
 }
 function stop(){
-  run++;playing=false;clearInterval(timer)
+  run++;playing=false;clearInterval(timer);clearTimeout(countInTimer);countInTimer=0
   if(loopBus&&ctx)fadeDisconnect(loopBus,ctx)
   loopBus=null;beat=-1;pass=0
   $('scroll').scrollLeft=0
@@ -900,6 +903,8 @@ function frame(time){
     const note=active[guide]?.n
     const pitch=note?notes[note%12]+(Math.floor(note/12)-1):'—'
     if($('practicePitch').textContent!==pitch)$('practicePitch').textContent=pitch
+    vocalCoach.setTarget(note||null,colors[guide])
+    vocalCoach.tick()
   }
   paintStage(active,rehearsal??s.enabled,mix,time/1000,t,s.vowel,playing?t*live.song.bpm/60:null,reduced.matches,rehearsal?guide:all()?-1:target,solo,hasClash)
   if($('rehearse').open)practicePen.drawImage($('stage'),0,0,480,114)
@@ -1082,7 +1087,13 @@ $('doneNav').onclick=()=>$('nav').close()
 $('saveQuick').onclick=()=>$('files').onclick()
 $('prefs').onclick=()=>$('options').showModal()
 $('doneOptions').onclick=()=>$('options').close()
-// Rehearsal is temporary. Keep its section, guide fade and mix out of song storage.
+// Rehearsal is temporary. Keep its section, guide fade, speed and octave out of song storage.
+const vocalCoach=createVocalCoach({
+  canvas:$('practiceLane'),noteEl:$('coachNote'),centsEl:$('coachCents'),
+  scoreEl:$('coachScore'),needleEl:$('coachNeedle'),meterEl:$('coachMeter'),
+  statusEl:$('coachStatus'),micBtn:$('practiceMicBtn')
+})
+$('practiceResetScore').onclick=()=>vocalCoach.resetScore()
 const practicePen=$('practiceStage').getContext('2d')
 const practiceTaps=cast.map((name,i)=>button('practiceTaps','',()=>{
   rehearsal[i]=!rehearsal[i]
@@ -1094,22 +1105,94 @@ const practiceParts=seq(3).map(i=>button('practiceParts','ABC'[i],()=>{
   if(playing)begin(true)
   practice()
 },false))
+const practiceSpeedBtns=[...document.querySelectorAll('#practiceSpeeds button[data-pspeed]')]
+practiceSpeedBtns.forEach(btn=>{
+  btn.onclick=()=>{
+    practiceSpeed=Number(btn.dataset.pspeed)||1
+    practiceSpeedBtns.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)))
+    if(playing)begin(false,0,pass)
+    practice()
+  }
+})
+const practiceOctBtns=[...document.querySelectorAll('#practiceOctaves button[data-poct]')]
+practiceOctBtns.forEach(btn=>{
+  btn.onclick=()=>{
+    practiceOctave=Number(btn.dataset.poct)||0
+    practiceOctBtns.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)))
+    if(playing)begin(false,0,pass)
+    practice()
+  }
+})
+document.querySelectorAll('.practiceWarmups button[data-warmup]').forEach(btn=>{
+  btn.onclick=()=>{
+    const found=starters.find(st=>st.title===btn.dataset.warmup)
+    if(!found)return
+    stop()
+    snapshot()
+    s=buildFromStarter(found)
+    part=0;pass=0;guide=0
+    rehearsal=seq(6).map(i=>i===0)
+    vocalCoach.resetScore()
+    refresh()
+    mixChanged()
+    $('practice').textContent=`Loaded ${found.title} · Press Play to sing!`
+  }
+})
+function playClickPulse(atTime,accent){
+  const osc=ctx.createOscillator(), g=ctx.createGain()
+  osc.type='triangle'
+  osc.frequency.setValueAtTime(accent?1180:840,atTime)
+  g.gain.setValueAtTime(.0001,atTime)
+  g.gain.linearRampToValueAtTime(.22,atTime+.005)
+  g.gain.exponentialRampToValueAtTime(.0001,atTime+.065)
+  osc.connect(g);g.connect(master)
+  osc.start(atTime);osc.stop(atTime+.07)
+}
+async function startRehearsal(){
+  if(playing||countInTimer){stop();return}
+  vocalCoach.resetScore()
+  if(!$('practiceCountIn').checked){void play();return}
+  const id=++run
+  try{
+    await ensureAudio()
+    if(run!==id)return
+    const beatSec=60/liveSong().bpm
+    const t0=ctx.currentTime+.04
+    for(let b=0;b<4;b++)playClickPulse(t0+b*beatSec,b===0)
+    $('startPractice').textContent='Stop'
+    $('practice').textContent='Count-in: 1 · 2 · 3 · 4…'
+    countInTimer=setTimeout(()=>{
+      countInTimer=0
+      if(run!==id||!$('rehearse').open)return
+      playing=true;begin(true)
+      trackChoir('choir_play')
+    },Math.round(beatSec*4*1000))
+  }catch{stop()}
+}
 let beforePractice
-$('practiceBtn').onclick=()=>{
+function openPracticeBooth(){
   beforePractice={part,hold,solo,muted,playing,guide,fx:{...fxState}}
   stop()
   solo=-1;muted=new Set();hold=true
   guide=target<6?target:Math.max(0,s.enabled.indexOf(true))
   rehearsal=seq(6).map(i=>i===guide)
+  practiceSpeed=1;practiceOctave=0
+  practiceSpeedBtns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pspeed==='1')))
+  practiceOctBtns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.poct==='0')))
   $('fade').checked=false
   Object.assign(fxState,{slow:false,echo:false,stutter:false,lofi:false})
   syncEffects()
+  vocalCoach.resetScore()
   $('rehearse').showModal()
   mixChanged()
 }
+$('practiceBtn').onclick=openPracticeBooth
+$('practiceTopBtn').onclick=openPracticeBooth
 $('rehearse').onclose=()=>{
   stop()
+  vocalCoach.stop()
   rehearsal=null
+  practiceSpeed=1;practiceOctave=0
   const prev=beforePractice
   part=prev.part;hold=prev.hold;solo=prev.solo;muted=prev.muted;guide=prev.guide
   $('fade').checked=false
@@ -1118,7 +1201,7 @@ $('rehearse').onclose=()=>{
   if(prev.playing){playing=true;begin()}
 }
 $('donePractice').onclick=()=>$('rehearse').close()
-$('startPractice').onclick=()=>{if(playing)stop();else play()}
+$('startPractice').onclick=()=>void startRehearsal()
 for(const id of ['mySongsBtn','help','files','practiceBtn','prefs']){
   const action=$(id).onclick
   $(id).onclick=()=>{$('nav').close();action()}

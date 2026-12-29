@@ -258,6 +258,45 @@ export const starters=[
      {chords:[3,0,6,4],chordQ:['7','','','7'],lead:[69,-1,71,69,67,-1,65,0,69,-1,72,71,69,-1,62,0,67,-1,69,67,64,-1,60,0,69,-1,67,65,62,-1,0,0]},
      {chords:[0,3,6,0],chordQ:['','','',''],lead:[74,-1,72,69,67,-1,65,0,67,-1,69,71,72,-1,69,0,67,-1,64,60,64,-1,67,0,62,-1,-1,-1,-1,-1,0,0]}
    ]
+ },
+ {
+   title:'WARM-UP: 5-NOTE SCALE',
+   key:0,scale:'Major',bpm:88,groove:0,style:'Campfire',pattern:'Mm ah ee',space:'Tape Room',voicing:'Close',
+   order:'A',backing:true,bed:46,enabled:[true,true,true,false,false,false],
+   voices:['Mm ah ee','Follow choir','Follow choir','Bom bom','Follow choir','Follow choir'],
+   personalities:['Classic','Classic','Classic','Classic','Classic','Classic'],
+   level:[92,66,64,70,56,60],
+   parts:[
+     {chords:[0,0,4,0],chordQ:['','','',''],lead:[60,-1,62,-1,64,-1,65,-1,67,-1,65,-1,64,-1,62,-1,60,-1,64,-1,67,-1,64,-1,60,-1,-1,-1,-1,-1,0,0]},
+     {chords:[0,3,4,0],chordQ:['','','',''],lead:[62,-1,64,-1,65,-1,67,-1,69,-1,67,-1,65,-1,64,-1,62,-1,65,-1,69,-1,65,-1,62,-1,-1,-1,-1,-1,0,0]},
+     {chords:[0,5,3,4],chordQ:['','','',''],lead:[64,-1,65,-1,67,-1,69,-1,71,-1,69,-1,67,-1,65,-1,64,-1,67,-1,71,-1,67,-1,64,-1,-1,-1,-1,-1,0,0]}
+   ]
+ },
+ {
+   title:'WARM-UP: MAJOR ARPEGGIO',
+   key:0,scale:'Major',bpm:90,groove:0,style:'Cathedral',pattern:'Mm ah ee',space:'Tape Room',voicing:'Open',
+   order:'A',backing:true,bed:48,enabled:[true,true,true,true,false,false],
+   voices:['Mm ah ee','Follow choir','Follow choir','Bom bom','Follow choir','Follow choir'],
+   personalities:['Classic','Classic','Classic','Classic','Classic','Classic'],
+   level:[92,68,66,76,56,60],
+   parts:[
+     {chords:[0,0,3,4],chordQ:['','','',''],lead:[60,-1,-1,-1,64,-1,-1,-1,67,-1,-1,-1,72,-1,-1,-1,67,-1,-1,-1,64,-1,-1,-1,60,-1,-1,-1,-1,-1,0,0]},
+     {chords:[3,3,4,0],chordQ:['','','',''],lead:[65,-1,-1,-1,69,-1,-1,-1,72,-1,-1,-1,69,-1,-1,-1,67,-1,-1,-1,71,-1,-1,-1,72,-1,-1,-1,-1,-1,0,0]},
+     {chords:[0,5,3,4],chordQ:['','','',''],lead:[60,-1,64,-1,67,-1,72,-1,69,-1,64,-1,60,-1,0,0,65,-1,69,-1,72,-1,69,-1,67,-1,71,-1,72,-1,0,0]}
+   ]
+ },
+ {
+   title:'WARM-UP: HARMONY THIRDS',
+   key:0,scale:'Major',bpm:82,groove:0,style:'Doo-wop',pattern:'Wee ya oh',space:'Tape Room',voicing:'Close',
+   order:'A',backing:true,bed:44,enabled:[true,true,true,false,false,false],
+   voices:['Mm ah ee','Follow choir','Follow choir','Bom bom','Follow choir','Follow choir'],
+   personalities:['Classic','Classic','Classic','Classic','Classic','Classic'],
+   level:[90,78,76,70,56,60],
+   parts:[
+     {chords:[0,5,3,4],chordQ:['','','',''],lead:[64,-1,-1,-1,64,-1,-1,-1,65,-1,-1,-1,64,-1,-1,-1,65,-1,-1,-1,67,-1,-1,-1,67,-1,-1,-1,64,-1,0,0]},
+     {chords:[0,3,4,0],chordQ:['','','',''],lead:[67,-1,-1,-1,65,-1,-1,-1,64,-1,-1,-1,62,-1,-1,-1,64,-1,-1,-1,65,-1,-1,-1,64,-1,-1,-1,-1,-1,0,0]},
+     {chords:[0,5,3,4],chordQ:['','','',''],lead:[60,-1,-1,-1,62,-1,-1,-1,64,-1,-1,-1,65,-1,-1,-1,67,-1,-1,-1,65,-1,-1,-1,64,-1,-1,-1,60,-1,0,0]}
+   ]
  }
 ]
 
