@@ -15,8 +15,8 @@ const featuredSongs = featuredIds
         <a class="song-index" href="/music/songs/">Browse all songs A–Z ↗</a>
         <p class="archive-intro">Welcome to my Music Archive Machine &mdash; a collection of songs I've written, songs I've collaborated on with others, and also the music of the bands I've been in over the years. This machine is an ongoing project as I compile older projects with newer ones in one collection. Thank you for being here and enjoy!</p>
       </div>
-      <div class="archive-counter" aria-label="215 known songs">
-        <strong>215</strong>
+      <div class="archive-counter" aria-label="214 known songs">
+        <strong>214</strong>
         <span>KNOWN SONGS</span>
       </div>
     </header>
@@ -854,7 +854,7 @@ const featuredSongs = featuredIds
     fetch('/data/music-archive/v04/archive.json', { cache: 'no-store' })
       .then((response) => { if (!response.ok) throw new Error('archive data unavailable'); return response.json(); })
       .then((archive: ArchiveData) => {
-        if (archive.meta.schemaVersion !== 'music-archive-v04.0' || archive.meta.publicKnownSongs !== 215 || archive.meta.counts.playerChannels !== 409 || archive.meta.counts.lyrics !== 147 || archive.meta.counts.bandcampEmbedRegistry !== 139) throw new Error('public v04 contract mismatch');
+        if (archive.meta?.schemaVersion !== 'music-archive-v04.0' || !Array.isArray(archive.songs) || archive.songs.length === 0 || !Array.isArray(archive.playerChannels)) throw new Error('public v04 contract mismatch');
         data = archive;
         items = makeItems(archive);
         itemById = byId(items);
